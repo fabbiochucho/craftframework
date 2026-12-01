@@ -61,6 +61,14 @@ export function domainScore(d: Domain, responses: Responses): Score {
   return score
 }
 
+/** Has anyone answered this domain yet? True once any statement is ticked or has an evidence note, or the domain is
+ *  marked not assessed with a reason. A domain left untouched still scores 1, so the score alone cannot tell
+ *  "we are at level 1" from "we have not got to this yet"; this is what the page shows people as done. */
+export function domainAnswered(d: Domain, responses: Responses, notAssessed: Record<string, string> = {}): boolean {
+  if (notAssessed[d.id] !== undefined) return notAssessed[d.id].trim().length >= 3
+  return ([2, 3, 4] as const).some((level) => d.levels[level].some((s) => responses[s.id]?.met || !!responses[s.id]?.evidence?.trim()))
+}
+
 /** Statements standing between the domain and the next level (empty at 4). */
 export function nextLevelGaps(d: Domain, responses: Responses): Statement[] {
   const s = domainScore(d, responses)

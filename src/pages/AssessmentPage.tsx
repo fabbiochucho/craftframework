@@ -23,7 +23,7 @@ export function AssessmentPage() {
   const { currentUser } = useAuthCtx()
   const { currentOrg, readOnly } = useWorkspace()
   const {
-    scores, getScore, updateScore,
+    scores, assessorScores, getScore, updateScore,
     getAssessorScore, updateAssessorScore, scoreAttribution,
   } = useScoresCtx()
   const { activeLenses, lensSaveStatus, mandateSaveStatus } = useLensCtx()
@@ -87,6 +87,9 @@ export function AssessmentPage() {
     () => (domainFilter === 'All' ? tierQuestions : tierQuestions.filter(q => q.domain === domainFilter)),
     [tierQuestions, domainFilter],
   )
+  // A question is answered once a score has been given for it (the same rule that marks the whole wizard done).
+  const given = (isIndependent ? assessorScores : scores)[orgId] ?? {}
+  const answeredIn = (qs: typeof inScope) => qs.filter(q => q.id in given).length
   const tierScore = computeTierScore(scores[orgId] || {}, tier + 1, activeLenses)
 
   return (
@@ -164,6 +167,7 @@ export function AssessmentPage() {
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">Tier {tier + 1}</p>
             <p className="font-display text-lg font-bold text-emerald-900">{TIER_NAMES[tier]}</p>
+            <p className="text-xs text-slate-600">{answeredIn(tierQuestions)} of {tierQuestions.length} questions answered in this tier · {answeredIn(inScope)} of {inScope.length} overall</p>
           </div>
           <div className="text-right">
             <p className="text-xs text-slate-400">Tier completeness</p>
@@ -177,7 +181,9 @@ export function AssessmentPage() {
         <span className="text-xs font-medium text-slate-400">Filter by domain:</span>
         {['All', ...tierDomains].map(d => {
           const active = domainFilter === d
-          const count = d === 'All' ? tierQuestions.length : tierQuestions.filter(q => q.domain === d).length
+          const inDomain = d === 'All' ? tierQuestions : tierQuestions.filter(q => q.domain === d)
+          const count = inDomain.length
+          const done = answeredIn(inDomain)
           return (
             <button
               key={d}
@@ -189,7 +195,7 @@ export function AssessmentPage() {
                   : 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300',
               )}
             >
-              {d} <span className="text-slate-400">· {count}</span>
+              {done === count && count > 0 && <span aria-hidden="true">✓ </span>}{d} <span className={done === count && count > 0 ? 'text-emerald-700' : 'text-slate-400'}>· {done} of {count} answered</span>
             </button>
           )
         })}

@@ -10,7 +10,7 @@ import { useAuthCtx, useWorkspace } from '../lib/context'
 import { readDraft as vaultRead, removeDraft, writeDraft as vaultWrite } from '../lib/draftVault'
 import { cn } from '../lib/utils'
 import {
-  availableReports, awardReadiness, cascade, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
+  availableReports, awardReadiness, cascade, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainAnswered, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
   type CcaModule, type CostLines, type NotAssessed, type PlanEntry, type Responses, type Score, type Swot,
 } from '../lib/cca/engine'
 import { CCA_MODULES, isAwardModule, isGovernmentModule, placeLabel } from '../lib/cca/modules'
@@ -508,10 +508,15 @@ function AssessmentView({ a, mod, canWrite, history, onBack, onChanged }: { a: A
           </div>
           {mod.areas.map((area) => (
             <Card key={area.id}>
-              <CardHeader><CardTitle>{area.name}</CardTitle></CardHeader>
+              <CardHeader><CardTitle className="flex flex-wrap items-center gap-2">{area.name}
+                <span className={cn('rounded px-2 py-0.5 text-xs font-medium', area.domains.every((d) => domainAnswered(d, responses, notAssessed)) ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-600')}>
+                  {area.domains.filter((d) => domainAnswered(d, responses, notAssessed)).length} of {area.domains.length} answered
+                </span>
+              </CardTitle></CardHeader>
               <CardContent className="space-y-5">
                 {area.domains.map((dom) => {
                   const score = domainScore(dom, responses)
+                  const answered = domainAnswered(dom, responses, notAssessed)
                   const v = (votes[dom.id] ?? []) as Score[]
                   const skipped = notAssessed[dom.id] !== undefined
                   const toggleSkip = () => {
@@ -523,6 +528,7 @@ function AssessmentView({ a, mod, canWrite, history, onBack, onChanged }: { a: A
                       <div className="flex flex-wrap items-center gap-2">
                         <p className="font-medium text-slate-900">{dom.name}</p>
                         {dom.critical && <span className="rounded bg-rose-50 px-1.5 text-xs text-rose-700">Critical</span>}
+                        <span className={cn('rounded px-1.5 text-xs', answered ? 'bg-emerald-50 text-emerald-800' : 'bg-slate-100 text-slate-600')}>{answered ? '✓ Answered' : 'No answers yet'}</span>
                         {canSkip && <label className="ml-auto flex items-center gap-1 text-xs text-slate-600"><input type="checkbox" checked={skipped} disabled={locked} onChange={toggleSkip} />Not assessed</label>}
                         <span className={cn('rounded px-2 py-0.5 text-sm font-semibold', skipped ? 'bg-slate-100 text-slate-600' : 'bg-emerald-50 text-emerald-800', !canSkip && 'ml-auto')}>{skipped ? 'Not assessed' : `Score ${score}`}</span>
                       </div>

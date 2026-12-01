@@ -1,7 +1,7 @@
 // Self-check — run directly with `node src/lib/cca/engine.test.ts`.
 import assert from 'node:assert/strict'
 import {
-  ADDED_LATER, availableReports, rollup, weakestDomains, awardReadiness, cascade, dashboard, domainScore, effectiveNotAssessed, entryCost, growthLevel, improvementPlan, nextLevelGaps, percentOfMax, planReview, consensusGaps, resolveConsensus, previousAssessment, reassessmentsDue, unexplainedMisses,
+  domainAnswered, ADDED_LATER, availableReports, rollup, weakestDomains, awardReadiness, cascade, dashboard, domainScore, effectiveNotAssessed, entryCost, growthLevel, improvementPlan, nextLevelGaps, percentOfMax, planReview, consensusGaps, resolveConsensus, previousAssessment, reassessmentsDue, unexplainedMisses,
   resolveVotes, swotSeed, voteSpread, type CcaModule, type Domain, type Responses,
 } from './engine.ts'
 
@@ -17,6 +17,14 @@ const m: CcaModule = { id: 'test', name: 'Test', audience: 'Test', areas: [
 
 // Cumulative, evidence-gated scoring.
 assert.equal(domainScore(dom('X'), {}), 1, 'level 1 needs nothing')
+// "Answered" is separate from the score: an untouched domain scores 1 but is not answered yet.
+assert.equal(domainAnswered(dom('X'), {}), false)
+assert.equal(domainAnswered(dom('X'), { 'X.2a': { met: true, evidence: '' } }), true, 'a tick counts')
+assert.equal(domainAnswered(dom('X'), { 'X.3a': { met: false, evidence: 'No policy yet' } }), true, 'an evidence note counts')
+assert.equal(domainAnswered(dom('X'), { 'X.2a': { met: false, evidence: '  ' } }), false)
+assert.equal(domainAnswered(dom('X'), {}, { X: '' }), false, 'not assessed needs its reason')
+assert.equal(domainAnswered(dom('X'), {}, { X: 'Not our mandate' }), true)
+assert.equal(domainAnswered(dom('X'), { 'Y.2a': { met: true, evidence: '' } }), false, 'another domain does not count')
 assert.equal(domainScore(dom('X'), { 'X.2a': ok }), 1, 'every statement in a level is needed')
 assert.equal(domainScore(dom('X'), { 'X.2a': ok, 'X.2b': ok }), 2)
 assert.equal(domainScore(dom('X'), { 'X.2a': ok, 'X.2b': ok, 'X.3a': { met: true, evidence: '  ' } }), 2, 'met without evidence does not count')
