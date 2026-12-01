@@ -10,7 +10,7 @@ import { useAuthCtx, useWorkspace } from '../lib/context'
 import { readDraft as vaultRead, removeDraft, writeDraft as vaultWrite } from '../lib/draftVault'
 import { cn } from '../lib/utils'
 import {
-  availableReports, awardReadiness, cascade, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainAnswered, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
+  availableReports, awardReadiness, cascade, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainAnswered, level1Key, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
   type CcaModule, type CostLines, type NotAssessed, type PlanEntry, type Responses, type Score, type Swot,
 } from '../lib/cca/engine'
 import { CCA_MODULES, isAwardModule, isGovernmentModule, placeLabel } from '../lib/cca/modules'
@@ -538,6 +538,13 @@ function AssessmentView({ a, mod, canWrite, history, onBack, onChanged }: { a: A
                           onChange={(e) => setNotAssessed({ ...notAssessed, [dom.id]: e.target.value })} />
                       )}
                       <p className="mt-1 text-xs text-slate-500"><b>Level 1:</b> {dom.level1}</p>
+                      {!skipped && score === 1 && (
+                        <label className="mt-1 flex items-start gap-2 text-sm text-slate-800">
+                          <input type="checkbox" className="mt-1" checked={!!responses[level1Key(dom.id)]?.met} disabled={locked}
+                            onChange={(e) => setResponses({ ...responses, [level1Key(dom.id)]: { met: e.target.checked, evidence: '' } })} />
+                          <span>Confirm level 1: we have looked at this and none of the levels below is fully met yet. <span className="text-xs text-slate-500">This is a valid answer and does not change the score.</span></span>
+                        </label>
+                      )}
                       {documentsForDomain(deskReqs, mod.id, dom.id).length > 0 && (
                         <p className="mt-1 text-xs text-slate-600">Desk review: {documentsForDomain(deskReqs, mod.id, dom.id).map((r) => `${r.documentName} (${STATUS_META[deskStatus(r.id)].label.toLowerCase()})`).join(' · ')}</p>
                       )}
