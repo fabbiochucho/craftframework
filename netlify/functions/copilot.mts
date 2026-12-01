@@ -3,9 +3,10 @@ import { and, desc, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
 import { actionTemplates, auditLogs, copilotRequests, organizations } from '../../db/schema.js'
-import { canAccessOrg, forbidden, isSuperAdmin, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
+import { canAccessOrg, forbidden, isSuperAdmin, mfaRequired, resolveCaller, SUPER_ADMIN_EMAILS, unauthorized } from '../lib/auth.js'
 import { decryptField, encryptField } from '../lib/crypto.js'
 import { draftFromTemplates, COPILOT_MODEL } from '../lib/copilot-model.js'
+import { STARTER_SOURCE, STARTER_TEMPLATES } from '../lib/copilot-starter-templates.js'
 import { logger, monitored } from '../lib/logger.js'
 import { sendTelegram } from '../lib/telegram.js'
 import { retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../src/lib/copilot.js'
@@ -15,11 +16,12 @@ import { retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../
 //   GET  /requests?orgId=            the organisation's drafts and expert answers
 //   Curators (the super admin and COPILOT_CURATORS, comma-separated emails), who also answer as experts:
 //   GET/POST /templates, PUT /templates/:id, POST /templates/:id/approve|retire, GET /queue, POST /queue/:id/answer
+//   GET /status (is it on, how many templates and curators), POST /templates/starter (load the starter library as drafts)
 // Drafting is OFF until COPILOT_ENABLED=true, which is set only after levels 1-2 of evals/copilot pass.
 const DAILY_LIMIT = 20
 // Approval needs a second person, so at least two curators must exist before any template can be used.
-const isCurator = (email: string) => isSuperAdmin(email) ||
-  (process.env.COPILOT_CURATORS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean).includes(email.trim().toLowerCase())
+const curatorList = () => (process.env.COPILOT_CURATORS ?? '').split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
+const isCurator = (email: string) => isSuperAdmin(email) || curatorList().includes(email.trim().toLowerCase())
 const list = z.array(z.string().trim().min(1).max(100)).max(50)
 const templateSchema = z.object({
   title: z.string().trim().min(3).max(200), kind: z.enum(TEMPLATE_KINDS.map((k) => k.id) as [string, ...string[]]),
@@ -82,6 +84,27 @@ const handleRequest = async (req: Request) => {
     // Curators and experts.
     if (!isCurator(caller.email)) return forbidden()
 
+    if (section === 'status' && req.method === 'GET') {
+      const counts = await db.select({ status: actionTemplates.status, n: sql<number>`count(*)::int` }).from(actionTemplates).groupBy(actionTemplates.status)
+      const n = (status: string) => counts.find((c) => c.status === status)?.n ?? 0
+      const [{ waiting }] = await db.select({ waiting: sql<number>`count(*)::int` }).from(copilotRequests).where(eq(copilotRequests.status, 'routed'))
+      return json({
+        enabled: process.env.COPILOT_ENABLED === 'true', model: COPILOT_MODEL,
+        templates: { draft: n('draft'), approved: n('approved'), retired: n('retired') },
+        curators: new Set([...SUPER_ADMIN_EMAILS.map((e) => e.toLowerCase()), ...curatorList()]).size,
+        waiting, starterAvailable: STARTER_TEMPLATES.length,
+      })
+    }
+    // The starter library goes in as drafts written by whoever loads it, so that person can never approve them.
+    if (section === 'templates' && id === 'starter' && req.method === 'POST') {
+      const have = new Set((await db.select({ title: actionTemplates.title }).from(actionTemplates)).map((t) => t.title))
+      const fresh = STARTER_TEMPLATES.filter((t) => !have.has(t.title))
+      if (fresh.length) {
+        await db.insert(actionTemplates).values(fresh.map((t) => ({ title: t.title, kind: t.kind, keywords: t.keywords, body: t.body, source: STARTER_SOURCE, createdBy: caller.email })))
+        await db.insert(auditLogs).values({ actor: caller.email, action: `Loaded ${fresh.length} Copilot starter template(s) as drafts`, target: 'copilot', category: 'Config' })
+      }
+      return json({ added: fresh.length, skipped: STARTER_TEMPLATES.length - fresh.length })
+    }
     if (section === 'templates' && req.method === 'GET' && !id) {
       return json(await db.select().from(actionTemplates).orderBy(desc(actionTemplates.id)))
     }

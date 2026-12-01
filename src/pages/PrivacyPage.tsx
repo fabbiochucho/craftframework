@@ -3,7 +3,9 @@ import { BRAND } from '../lib/data'
 import { DpoClause, DpoMail, PolicyLayout, type PolicySection } from '../components/PolicyLayout'
 
 // Last substantive revision of this policy. Update when the text changes.
-export const PRIVACY_EFFECTIVE_DATE = '5 November 2026'
+// 9 December 2026: adds Telegram, the public benchmarks and the drafting assistant. The Data Protection Officer must
+// approve that wording before it is published and before Telegram or the assistant is switched on.
+export const PRIVACY_EFFECTIVE_DATE = '9 December 2026'
 // The analytics wording below is versioned with the consent banner (CONSENT_POLICY_VERSION in
 // src/lib/consent.ts). Change both together: visitors are asked again when the version changes.
 
@@ -22,6 +24,9 @@ const SECTIONS: PolicySection[] = [
     <li><b>Awards and issues:</b> the grants and contracts an organisation records, measures a funder applies to them, and issues raised about the organisation (for example audit findings or funder visit findings), with the organisation's own responses. The funder named on an award can see that award and the issues on it. No one else outside the organisation sees its issue history unless the organisation shares it with a named person, as a summary (counts and time to fix) or in full. Issues not marked verified are never shared, and the organisation can stop sharing at any time.</li>
     <li><b>Support data:</b> messages you send to the support assistant (redacted before storage) or through the contact form, with the name, organisation and email you give; and our replies and internal notes on your request. They are kept, encrypted, in our internal support tracker, which only our Super Admin can open.</li>
     <li><b>Usage data:</b> how far each account has got with setting up and using the platform (for example which onboarding steps are done and when you last signed in), kept in our own database; and, only if you agree, anonymous browsing analytics from PostHog (see “Product analytics and session replay”).</li>
+    <li><b>Telegram (only if you link it):</b> the identifier of your Telegram chat, kept with your {BRAND.product} email address so that we can reach you there, and any question you send the {BRAND.product} bot (see “Telegram”).</li>
+    <li><b>Drafting assistant (only if you use it):</b> the capacity area you ask for help with, anything you type in the request, who asked, and the draft or expert answer you receive (see “The drafting assistant”).</li>
+    <li><b>Public benchmarks (only if your organisation takes part):</b> the date your organisation joined, who made that choice, and the staff-size band if one is given (see “Public benchmarks”).</li>
     <li><b>We do not collect</b> payment card data, and we do not use advertising trackers.</li>
   </ul> },
   { title: 'How we use it and our lawful bases', body: <table><thead><tr><th>Purpose</th><th>Lawful basis</th></tr></thead><tbody>
@@ -33,6 +38,9 @@ const SECTIONS: PolicySection[] = [
     <tr><td>Error monitoring (Sentry, EU): scrubbed technical error reports that contain no personal data</td><td>Legitimate interests in finding and fixing faults and keeping the service secure and reliable</td></tr>
     <tr><td>Super Admin analytics of onboarding progress, funnels and activity, and “finish setting up your workspace” reminder emails</td><td>Legitimate interests in helping new organisations complete setup and in running the service; you can opt out of the emails with one click</td></tr>
     <tr><td>Lifecycle emails (a nudge to start your assessment, a one-month feedback request, check-ins, and milestone and anniversary messages) and the feedback survey</td><td>Legitimate interests in helping organisations get value from CRAFT and in improving it; you can switch off each kind with one click</td></tr>
+    <tr><td>Telegram: sending you the notices we also email, and answering questions you send the bot</td><td>Consent (only if you link a chat; withdraw at any time by unlinking)</td></tr>
+    <tr><td>The drafting assistant: preparing a starting draft, or an expert answer, when you ask for one</td><td>Contract with you or your organisation (it runs only when you ask)</td></tr>
+    <tr><td>Public benchmarks: counting an organisation’s overall results in anonymous group figures</td><td>The organisation’s own choice to take part (off unless it opts in; it can leave at any time)</td></tr>
     <tr><td>Newsletter about CRAFT and DiBadili Institute programmes and services, including new services we are developing and news and offers from our partners</td><td>Consent (only if you subscribe; withdraw at any time)</td></tr>
     <tr><td>Answering requests and complaints; meeting legal duties</td><td>Legal obligation; legitimate interests</td></tr>
   </tbody></table> },
@@ -74,6 +82,27 @@ const SECTIONS: PolicySection[] = [
     <p><b>Capacity Assessment results.</b> Your organisation's latest completed whole-organisation Capacity Assessment for each module is counted in the network's results under the same choice: with <b>totals only</b> it appears only in group figures (and never for a group of fewer than five organisations unless every organisation in it chose named results); with <b>named results</b> coordinators at its level and above also see its name, overall percentage and growth level. They never see your answers, evidence notes, improvement plan or grant-stage assessments.</p>
     <p><b>Programme scorecards.</b> When a network runs a programme response scorecard, the scores entered for a place or coordinating body (for example a state) are visible by name to the network's coordinators at that level and above.</p>
     <p><b>Coordinators.</b> Coordinators' names and email addresses are visible to other coordinators of the same levels. Every change to a network, and every view or export of named results, is recorded in the audit log.</p>
+  </> },
+  { title: 'Public benchmarks (opt-in)', body: <>
+    <p><b>Taking part is a choice.</b> {BRAND.product} publishes anonymous figures showing how organisations score on the Capacity Assessment. An organisation is counted only if one of its own members chooses <b>Take part</b>; a reviewer, funder, assessor or validator cannot make that choice for it. We record who made the choice and when, and it appears in the organisation’s audit log.</p>
+    <p><b>What is counted.</b> Only the overall score of the organisation’s latest completed Capacity Assessment in each module, together with its country, sector, organisation type, the staff-size band if it gave one, and whether it holds a current independent validation.</p>
+    <p><b>What is published.</b> Group figures only: the median and quartiles, with the number of organisations shown as a range. Figures are shown one grouping at a time (by country, or by sector, or by type, or by size) so that groups cannot be combined to single anyone out. A group of fewer than five organisations is not shown. We never publish an organisation’s name, its answers, its evidence, or its results for individual areas.</p>
+    <p><b>Leaving.</b> The organisation can leave at any time from the same place. Its results are removed at the next update, which runs every night. Earlier published figures contain only group figures; we keep the last 30 updates and delete older ones.</p>
+  </> },
+  { title: 'Telegram', body: <>
+    <p><b>Optional.</b> You can link a Telegram chat to your account from <b>Settings</b>. Nothing is sent to Telegram unless you do. Linking uses a one-time code that expires after 15 minutes and is stored only as a one-way hash.</p>
+    <p><b>What we keep.</b> The identifier of the Telegram chat and your {BRAND.product} email address. With each message, Telegram also sends us your Telegram display name and username; we do not store them.</p>
+    <p><b>What is sent through Telegram.</b> The notices we also send you by email about validations (email remains the record); the titles of approved guidance that match a question you ask; a {BRAND.product} expert’s answer to a question you asked there; and the questions and results of the quick screen if you start it. {BRAND.product} does not send evidence files or your assessment answers through Telegram.</p>
+    <p><b>Questions you ask.</b> If you send the bot a question that our approved guidance does not cover, the question is stored encrypted, with your email address and organisation, so that a {BRAND.product} expert can answer it. Your answers to the quick screen are held only until the screen ends and are not saved as a record. No AI model is used to answer you on Telegram: answers come from approved guidance or from a person.</p>
+    <p><b>Telegram’s own role.</b> Messages travel through and are stored by Telegram, which handles them under its own privacy policy. Telegram is listed on the <Link to="/subprocessors" className="text-emerald-700 underline">Sub-processors</Link> page. Do not send personal or confidential information to the bot.</p>
+    <p><b>Stopping.</b> Send <code>/stop</code> to the bot or choose <b>Unlink Telegram</b> in Settings. We delete the link at once and send nothing more to that chat. Messages already delivered stay in your Telegram chat until you delete them there.</p>
+  </> },
+  { title: 'The drafting assistant (Gap-to-Action Copilot)', body: <>
+    <p><b>What it does.</b> Where a capacity area scores low, a member of the organisation who can edit the assessment may ask for a starting draft, such as a procedure or policy to adapt. It runs only when you press <b>Draft a starting point</b>. The draft is written by an AI model using only template documents that two members of the {BRAND.product} team have approved. If no approved template covers the request, no AI model is used and the request goes to a {BRAND.product} expert, who answers in writing.</p>
+    <p><b>What is sent to the AI provider.</b> The approved template text, your organisation’s type and country, the name of the capacity area, and anything you type in the request box. We do not send your organisation’s name, your name or email address, your scores, your answers or your evidence. Please do not put names or other personal details in the request box.</p>
+    <p><b>Who the provider is.</b> Anthropic, reached through Netlify’s AI gateway, as listed on the <Link to="/subprocessors" className="text-emerald-700 underline">Sub-processors</Link> page. It may process the request outside your country (see “International transfers”).</p>
+    <p><b>What we keep.</b> A record of each request: the capacity area, who asked, what you typed and the draft or expert answer. What you typed, the draft and the answer are encrypted in our database. People with access to your organisation’s workspace can see them; {BRAND.product} experts see requests that were passed to them, so that they can answer. Each organisation can make up to 20 requests a day.</p>
+    <p><b>What a draft is not.</b> A draft is a starting point for your organisation to adapt and adopt. It is marked as AI-drafted, is never treated as evidence and never changes a score. No decision about your organisation is made by the assistant.</p>
   </> },
   { title: 'How documents are checked', body: <>
     <p>When evidence is uploaded, the server reads the document’s text to check that it matches its name or declared type. The extracted text is <b>not stored</b>; only the result (match, possible mismatch, unreadable) and matched keywords are kept. Scanned documents are read by optical character recognition <b>inside your own browser</b>; only the recognised text is sent for the check, and the image never leaves your device for OCR.</p>

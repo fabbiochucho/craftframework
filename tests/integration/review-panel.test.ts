@@ -238,13 +238,13 @@ describe('Independent Review Panel', () => {
     assert.equal((await pan(R2, 'POST', `/cases/${id}/respond`, { accept: false, reason: 'Not available' })).status, 200)
     assert.equal((await pan(ADMIN, 'POST', `/cases/${id}/members`, { email: R3, role: 'reviewer' })).status, 201)
     assert.equal((await pan(R3, 'POST', `/cases/${id}/respond`, OK)).body.seated, true)
-    const [c] = await rows('SELECT status, convened_at, respond_by, decide_by FROM panel_cases WHERE id=$1', [id])
+    // Day arithmetic in the database, in UTC like caseClock(): the driver reads a `date` as local midnight, which is
+    // the day before in UTC anywhere east of Greenwich, so doing this in JavaScript failed outside UTC.
+    const [c] = await rows(`SELECT status, respond_by - (convened_at AT TIME ZONE 'UTC')::date AS respond_days,
+      decide_by - (convened_at AT TIME ZONE 'UTC')::date AS decide_days FROM panel_cases WHERE id=$1`, [id])
     assert.equal(c.status, 'responses')
-    const day = (d: Date | string) => new Date(d).toISOString().slice(0, 10)
-    const start = new Date(day(c.convened_at)).getTime()
-    const days = (d: Date | string) => Math.round((new Date(day(d)).getTime() - start) / 86_400_000)
-    assert.equal(days(c.respond_by), 14)
-    assert.equal(days(c.decide_by), 30)
+    assert.equal(c.respond_days, 14)
+    assert.equal(c.decide_days, 30)
     // Once seated the composition is closed.
     assert.equal((await pan(ADMIN, 'POST', `/cases/${id}/members`, { email: R4, role: 'reviewer' })).status, 409)
     // Seated members read the frozen review; a party does not see votes; the stranger still sees nothing.
