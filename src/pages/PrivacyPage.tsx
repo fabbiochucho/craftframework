@@ -142,7 +142,23 @@ const SECTIONS: PolicySection[] = [
   { title: 'Changes', body: <p>We update this policy when our processing changes and change the effective date above. Material changes are highlighted at the top of this page.</p> },
 ]
 
+// "Material changes are highlighted at the top of this page" (see the Changes section). Replace this list with each
+// material revision; links are found by section title so they survive renumbering.
+const CHANGED = ['Public benchmarks (opt-in)', 'Telegram', 'The drafting assistant (Gap-to-Action Copilot)']
+function WhatChanged() {
+  return (
+    <aside aria-labelledby="changed-heading" className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-6 text-sm leading-relaxed text-slate-700 sm:p-8 sm:text-[15px]">
+      <h2 id="changed-heading" className="font-display text-lg font-bold text-slate-900">What changed on {PRIVACY_EFFECTIVE_DATE}</h2>
+      <p className="mt-2">We added three optional features. Each is off unless you or your organisation chooses to use it:</p>
+      <ul className="ml-5 mt-2 list-disc space-y-1">
+        {CHANGED.map((title) => <li key={title}><a className="font-semibold text-emerald-700 underline" href={`#s${SECTIONS.findIndex((x) => x.title === title) + 1}`}>{title}</a></li>)}
+      </ul>
+      <p className="mt-2">Telegram is a new service provider, and Anthropic now also helps write drafts in the drafting assistant; both are on the <Link to="/subprocessors" className="text-emerald-700 underline">Sub-processors</Link> page. Nothing else about how we handle your data has changed.</p>
+    </aside>
+  )
+}
+
 export function PrivacyPage() {
-  return <PolicyLayout title="Privacy Policy" effective={PRIVACY_EFFECTIVE_DATE} sections={SECTIONS} notice={<DpoClause />}
+  return <PolicyLayout title="Privacy Policy" effective={PRIVACY_EFFECTIVE_DATE} sections={SECTIONS} notice={<><WhatChanged /><DpoClause /></>}
     intro={<>What personal data {BRAND.product} collects, why, who it is shared with, how long it is kept and the rights you have over it.</>} />
 }
