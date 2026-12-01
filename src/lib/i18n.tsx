@@ -1,4 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
+import { readLocal } from './safeStorage'
 
 // ---------------------------------------------------------------------------
 // Lightweight, dependency-free internationalization layer.
@@ -296,7 +297,7 @@ function normalize(raw: string | null | undefined): LangCode | null {
 function detectLanguage(): LangCode {
   if (typeof window === 'undefined') return 'en'
   // 1. Explicit, remembered choice always wins.
-  const saved = normalize(localStorage.getItem(STORAGE_KEY))
+  const saved = normalize(readLocal(STORAGE_KEY))
   if (saved) return saved
   // 2. Edge/IP geo hint.
   const hint = normalize(readCookie(HINT_COOKIE))

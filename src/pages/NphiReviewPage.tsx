@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '../components/ui'
 import { AutosaveStatus, useAssessmentAutosave } from '../lib/assessmentAutosave'
+import { nphiLoadError } from '../lib/nphiReviewError'
 
 type Item = { id: string; sectionId: string; name: string; description: string; critical?: boolean }
 type Detail = {
@@ -29,9 +30,7 @@ export function NphiReviewPage({ id }: { id?: number }) {
     if (!id) return
     fetch(`/api/nphi?assessment=${id}`).then(async (r) => {
       const b = await r.json().catch(() => ({}))
-      if (!r.ok) throw new Error(r.status === 403 ? 'Only the institute, its invited independent assessor and the CRAFT team can see this assessment.'
-        : r.status === 404 ? 'There is no NPHI, JEE or SPAR assessment at this link. It may have been removed, or the link is incomplete. Open the assessment from the institute’s dashboard instead.'
-        : b.error || 'This assessment could not be loaded.')
+      if (!r.ok) throw new Error(nphiLoadError(r.status, b.error))
       setD(b)
       setSection((s) => s || b.catalogue.sections[0]?.id || '')
     }).catch((e) => setError((e as Error).message))
