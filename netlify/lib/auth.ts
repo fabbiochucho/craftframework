@@ -22,7 +22,7 @@ import { accessGrants, organizations, userMfa, users } from '../../db/schema.js'
 import { grantAllows, SPECIALIZED_READONLY_ROLES } from './access-policy.js'
 import { MFA_COOKIE, mfaSessionKey, mfaUserKey, readCookie, verifyMfaSession } from './mfa.js'
 
-const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com']
+export const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com']
 
 export function isSuperAdmin(email: string): boolean {
   const n = email.trim().toLowerCase()

@@ -3,6 +3,7 @@ import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select 
 import { TEMPLATE_KINDS } from '../../lib/copilot'
 
 type Template = { id: number; title: string; kind: string; domains: string[]; keywords: string[]; archetypes: string[]; countries: string[]; body: string; source: string; status: string; createdBy: string; approvedBy: string | null }
+type Status = { enabled: boolean; model: string; templates: { draft: number; approved: number; retired: number }; curators: number; waiting: number; starterAvailable: number }
 type Question = { id: number; orgId: string; domainName: string; note: string; createdAt: string }
 
 const split = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean)
@@ -13,19 +14,21 @@ const blank = { title: '', kind: 'sop', domains: '', keywords: '', archetypes: '
 export function CopilotPanel() {
   const [templates, setTemplates] = useState<Template[]>([])
   const [queue, setQueue] = useState<Question[]>([])
+  const [status, setStatus] = useState<Status | null>(null)
   const [form, setForm] = useState(blank)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const load = useCallback(async () => {
-    const [t, q] = await Promise.all([fetch('/api/copilot/templates'), fetch('/api/copilot/queue')])
+    const [t, q, s] = await Promise.all([fetch('/api/copilot/templates'), fetch('/api/copilot/queue'), fetch('/api/copilot/status')])
     if (t.ok) setTemplates(await t.json())
     if (q.ok) setQueue(await q.json())
+    if (s.ok) setStatus(await s.json())
   }, [])
   useEffect(() => { void load() }, [load])
   const send = async (path: string, method: string, body?: unknown) => {
     const r = await fetch(`/api/copilot${path}`, { method, headers: { 'content-type': 'application/json' }, body: body === undefined ? undefined : JSON.stringify(body) })
     const out = await r.json().catch(() => ({}))
-    setMessage(r.ok ? 'Saved.' : out.error ?? 'Could not save.')
+    setMessage(!r.ok ? out.error ?? 'Could not save.' : typeof out.added === 'number' ? `${out.added} starter template(s) added as drafts${out.skipped ? `; ${out.skipped} already in the library` : ''}. Another curator must review and approve each one.` : 'Saved.')
     if (r.ok) await load()
     return r.ok
   }
@@ -34,6 +37,15 @@ export function CopilotPanel() {
   }
   return (
     <div className="space-y-6">
+      {status && (
+        <p className="flex flex-wrap items-center gap-2 rounded border border-slate-200 bg-slate-50 p-3 text-sm text-slate-700">
+          <Badge className={status.enabled ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}>{status.enabled ? 'Switched on' : 'Switched off'}</Badge>
+          <span>{status.templates.approved} approved template{status.templates.approved === 1 ? '' : 's'}, {status.templates.draft} waiting for approval · {status.curators} curator{status.curators === 1 ? '' : 's'} · {status.waiting} question{status.waiting === 1 ? '' : 's'} for an expert</span>
+          {status.curators < 2 && <span className="text-amber-800">Approval needs a second person: add another curator (COPILOT_CURATORS).</span>}
+          {status.enabled && !status.templates.approved && <span className="text-amber-800">No approved templates yet, so every request goes to an expert.</span>}
+          {!status.enabled && <span className="text-slate-500">Switch on with COPILOT_ENABLED=true in Netlify, after the tests in evals/copilot pass.</span>}
+        </p>
+      )}
       {message && <p role="status" className="text-sm text-slate-700">{message}</p>}
       <Card>
         <CardHeader><CardTitle>Questions for an expert ({queue.length})</CardTitle></CardHeader>
@@ -53,6 +65,10 @@ export function CopilotPanel() {
         <CardHeader><CardTitle>Template library</CardTitle></CardHeader>
         <CardContent className="space-y-3 text-sm">
           <p className="text-slate-600">A template is used only after a second curator approves it. Editing sends it back for approval.</p>
+          {status && templates.length < status.starterAvailable && (
+            <p><Button size="sm" variant="outline" onClick={() => void send('/templates/starter', 'POST')}>Load starter templates (drafts)</Button>{' '}
+              <span className="text-xs text-slate-500">{status.starterAvailable} common procedures and policies. They arrive as drafts; whoever loads them cannot approve them.</span></p>
+          )}
           {templates.map((t) => (
             <div key={t.id} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0">
               <span className="font-medium">{t.title}</span>
@@ -60,6 +76,10 @@ export function CopilotPanel() {
               <span className="text-xs text-slate-500">{t.domains.join(', ') || t.keywords.join(', ')} · by {t.createdBy}{t.approvedBy && ` · approved by ${t.approvedBy}`}</span>
               {t.status === 'draft' && <Button size="sm" variant="outline" onClick={() => void send(`/templates/${t.id}/approve`, 'POST')}>Approve</Button>}
               {t.status !== 'retired' && <Button size="sm" variant="outline" onClick={() => void send(`/templates/${t.id}/retire`, 'POST')}>Retire</Button>}
+              <details className="w-full">
+                <summary className="cursor-pointer text-xs text-emerald-700">Read the text ({t.source})</summary>
+                <pre className="mt-1 max-h-96 overflow-auto whitespace-pre-wrap rounded bg-slate-50 p-2 font-sans text-xs text-slate-700">{t.body}</pre>
+              </details>
             </div>
           ))}
           <div className="grid gap-2 md:grid-cols-2">
