@@ -15,7 +15,7 @@ import { OtherAssessmentsCard } from '../components/OtherAssessmentsCard'
 import { FunderDashboardCard } from '../components/FunderDashboardCard'
 import { coreSummary } from '../lib/plainSummary'
 import {
-  computeOrgScore, computeTierScore, computeCompositeIndices,
+  computeOrgScore, computeTierScore, computeCompositeIndices, COMPOSITE_INDEX_VERSION,
   getAccreditation, severityStyle, PAPER_COMPLIANCE_THRESHOLD,
   TIER_NAMES, answeredCount, CLIMATE_QUESTIONS, lensQuestionCount,
 } from '../lib/data'
@@ -190,6 +190,7 @@ export function DashboardPage() {
                 <Tooltip />
               </RadarChart>
             </ResponsiveContainer>
+            <p className="mt-2 text-xs text-slate-500">Index method {COMPOSITE_INDEX_VERSION}: Governance, Grant Mgmt, Program Delivery, Digital and Risk Mgmt now also count the six universal domains (mandate, structure, operations, data governance, business continuity and funding modalities). Values from before this method are not comparable.</p>
           </CardContent>
         </Card>
 

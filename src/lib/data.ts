@@ -522,21 +522,28 @@ export function computeClimateScore(scores: Record<string, number>): number {
   )
 }
 
+// The domains behind each always-shown composite index: the index is the plain average of its domains' scores.
+// Method 2026-12 added the six universal domains (Mandate, Structure, Operations, Data Governance, Continuity,
+// Funding Modalities), which were scored but counted in no index before. Change this map and bump the version
+// together: every organisation's index values move.
+export const COMPOSITE_INDEX_VERSION = '2026-12'
+export const INDEX_DOMAINS: Record<string, string[]> = {
+  Governance: ['Governance & Leadership', 'Legal & Regulatory', 'Mandate & Operating Context', 'Organisational Structure & Roles'],
+  Fiduciary: ['Financial Management'],
+  'Grant Mgmt': ['Grant Management', 'Funding Modalities & Disbursement Readiness'],
+  'Program Delivery': ['Program & Project Mgmt', 'PMO & Delivery', 'Monitoring, Evaluation & Learning', 'Operations & Service Delivery'],
+  Digital: ['Digital Systems & Cyber', 'Data Governance & Information Management'],
+  'Risk Mgmt': ['Risk & Internal Controls', 'Audit & Assurance', 'Business Continuity & Resilience'],
+  Sustainability: ['Sustainability & Financing', 'Human Resources'],
+  'USG Compliance': ['USG Compliance', 'International Donor Compliance'],
+}
+
 export function computeCompositeIndices(
   scores: Record<string, number>,
   active?: Record<LensId, boolean>,
 ) {
   const avg = (...vals: number[]) => Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
-  const indices = [
-    { name: 'Governance', value: avg(computeDomainScore(scores, 'Governance & Leadership'), computeDomainScore(scores, 'Legal & Regulatory')) },
-    { name: 'Fiduciary', value: computeDomainScore(scores, 'Financial Management') },
-    { name: 'Grant Mgmt', value: computeDomainScore(scores, 'Grant Management') },
-    { name: 'Program Delivery', value: avg(computeDomainScore(scores, 'Program & Project Mgmt'), computeDomainScore(scores, 'PMO & Delivery'), computeDomainScore(scores, 'Monitoring, Evaluation & Learning')) },
-    { name: 'Digital', value: computeDomainScore(scores, 'Digital Systems & Cyber') },
-    { name: 'Risk Mgmt', value: avg(computeDomainScore(scores, 'Risk & Internal Controls'), computeDomainScore(scores, 'Audit & Assurance')) },
-    { name: 'Sustainability', value: avg(computeDomainScore(scores, 'Sustainability & Financing'), computeDomainScore(scores, 'Human Resources')) },
-    { name: 'USG Compliance', value: avg(computeDomainScore(scores, 'USG Compliance'), computeDomainScore(scores, 'International Donor Compliance')) },
-  ]
+  const indices = Object.entries(INDEX_DOMAINS).map(([name, domains]) => ({ name, value: avg(...domains.map((d) => computeDomainScore(scores, d))) }))
 
   // Resilience axis is driven by the Emergency & Research lenses. When lens
   // activation is supplied, the axis reflects only the active modules and is
