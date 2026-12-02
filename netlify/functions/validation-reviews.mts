@@ -25,6 +25,7 @@ import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import type { ModuleProfile } from '../../src/lib/foundationModules.js'
 import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, naNeedsApproval, parseSampling, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
 import { recordStatusHistory, sendDebriefNotice, syncCheckpoints } from '../lib/validation-lifecycle.js'
+import { ruleChangeBlock } from '../lib/rule-changes.js'
 import {
   allInScope, canonicalJson, isPrimaryFramework, cappedNegotiated, cleanScores, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indexResults, indicatorsInScope, levelConfirmations, levelsAchieved,
   METHODS, scopeIndices, OUTCOMES, paperCaps, SUFFICIENCY, supportsRung, trustDeltaWithCaps, type Outcome, type PaperCap, type Sufficiency,
@@ -267,6 +268,8 @@ const handleRequest = async (req: Request) => {
       const p = setupSchema.safeParse(await readBody())
       if (!p.success) return bad('A method and fieldwork dates (YYYY-MM-DD) are required')
       if (p.data.fieldworkEnd < p.data.fieldworkStart) return bad('Fieldwork cannot end before it starts')
+      // A validator told of a rule change confirms it before starting or finalising another independent validation.
+      if (e.type === 'independent_validation') { const hold = await ruleChangeBlock(caller.email); if (hold) return conflict(hold) }
       const r = await ensure()
       return await locked(r.id, async (tx, row) => {
         if (row.status === 'finalised') return conflict('This review is finalised')
@@ -341,6 +344,8 @@ const handleRequest = async (req: Request) => {
     if (req.method === 'POST' && sub === 'finalise' && !who) {
       const p = finaliseSchema.safeParse(await readBody())
       if (!p.success) return bad('Choose an outcome')
+      // A validator told of a rule change confirms it before starting or finalising another independent validation.
+      if (e.type === 'independent_validation') { const hold = await ruleChangeBlock(caller.email); if (hold) return conflict(hold) }
       const r = await ensure()
       // Every validator named on the record must hold the specialisms its indices need at the moment it is frozen.
       if (e.type === 'independent_validation') {

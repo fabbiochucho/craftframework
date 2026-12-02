@@ -584,6 +584,15 @@ export const validatorSpecialisms = pgTable('validator_specialisms', {
   attemptId: text('attempt_id'),
 }, (t) => [primaryKey({ columns: [t.email, t.specialism] })])
 
+// A validation rule change (src/lib/ruleChanges.ts) a validator was told about, and when they confirmed it
+// (read it and passed its short check). Unconfirmed rows hold up starting and finalising independent validations.
+export const validatorRuleAcks = pgTable('validator_rule_acks', {
+  email: text('email').notNull(),
+  changeId: text('change_id').notNull(),
+  toldAt: timestamp('told_at', { withTimezone: true }).notNull(),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.email, t.changeId] })])
+
 // An organisation's opt-in directory listing (off by default). Name, country
 // and sector come from `organizations`; never scores, evidence or comments.
 // The random `id` is used in directory URLs because legacy org ids can embed an email.

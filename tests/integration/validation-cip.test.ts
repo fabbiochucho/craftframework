@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { afterEach, beforeEach, describe, it } from 'node:test'
 import { installFetchMock, pool, rows, truncateAll, CHECKS_OK } from './harness.ts'
 import { FRAMEWORKS } from '../../src/lib/validationReview.ts'
+import { RULE_CHANGES } from '../../src/lib/ruleChanges.ts'
 
 const load = async (f: string) => (await import(new URL(`../../netlify/functions/${f}.mts`, import.meta.url).href)).default
 const directory = await load('directory')
@@ -13,6 +14,7 @@ const reminders = await load('validation-reminders')
 const publicApi = await load('public-validation')
 const firmsApi = await load('firms')
 const archiveApi = await load('assessment-archive')
+const ruleChangesApi = await load('rule-changes')
 
 const ALICE = 'alice@org-a.example' // organisation A admin
 const BOB = 'bob@org-b.example'
@@ -440,6 +442,38 @@ describe('validation CIP follow-up, funder consent, debrief notice, history and 
     await reminders()
     const started = await rows('SELECT from_status, to_status, reason FROM validation_status_history ORDER BY created_at')
     assert.deepEqual(started, [{ from_status: null, to_status: 'current', reason: 'Validation issued' }])
+  })
+
+  it('a rule change: the daily run tells accredited validators once, and holds their reviews until they read it and pass the check', async () => {
+    const rc = (e: string | null, m: string, p = '', b?: unknown) => call(e, ruleChangesApi, m, `rule-changes${p}`, b)
+    const change = RULE_CHANGES[0]
+    const id = await startEngagement()
+    // Registered today, so trained under the current rules: not asked.
+    await call(null, reminders, 'POST', '/')
+    assert.equal((await rows('SELECT 1 FROM validator_rule_acks')).length, 0)
+    await rows(`UPDATE validator_profiles SET created_at='2026-01-01' WHERE email=$1`, [VAL])
+    await call(null, reminders, 'POST', '/')
+    await call(null, reminders, 'POST', '/')
+    assert.equal((await rows('SELECT 1 FROM validator_rule_acks')).length, 1, 'told once')
+
+    const pending = (await rc(VAL, 'GET')).body.pending
+    assert.equal(pending[0].id, change.id)
+    assert.ok(!JSON.stringify(pending).includes('"answer"'), 'the answers are never sent')
+    assert.deepEqual((await rc(ALICE, 'GET')).body.pending, [])
+    for (const step of [rev(VAL, 'PUT', `/${id}/setup`, { method: 'combined', fieldworkStart: '2026-01-05', fieldworkEnd: '2026-01-09' }), rev(VAL, 'POST', `/${id}/finalise`, { outcome: 'validated' })]) {
+      const r = await step
+      assert.equal(r.status, 409, r.text)
+      assert.match(r.body.error, /rule change/)
+    }
+
+    const right = change.quiz.map((q) => q.answer)
+    assert.equal((await rc(ALICE, 'POST', `/${change.id}/confirm`, { read: true, answers: right })).status, 404, 'only someone who was told')
+    assert.equal((await rc(VAL, 'POST', `/${change.id}/confirm`, { read: false, answers: right })).status, 400)
+    const miss = await rc(VAL, 'POST', `/${change.id}/confirm`, { read: true, answers: right.map((a, i) => (i ? a : a + 1)) })
+    assert.deepEqual([miss.status, miss.body.wrong], [400, [0]])
+    assert.equal((await rc(VAL, 'POST', `/${change.id}/confirm`, { read: true, answers: right })).status, 200)
+    assert.deepEqual((await rc(VAL, 'GET')).body.pending, [])
+    assert.equal((await rev(VAL, 'POST', `/${id}/finalise`, { outcome: 'validated' })).status, 200)
   })
 
   it('shows the lead and funders-by-consent only what they should, and keeps the admin out of the plan', async () => {

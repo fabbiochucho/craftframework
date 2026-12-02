@@ -67,6 +67,63 @@ function PartyLine({ e }: { e: Engagement }) {
   )
 }
 
+type PendingChange = { id: string; date: string; title: string; summary: string[]; quiz: { question: string; options: string[] }[] }
+
+// Validation rule changes this validator must read and confirm. The server holds back starting and finalising
+// independent validations until each is confirmed (/api/rule-changes).
+function RuleChanges() {
+  const [pending, setPending] = useState<PendingChange[]>([])
+  const load = () => api<{ pending: PendingChange[] }>('/api/rule-changes').then((r) => setPending(r.pending), () => {})
+  useEffect(() => { void load() }, [])
+  return <>{pending.map((c) => <RuleChangeCard key={c.id} change={c} onDone={load} />)}</>
+}
+
+function RuleChangeCard({ change, onDone }: { change: PendingChange; onDone: () => void }) {
+  const [read, setRead] = useState(false)
+  const [answers, setAnswers] = useState<number[]>([])
+  const [wrong, setWrong] = useState<number[]>([])
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const complete = read && change.quiz.every((_, i) => answers[i] !== undefined)
+  return (
+    <Card className="border-amber-300">
+      <CardHeader>
+        <CardTitle>The validation rules changed on {change.date}</CardTitle>
+        <p className="text-sm text-slate-600">{change.title}. Read the change, confirm it and answer the questions. Until you do, you cannot start or finalise an independent validation.</p>
+      </CardHeader>
+      <CardContent>
+        <form className="space-y-4" onSubmit={async (e) => {
+          e.preventDefault(); setBusy(true); setError(''); setWrong([])
+          try {
+            const res = await fetch(`/api/rule-changes/${encodeURIComponent(change.id)}/confirm`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ read, answers }) })
+            const body = await res.json().catch(() => ({})) as { error?: string; wrong?: number[] }
+            if (res.ok) onDone()
+            else { setError(body.error ?? 'Could not confirm. Try again.'); setWrong(body.wrong ?? []) }
+          } catch { setError('Could not confirm. Check your connection and try again.') } finally { setBusy(false) }
+        }}>
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-slate-700">{change.summary.map((s) => <li key={s}>{s}</li>)}</ul>
+          <label className="flex items-start gap-2 text-sm text-slate-700">
+            <input type="checkbox" className="mt-0.5" checked={read} onChange={(e) => setRead(e.target.checked)} /> I have read this change and will apply it.
+          </label>
+          {change.quiz.map((q, i) => (
+            <fieldset key={q.question} className={`rounded-lg border p-3 ${wrong.includes(i) ? 'border-rose-300' : 'border-slate-200'}`}>
+              <legend className="px-1 text-sm font-medium text-slate-800">{i + 1}. {q.question}</legend>
+              {q.options.map((o, n) => (
+                <label key={o} className="flex items-start gap-2 py-1 text-sm text-slate-700">
+                  <input type="radio" className="mt-0.5" name={`${change.id}-${i}`} checked={answers[i] === n} onChange={() => setAnswers((a) => { const next = [...a]; next[i] = n; return next })} /> {o}
+                </label>
+              ))}
+              {wrong.includes(i) && <p className="text-xs text-rose-700">Not right. Read the change again.</p>}
+            </fieldset>
+          ))}
+          {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+          <Button type="submit" disabled={busy || !complete}>Confirm</Button>
+        </form>
+      </CardContent>
+    </Card>
+  )
+}
+
 export function EngagementsPage() {
   const [items, setItems] = useState<Engagement[] | null>(null)
   const [me, setMe] = useState<Me | null>(null)
@@ -82,6 +139,7 @@ export function EngagementsPage() {
         <p className="mt-1 text-sm text-slate-500">An engagement lets a named validator team review an organisation's results. Nothing opens until the organisation consents and each named member signs the independence declaration; access is read-only and time-limited.</p>
       </div>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
+      <RuleChanges />
       <EvidenceWaiting />
       <AssessorEvidence />
       {me && <CreateEngagement me={me} onCreated={load} />}
