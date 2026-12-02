@@ -19,7 +19,7 @@ export const CONTROL_CHECKS = [
 export type CheckKey = (typeof CONTROL_CHECKS)[number]['key']
 export type ControlChecks = Partial<Record<CheckKey, CheckValue>>
 
-export const RESULTS = ['scored', 'not_evidenced'] as const
+export const RESULTS = ['scored', 'not_evidenced', 'not_applicable'] as const
 export type ScoreResult = (typeof RESULTS)[number]
 
 export const isComplete = (c: ControlChecks | null | undefined): boolean => CONTROL_CHECKS.every(({ key }) => !!c?.[key])
@@ -47,6 +47,7 @@ export function scoreCap(c: ControlChecks): { max: number; reasons: string[] } {
 /** Why a score is not allowed, or null when it is. Not evidenced is always recorded as 0 and needs no checks. */
 export function scoreProblem(result: ScoreResult, score: number, checks: ControlChecks): string | null {
   if (result === 'not_evidenced') return score === 0 ? null : 'A "not evidenced" result is recorded as 0'
+  if (result === 'not_applicable') return score === 0 ? null : 'A "not applicable" result is recorded as 0 and left out of the calculation'
   if (!isComplete(checks)) return 'Record all seven checks before scoring'
   const cap = scoreCap(checks)
   return score > cap.max ? `The checks allow at most ${cap.max} (${cap.reasons.join(', ')})` : null
@@ -64,5 +65,15 @@ export const isFinding = (score: number): boolean => score <= 3
 /** The class a band suggests. The validator may choose another: a low score on a minor control is not a material weakness. */
 export const suggestedDeficiency = (score: number): DeficiencyClass | null =>
   ({ Critical: 'material_weakness', High: 'significant_deficiency', Moderate: 'deficiency', Low: null } as const)[riskBand(score)]
+
+// --- Not applicable ------------------------------------------------------------------------------------------
+/**
+ * Whether a "not applicable" still needs a second person: it must be agreed by a Lead who did not mark it.
+ * Where the team has no other Lead (a sole validator, or the only Lead marked it) the marker's decision stands,
+ * and the report says it was not second-checked.
+ */
+export function naNeedsApproval(markedBy: string, approvedBy: string | null | undefined, leads: readonly string[]): boolean {
+  return !approvedBy && leads.some((l) => l !== markedBy)
+}
 
 export const CHECK_LABEL: Record<CheckValue, string> = { yes: 'Yes', no: 'No', not_tested: 'Not tested' }

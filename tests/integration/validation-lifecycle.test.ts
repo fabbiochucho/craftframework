@@ -75,6 +75,43 @@ describe('validation lifecycle', () => {
     }
   })
 
+  it('is left out of the validated level; a Lead who did not mark it agrees it, unless the team has no other Lead', async () => {
+    const id = (await eng(ALICE, 'POST', '', { side: 'organization', type: 'independent_validation', validatorId: valId })).body.id
+    await eng(VAL, 'POST', `/${id}/respond`, { side: 'validator', decision: 'accept' })
+    await eng(VAL, 'POST', `/${id}/declaration`, { confirmed: true, signedName: 'Valerie Okafor' })
+    await rev(VAL, 'PUT', `/${id}/setup`, { method: 'combined', fieldworkStart: '2026-01-05', fieldworkEnd: '2026-01-09' })
+    const [na, ...rest] = IDS
+    for (const ind of rest) assert.equal((await rev(VAL, 'PUT', `/${id}/scores/${ind}`, { checks: CHECKS_OK, score: 4, sufficiency: 'sufficient' })).status, 200)
+    const mark = (comment?: string) => rev(VAL, 'PUT', `/${id}/scores/${na}`, { score: 0, sufficiency: 'sufficient', result: 'not_applicable', comment })
+    assert.equal((await mark()).status, 400, 'a reason is required')
+    assert.equal((await mark('No paid staff: the control has nothing to act on')).status, 200)
+    const mine = async (email = VAL) => (await rev(email, 'GET', `/${id}`)).body
+    const row = async (email = VAL) => (await mine(email)).rows.find((r: any) => r.id === na)
+    // A sole validator: the decision stands, the top rung is still supported, and nothing blocks finalising.
+    assert.deepEqual([(await mine()).scored, (await mine()).rungs.validator, (await row()).naNeedsApproval], [IDS.length, 7, false])
+    assert.deepEqual((await mine()).problems, [])
+    assert.equal((await rev(VAL, 'POST', `/${id}/scores/${na}/approve-na`)).status, 409, 'nobody agrees their own')
+
+    // A second Lead joins: now it must be agreed by the one who did not mark it.
+    assert.equal((await eng(VAL, 'POST', `/${id}/members`, { email: OTHER, role: 'lead' })).status, 200)
+    assert.equal((await eng(ALICE, 'POST', `/${id}/members/${OTHER}/approve`)).status, 200)
+    assert.equal((await eng(OTHER, 'POST', `/${id}/declaration`, { confirmed: true, signedName: 'Olu Other' })).status, 200)
+    assert.equal((await row()).naNeedsApproval, true)
+    const blocked = await rev(VAL, 'POST', `/${id}/finalise`, { outcome: 'validated' })
+    assert.equal(blocked.status, 400)
+    assert.match(blocked.body.problems.join(' '), /must agree every "not applicable"/)
+    assert.equal((await rev(OTHER, 'POST', `/${id}/scores/${na}/approve-na`)).status, 200)
+    // Saving the row again needs agreeing afresh.
+    assert.equal((await mark('No paid staff at all')).status, 200)
+    assert.equal((await row()).naNeedsApproval, true)
+    assert.equal((await rev(OTHER, 'POST', `/${id}/scores/${na}/approve-na`)).status, 200)
+    const done = await rev(VAL, 'POST', `/${id}/finalise`, { outcome: 'validated' })
+    assert.equal(done.status, 200, done.text)
+    const [frozen] = await rows('SELECT validated_rung, snapshot FROM validation_reviews')
+    const ind = frozen.snapshot.indicators.find((i: any) => i.id === na)
+    assert.deepEqual([frozen.validated_rung, ind.final, ind.notApplicable], [7, null, { reason: 'No paid staff at all', secondChecked: true }])
+  })
+
   it('issues the validity the rules allow: 12 months, 6 with qualifications, 24 only for rung 5+, shorter with a named risk', async () => {
     let r = await issue()
     assert.equal(r.status, 200, r.text)

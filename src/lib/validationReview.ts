@@ -11,7 +11,7 @@ import { blockingIndicators, currentRung, LADDER_INDICATORS, LADDER_LEVELS, leve
 import { optimismBias, paperCompliancePenalty } from './frameworks.ts'
 import type { EngagementScope } from './engagements.ts'
 import { applicableIndicators, bandFor, FOUNDATION_MODULES, type ModuleProfile } from './foundationModules.ts'
-import { isComplete, scoreCap, type ControlChecks, type ScoreResult } from './controlChecks.ts'
+import { isComplete, naNeedsApproval, scoreCap, type ControlChecks, type ScoreResult } from './controlChecks.ts'
 
 export const METHODS = ['document_review', 'sample_testing', 'interviews', 'site_visit', 'combined'] as const
 export type Method = (typeof METHODS)[number]
@@ -46,11 +46,12 @@ export type FrameworkDef = {
   scoresKey: string
   levels: Array<{ level: number; name: string }>
   indicators: FrameworkIndicator[]
-  rung: (scores: Record<string, number>) => number
-  levelScore: (level: number, scores: Record<string, number>) => number
-  levelAchieved: (level: number, scores: Record<string, number>) => boolean
+  /** `skip`: indicators marked not applicable, left out of the calculation. */
+  rung: (scores: Record<string, number>, skip?: ReadonlySet<string>) => number
+  levelScore: (level: number, scores: Record<string, number>, skip?: ReadonlySet<string>) => number
+  levelAchieved: (level: number, scores: Record<string, number>, skip?: ReadonlySet<string>) => boolean
   /** Indicators (ids) holding back the next rung for these scores. */
-  blocking: (scores: Record<string, number>) => string[]
+  blocking: (scores: Record<string, number>, skip?: ReadonlySet<string>) => string[]
 }
 
 export const FRAMEWORKS: Record<string, FrameworkDef> = {
@@ -59,7 +60,7 @@ export const FRAMEWORKS: Record<string, FrameworkDef> = {
     levels: LADDER_LEVELS.map((l) => ({ level: l.level, name: l.name })),
     indicators: LADDER_INDICATORS.map((i) => ({ id: i.id, level: i.level, domain: i.domain, question: i.question })),
     rung: currentRung, levelScore, levelAchieved,
-    blocking: (scores) => blockingIndicators(scores).map((i) => i.id),
+    blocking: (scores, skip) => blockingIndicators(scores, skip).map((i) => i.id),
   },
   ...indexFrameworks(),
 }
@@ -153,8 +154,8 @@ export function supportsRung(scope: EngagementScope): boolean {
 export type LevelConfirmation = { level: number; name: string; achieved: boolean }
 
 /** Every level in scope, with whether the final scores achieve it (the "confirmed levels" of a partial scope). */
-export function levelConfirmations(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope): LevelConfirmation[] {
-  const achieved = new Set(levelsAchieved(fw, scores, scope))
+export function levelConfirmations(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope, na?: ReadonlySet<string>): LevelConfirmation[] {
+  const achieved = new Set(levelsAchieved(fw, scores, scope, na))
   const levels = [...new Set(indicatorsInScope(fw, scope).map((i) => i.level))].sort((a, b) => a - b)
   return levels.map((level) => ({ level, name: fw.levels.find((l) => l.level === level)?.name ?? `Level ${level}`, achieved: achieved.has(level) }))
 }
@@ -163,16 +164,26 @@ export function levelConfirmations(fw: FrameworkDef, scores: Record<string, numb
  * The rung a set of scores supports. Out-of-scope indicators are never assumed, so a scope that
  * does not start at level 1 supports no rung; its achieved levels are reported separately.
  */
-export function impliedRung(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope): number {
+export function impliedRung(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope, na?: ReadonlySet<string>): number {
   const ids = new Set(indicatorsInScope(fw, scope).map((i) => i.id))
-  return fw.rung(cleanScores(scores, ids))
+  return fw.rung(withoutNa(cleanScores(scores, ids), na), na)
 }
 
-export function levelsAchieved(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope): number[] {
+export function levelsAchieved(fw: FrameworkDef, scores: Record<string, number>, scope: EngagementScope, na?: ReadonlySet<string>): number[] {
   const inScope = indicatorsInScope(fw, scope)
   const ids = new Set(inScope.map((i) => i.id))
-  const clean = cleanScores(scores, ids)
-  return [...new Set(inScope.map((i) => i.level))].filter((l) => fw.levelAchieved(l, clean))
+  const clean = withoutNa(cleanScores(scores, ids), na)
+  return [...new Set(inScope.map((i) => i.level))].filter((l) => fw.levelAchieved(l, clean, na))
+}
+
+/** Scores with the not-applicable indicators removed, so nothing downstream can count their recorded 0. */
+export function withoutNa(scores: Record<string, number>, na?: ReadonlySet<string>): Record<string, number> {
+  return na?.size ? Object.fromEntries(Object.entries(scores).filter(([k]) => !na.has(k))) : scores
+}
+
+/** The indicators marked not applicable, from the per-indicator results. */
+export function notApplicableIds(checks: Record<string, { result: ScoreResult }> | undefined): Set<string> {
+  return new Set(Object.entries(checks ?? {}).filter(([, v]) => v.result === 'not_applicable').map(([k]) => k))
 }
 
 export type TrustDeltaRow = {
@@ -224,13 +235,21 @@ export type FinaliseInput = {
   profile?: ModuleProfile
   /** Per indicator: the seven control checks and whether it was scored or not evidenced (controlChecks.ts). */
   checks?: Record<string, { result: ScoreResult; checks: ControlChecks }>
+  /** Per not-applicable indicator: who marked it and which Lead agreed; with the team's Leads, decides what still needs approval. */
+  notApplicable?: Record<string, { markedBy: string; approvedBy: string | null }>
+  leads?: string[]
 }
 
 /** Everything that stops a review being finalised, as plain sentences. Empty = ready. */
 export function finalisationProblems(i: FinaliseInput): string[] {
   const problems: string[] = []
   const inScope = allInScope(i.fw, i.scope, i.profile)
-  const missing = inScope.filter((x) => i.validatorScores[x.id] == null)
+  // Not applicable: left out of every calculation below, whatever was recorded for it.
+  const na = notApplicableIds(i.checks)
+  i = { ...i, validatorScores: withoutNa(i.validatorScores, na), negotiated: withoutNa(i.negotiated, na) }
+  const missing = inScope.filter((x) => i.validatorScores[x.id] == null && !na.has(x.id))
+  const unapproved = [...na].filter((id) => naNeedsApproval(i.notApplicable?.[id]?.markedBy ?? '', i.notApplicable?.[id]?.approvedBy, i.leads ?? []))
+  if (unapproved.length) problems.push(`A Lead who did not mark them must agree every "not applicable" (${unapproved.join(', ')})`)
   if (missing.length) problems.push(`Score every indicator in scope (${missing.length} not yet scored)`)
   if (!i.method) problems.push('Record the method used')
   if (!i.fieldworkStart || !i.fieldworkEnd) problems.push('Record the fieldwork dates')
@@ -268,10 +287,10 @@ export function finalisationProblems(i: FinaliseInput): string[] {
   if (i.outcome && i.outcome !== 'not_validated' && !missing.length) {
     const final = finalScores(i.validatorScores, cappedNegotiated(i.negotiated, paperCaps(i.negotiated, i.sufficiency ?? {})))
     if (supportsRung(i.scope)) {
-      if (impliedRung(i.fw, final, i.scope) < 1) problems.push('No rung is supported by these scores, so the outcome must be "Not validated"')
+      if (impliedRung(i.fw, final, i.scope, na) < 1) problems.push('No rung is supported by these scores, so the outcome must be "Not validated"')
     } else {
       // A partial scope confirms levels, not a rung: "validated" needs every level in scope confirmed, a qualified outcome at least one.
-      const confirmed = levelConfirmations(i.fw, final, i.scope)
+      const confirmed = levelConfirmations(i.fw, final, i.scope, na)
       const achieved = confirmed.filter((c) => c.achieved).length
       if (i.outcome === 'validated' && achieved < confirmed.length) problems.push('A plain "validated" outcome needs every level in scope confirmed; choose "Validated with qualifications" or "Not validated"')
       else if (i.outcome === 'validated_with_qualifications' && achieved < 1) problems.push('No level in scope is confirmed by these scores, so the outcome must be "Not validated"')

@@ -761,8 +761,12 @@ export const validationScores = pgTable(
     // The seven control checks behind the score (src/lib/controlChecks.ts): design, authorisation, systemSupport,
     // operating, traceability, adequacy, sustainability → 'yes' | 'no' | 'not_tested'. They cap the score.
     checks: jsonb('checks').$type<Record<string, string>>().notNull().default({}),
-    // 'scored' | 'not_evidenced' (recorded as 0; never confirms a level; listed as an evidence limitation).
+    // 'scored' | 'not_evidenced' (recorded as 0; never confirms a level; listed as an evidence limitation)
+    // | 'not_applicable' (recorded as 0 but left out of every calculation; `comment` holds the reason).
     result: text('result').notNull().default('scored'),
+    // The Lead who agreed a 'not_applicable' (never the person who marked it). Cleared whenever the row is saved again.
+    naApprovedBy: text('na_approved_by'),
+    naApprovedAt: timestamp('na_approved_at', { withTimezone: true }),
     // The validator's class for a finding (src/lib/controlChecks.ts): 'deficiency' | 'significant_deficiency' | 'material_weakness'. Null = none.
     deficiency: text('deficiency'),
   },
