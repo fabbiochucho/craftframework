@@ -769,6 +769,8 @@ export const validationScores = pgTable(
     naApprovedAt: timestamp('na_approved_at', { withTimezone: true }),
     // The validator's class for a finding (src/lib/controlChecks.ts): 'deficiency' | 'significant_deficiency' | 'material_weakness'. Null = none.
     deficiency: text('deficiency'),
+    // The sample tested for this indicator, when one was (src/lib/controlChecks.ts Sampling). Null = no sample recorded.
+    sampling: jsonb('sampling').$type<{ population: number; sample: number; method: string; exceptions: number }>(),
   },
   (t) => [primaryKey({ columns: [t.reviewId, t.indicatorId] })],
 )

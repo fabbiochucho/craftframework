@@ -66,6 +66,23 @@ export const isFinding = (score: number): boolean => score <= 3
 export const suggestedDeficiency = (score: number): DeficiencyClass | null =>
   ({ Critical: 'material_weakness', High: 'significant_deficiency', Moderate: 'deficiency', Low: null } as const)[riskBand(score)]
 
+// --- Sampling: what was tested behind a score ---------------------------------------------------------------
+export type Sampling = { population: number; sample: number; method: string; exceptions: number }
+/** Untrusted input -> a sampling record, null when none was given, or a sentence saying what is wrong. */
+export function parseSampling(input: unknown): Sampling | null | string {
+  if (input == null) return null
+  const { population, sample, method, exceptions } = input as Record<string, unknown>
+  const whole = (n: unknown): n is number => typeof n === 'number' && Number.isInteger(n) && n >= 0 && n <= 10_000_000
+  if (!whole(population) || !whole(sample) || !whole(exceptions) || typeof method !== 'string') return 'Give the population, the sample size, how the sample was picked and the exceptions found'
+  if (population < 1 || sample < 1) return 'The population and the sample must be at least 1'
+  if (sample > population) return 'The sample cannot be larger than the population'
+  if (exceptions > sample) return 'There cannot be more exceptions than items sampled'
+  if (!method.trim() || method.length > 300) return 'Say how the sample was picked (up to 300 characters)'
+  return { population, sample, method: method.trim(), exceptions }
+}
+/** "10 of 400 tested (random by month), 1 exception" */
+export const samplingText = (s: Sampling): string => `${s.sample} of ${s.population} tested (${s.method}), ${s.exceptions} exception${s.exceptions === 1 ? '' : 's'}`
+
 // --- Not applicable ------------------------------------------------------------------------------------------
 /**
  * Whether a "not applicable" still needs a second person: it must be agreed by a Lead who did not mark it.

@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ClipboardCheck } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '../components/ui'
 import { METHOD_LABEL, METHODS, OUTCOME_LABEL, OUTCOMES, SUFFICIENCY, type Method, type Outcome } from '../lib/validationReview'
-import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, DEFICIENCY_LABEL, isComplete, isFinding, riskBand, scoreCap, scoreProblem, suggestedDeficiency, type CheckValue, type ControlChecks, type DeficiencyClass, type ScoreResult } from '../lib/controlChecks'
+import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, DEFICIENCY_LABEL, parseSampling, samplingText, type Sampling, isComplete, isFinding, riskBand, scoreCap, scoreProblem, suggestedDeficiency, type CheckValue, type ControlChecks, type DeficiencyClass, type ScoreResult } from '../lib/controlChecks'
 import { FOLLOW_UP_LABEL, FOLLOW_UP_MODES } from '../lib/validationLifecycle'
 import { methodologyById, methodologyConclusion, reportFindings } from '../lib/methodologies'
 import { scopeText, type EngagementScope } from '../lib/engagements'
@@ -17,7 +17,7 @@ type Row = {
   sufficiency?: string | null; comment?: string; evidenceRef?: string; orgResponse?: string; negotiated?: number | null; updatedAt?: string | null
   paperCap?: { negotiated: number; capped: number; message: string } | null; final?: number | null; evidence?: LinkedEvidence[]
   result?: ScoreResult | null; checks?: ControlChecks; deficiency?: DeficiencyClass | null
-  naApproved?: boolean; naNeedsApproval?: boolean; naMine?: boolean
+  naApproved?: boolean; naNeedsApproval?: boolean; naMine?: boolean; sampling?: Sampling | null
 }
 type LinkedEvidence = {
   indicatorId: string; evidenceId: number; name: string; documentType: string; sha256: string | null; linkedAt: string
@@ -193,15 +193,22 @@ function Setup({ v, call }: { v: View; act: Act; call: Call }) {
   )
 }
 
+// The four sampling fields as the API takes them: nothing when all are blank, numbers otherwise (the server checks them).
+const samplingOf = (x: { pop: string; smp: string; how: string; exc: string }) =>
+  x.pop === '' && x.smp === '' && x.how.trim() === '' && x.exc === '' ? null : { population: Number(x.pop), sample: Number(x.smp), method: x.how, exceptions: x.exc === '' ? 0 : Number(x.exc) }
+
 const NA_REASON = 'Give the reason this indicator does not apply to the organisation.'
 
 function IndicatorRow({ r, reviewId, debrief, lead, act, call }: { r: Row; reviewId: string; debrief: boolean; lead: boolean; act: Act; call: Call }) {
   const draft = useAssessmentAutosave({
-    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks, deficiency: (r.deficiency ?? '') as DeficiencyClass | '' },
+    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks, deficiency: (r.deficiency ?? '') as DeficiencyClass | '',
+      // Sample tested: blank fields mean no sample was recorded.
+      pop: r.sampling ? String(r.sampling.population) : '', smp: r.sampling ? String(r.sampling.sample) : '', how: r.sampling?.method ?? '', exc: r.sampling ? String(r.sampling.exceptions) : '' },
     validate: x => x.score === '' ? 'Choose a score to save.' : x.result === 'not_applicable' && !x.comment.trim() ? NA_REASON : scoreProblem(x.result, x.result === 'scored' ? Number(x.score) : 0, x.checks),
-    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'scored' ? Number(x.score) : 0, sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, deficiency: x.deficiency || null, ...(x.result === 'scored' ? { checks: x.checks } : {}) })(),
+    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'scored' ? Number(x.score) : 0, sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, deficiency: x.deficiency || null, ...(x.result === 'scored' ? { checks: x.checks, sampling: samplingOf(x) } : {}) })(),
   })
-  const { score, suff, comment, ref, result, checks, deficiency } = draft.value
+  const { score, suff, comment, ref, result, checks, deficiency, pop, smp, how, exc } = draft.value
+  const samplingProblem = result === 'scored' ? parseSampling(samplingOf(draft.value)) : null
   // Choosing a score proposes the class its risk band suggests; the validator can change it.
   const setScore = (score: string) => draft.setValue(x => ({ ...x, score, deficiency: score === '' ? '' : suggestedDeficiency(Number(score)) ?? '' }))
   const setSuff = (suff: string) => draft.setValue(x => ({ ...x, suff }))
@@ -262,7 +269,7 @@ function IndicatorRow({ r, reviewId, debrief, lead, act, call }: { r: Row; revie
         <Select label="Evidence" options={SUFFICIENCY.map((x) => ({ value: x, label: SUFF_LABEL[x] }))} value={suff} onChange={setSuff} />
         <Input label="Comment" maxLength={4000} value={comment} onChange={(e) => setComment(e.target.value)} />
         <Input label="Evidence reference" maxLength={1000} value={ref} onChange={(e) => setRef(e.target.value)} />
-        <Button size="sm" disabled={score === '' || !!problem} onClick={() => void draft.save()}>Save</Button>
+        <Button size="sm" disabled={score === '' || !!problem || typeof samplingProblem === 'string'} onClick={() => void draft.save()}>Save</Button>
       </div>
       {score !== '' && result !== 'not_applicable' && isFinding(Number(score)) && (
         <div className="flex flex-wrap items-end gap-3">
@@ -270,6 +277,18 @@ function IndicatorRow({ r, reviewId, debrief, lead, act, call }: { r: Row; revie
             onChange={(v) => draft.setValue(x => ({ ...x, deficiency: v as DeficiencyClass | '' }))} /></div>
           <p className="pb-2 text-xs text-slate-500">Risk band from the score: <b>{riskBand(Number(score))}</b>. The class is your judgement of how serious the finding is for this organisation.</p>
         </div>
+      )}
+      {result === 'scored' && (
+        <details className="text-sm" open={!!r.sampling}>
+          <summary className="cursor-pointer text-xs font-semibold text-slate-600">Sample tested (optional)</summary>
+          <div className="mt-2 grid gap-2 sm:grid-cols-[8rem_8rem_1fr_8rem]">
+            <Input label="Population" type="number" min={1} value={pop} onChange={(e) => draft.setValue(x => ({ ...x, pop: e.target.value }))} />
+            <Input label="Sample size" type="number" min={1} value={smp} onChange={(e) => draft.setValue(x => ({ ...x, smp: e.target.value }))} />
+            <Input label="How it was picked" maxLength={300} value={how} onChange={(e) => draft.setValue(x => ({ ...x, how: e.target.value }))} placeholder="e.g. random, two per month" />
+            <Input label="Exceptions" type="number" min={0} value={exc} onChange={(e) => draft.setValue(x => ({ ...x, exc: e.target.value }))} />
+          </div>
+          {typeof samplingProblem === 'string' && <p className="mt-1 text-xs text-rose-700" role="alert">{samplingProblem}</p>}
+        </details>
       )}
       <AutosaveStatus draft={draft} savedAt={r.updatedAt} />
       {problem && <p className="text-xs text-rose-700" role="alert">{problem}</p>}
@@ -461,7 +480,7 @@ function EngagementReport({ s }: { s: any }) {
   const rows = (s.indicators ?? []) as Array<{
     id: string; domain: string; final: number | null; self?: number | null; paperCap?: unknown; evidence?: unknown[]
     sufficiency?: string | null; comment?: string; orgResponse?: string; qualifications?: string[]; deficiency?: DeficiencyClass | null
-    notApplicable?: { reason: string; secondChecked: boolean } | null
+    notApplicable?: { reason: string; secondChecked: boolean } | null; sampling?: Sampling | null
   }>
   // A finding: the validator wrote one, the evidence fell short, the final score is below the self-assessment, or a
   // qualification names the indicator. Each comes with the organisation's debrief response (its management response).
@@ -508,7 +527,7 @@ function EngagementReport({ s }: { s: any }) {
                   <td className="pr-2 tabular-nums">{i.self ?? '—'} → {i.final ?? '—'}</td>
                   <td className="pr-2">{i.sufficiency ? SUFF_LABEL[i.sufficiency] ?? i.sufficiency : '—'}</td>
                   <td className="pr-2">{i.deficiency ? DEFICIENCY_LABEL[i.deficiency] : '—'}{i.final != null && isFinding(i.final) ? <span className="block text-slate-500">{riskBand(i.final)} risk</span> : null}</td>
-                  <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}</td>
+                  <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}{i.sampling ? <span className="block text-slate-500">Sample: {samplingText(i.sampling)}</span> : null}</td>
                   <td>{i.orgResponse || <span className="text-slate-400">No response recorded</span>}</td>
                 </tr>
               ))}</tbody>

@@ -121,6 +121,11 @@ describe('validation CIP follow-up, funder consent, debrief notice, history and 
     assert.equal(await savedClass(), 'significant_deficiency')
     assert.equal((await classed(4, 'material_weakness')).status, 200)
     assert.equal(await savedClass(), null)
+    // The sample tested sits on the indicator: checked on the way in, kept with the score.
+    const sampled = (sampling: unknown) => rev(VAL, 'PUT', `/${engagementId}/scores/${IDS[1]}`, { checks: CHECKS_OK, score: 4, sufficiency: 'sufficient', sampling })
+    assert.equal((await sampled({ population: 10, sample: 11, method: 'random', exceptions: 0 })).status, 400)
+    assert.equal((await sampled({ population: 400, sample: 10, method: 'random by month', exceptions: 1 })).status, 200)
+    assert.deepEqual((await rows('SELECT sampling FROM validation_scores WHERE indicator_id=$1', [IDS[1]]))[0].sampling, { population: 400, sample: 10, method: 'random by month', exceptions: 1 })
     assert.equal((await rev(VAL, 'POST', `/${engagementId}/finalise`, { outcome: 'validated' })).status, 200)
     const [v] = await rows('SELECT * FROM validations')
     const [frozen] = await rows('SELECT snapshot_sha256 FROM validation_reviews')

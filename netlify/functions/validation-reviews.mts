@@ -23,7 +23,7 @@ import { ensureStatement } from '../lib/public-validation.js'
 import { loadModuleProfile, loadScopeSelfScores } from '../lib/validator-quality.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import type { ModuleProfile } from '../../src/lib/foundationModules.js'
-import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, naNeedsApproval, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
+import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, naNeedsApproval, parseSampling, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
 import { recordStatusHistory, sendDebriefNotice, syncCheckpoints } from '../lib/validation-lifecycle.js'
 import {
   allInScope, canonicalJson, isPrimaryFramework, cappedNegotiated, cleanScores, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indexResults, indicatorsInScope, levelConfirmations, levelsAchieved,
@@ -67,6 +67,7 @@ const scoreSchema = z.object({
   evidenceRef: z.string().max(1000).optional(),
   result: z.enum(RESULTS).optional(),
   deficiency: z.enum(DEFICIENCY_CLASSES).nullable().optional(),
+  sampling: z.unknown().optional(),
   checks: z.object(Object.fromEntries(CONTROL_CHECKS.map((c) => [c.key, z.enum(CHECK_VALUES).optional()]))).strict().optional(),
 })
 const responseSchema = z.object({ response: z.string().trim().min(1).max(4000) })
@@ -225,6 +226,8 @@ const handleRequest = async (req: Request) => {
       const checks = (p.data.checks ?? {}) as ControlChecks
       const problem = scoreProblem(result, p.data.score, checks)
       if (problem) return bad(problem)
+      const sampling = parseSampling(p.data.sampling)
+      if (typeof sampling === 'string') return bad(sampling)
       if (result === 'not_applicable' && !p.data.comment?.trim()) return bad('Give the reason this indicator does not apply to the organisation')
       const r = await ensure()
       return await locked(r.id, async (tx, row) => {
@@ -233,7 +236,7 @@ const handleRequest = async (req: Request) => {
           .where(and(eq(validationScores.reviewId, row.id), eq(validationScores.indicatorId, who)))
         const set = { score: p.data.score, sufficiency: p.data.sufficiency, comment: p.data.comment ?? '', evidenceRef: p.data.evidenceRef ?? '', scoredBy: caller.email, updatedAt: new Date(), result, checks: result === 'scored' ? checks : {}, deficiency: result !== 'not_applicable' && isFinding(p.data.score) ? p.data.deficiency ?? null : null,
           // Any change to the row needs agreeing afresh.
-          naApprovedBy: null, naApprovedAt: null }
+          naApprovedBy: null, naApprovedAt: null, sampling: result === 'scored' ? sampling : null }
         await tx.insert(validationScores).values({ reviewId: row.id, indicatorId: who, ...set })
           .onConflictDoUpdate({ target: [validationScores.reviewId, validationScores.indicatorId], set })
         await tx.update(validationReviews).set({ updatedAt: set.updatedAt }).where(eq(validationReviews.id, row.id))
@@ -468,7 +471,7 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
     const rows = trustDeltaWithCaps(fw, scope, self, validatorScores, negotiated, sufficiency, ctx.profile).map((t) => {
       const s = scoreRows.find((x) => x.indicatorId === t.id)
       const d = debriefRows.find((x) => x.indicatorId === t.id)
-      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {}, deficiency: s?.deficiency ?? null,
+      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {}, deficiency: s?.deficiency ?? null, sampling: s?.sampling ?? null,
         // Not applicable: whether a Lead other than the person who marked it still has to agree, and whether this caller can.
         naApproved: !!s?.naApprovedBy, naNeedsApproval: s?.result === 'not_applicable' && naNeedsApproval(s.scoredBy, s.naApprovedBy, leadsOf(ctx.members)), naMine: s?.scoredBy === ctx.me!.email }
     })
@@ -599,7 +602,7 @@ async function buildSnapshot(s: SnapshotInput) {
         id: i.id, framework: i.framework, level: i.level, domain: i.domain, self: s.self[i.id] ?? null, validator: s.validatorScores[i.id] ?? null, negotiated: s.negotiated[i.id] ?? null, final: s.final[i.id] ?? null,
         sufficiency: sc?.sufficiency ?? null, comment: sc?.comment ?? '', evidenceRef: sc?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '',
         // The control checks behind the score, and whether it was not evidenced (frozen with the review).
-        result: sc?.result ?? null, checks: sc?.checks ?? {}, deficiency: sc?.deficiency ?? null,
+        result: sc?.result ?? null, checks: sc?.checks ?? {}, deficiency: sc?.deficiency ?? null, sampling: sc?.sampling ?? null,
         // Left out of every calculation. `secondChecked`: a Lead other than the person who marked it agreed.
         notApplicable: sc?.result === 'not_applicable' ? { reason: sc.comment, secondChecked: !!sc.naApprovedBy } : null,
         // Paper-compliance cap on the negotiated score, when it applied.
