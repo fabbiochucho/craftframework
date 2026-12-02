@@ -11,7 +11,7 @@ import { canAccessOrg, resolveCaller, forbidden, tenantOrgId, unauthorized, mfaR
 import { logger, monitored } from '../lib/logger.js'
 
 // An email address, in a form both Postgres and JavaScript read the same way.
-const EMAIL_RE = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+const EMAIL_RE = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}'
 
 const orgFieldsSchema = z.object({
   id: z.string().trim().max(200).optional(),
