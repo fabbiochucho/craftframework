@@ -1,6 +1,6 @@
 // "What brings you to CRAFT?" — the answer only routes people to the right path; it is not an account type, because
-// one person can be several (a consultant who also runs a network). Kept in this browser as a convenience: if it is
-// missing (new device, private window), the question is simply asked again. Self-check: `node src/lib/startChoice.test.ts`.
+// one person can be several (a consultant who also runs a network). Kept in this browser and on the person's
+// account (users.nav_choice, via the sign-in touch in src/lib/api.ts), so a new device picks it up. Self-check: `node src/lib/startChoice.test.ts`.
 
 export const START_CHOICES = ['organisation', 'validator', 'funder', 'network'] as const
 export type StartChoice = (typeof START_CHOICES)[number]

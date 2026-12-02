@@ -88,6 +88,8 @@ export const users = pgTable(
     // Super Admin directory can surface everyone who has ever signed in (not
     // only explicitly-assigned staff) and see who is currently active.
     lastSeenAt: timestamp('last_seen_at', { withTimezone: true }),
+    // The person's answer to "What brings you to CRAFT?" (src/lib/startChoice.ts), so their menu follows them across devices.
+    navChoice: text('nav_choice'),
   },
   (t) => [unique('users_email_unique').on(t.email)],
 )

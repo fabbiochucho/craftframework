@@ -8,6 +8,7 @@
 
 import type { Organization, AuditEntry, RiskStatus, Question, Portfolio } from './data'
 import type { Obligation } from './obligations'
+import { readStartChoice, saveStartChoice, START_CHOICES, type StartChoice } from './startChoice'
 
 export async function fetchLegacyState<T>(orgId: string, key: string, signal?: AbortSignal): Promise<T | null> {
   const response = await jsonOrThrow(await fetch(`/api/legacy-state?orgId=${encodeURIComponent(orgId)}&key=${encodeURIComponent(key)}`, { cache: 'no-store', signal }))
@@ -231,8 +232,19 @@ export function recordSignIn(input: { email: string; name?: string; role?: strin
   void fetch('/api/users', {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ ...input, touch: true }),
-  }).catch(err => console.warn('[api] recordSignIn failed', err))
+    body: JSON.stringify({ ...input, touch: true, navChoiceKnown: readStartChoice() }),
+  })
+    // The answer to "What brings you to CRAFT?" follows the person: a new device picks up the saved one.
+    .then(async (r) => { const saved = r.ok ? (await r.json())?.navChoice : null; if ((START_CHOICES as readonly string[]).includes(saved)) saveStartChoice(saved) })
+    .catch(err => console.warn('[api] recordSignIn failed', err))
+}
+
+/** Save a newly made "What brings you to CRAFT?" answer to the person's account as well as this browser. */
+export function rememberStartChoice(email: string | undefined, choice: StartChoice): void {
+  saveStartChoice(choice)
+  if (!email) return
+  void fetch('/api/users', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email, touch: true, navChoice: choice }) })
+    .catch(err => console.warn('[api] rememberStartChoice failed', err))
 }
 
 // --- Responses (scores) -----------------------------------------------------

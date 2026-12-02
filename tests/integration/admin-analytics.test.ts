@@ -297,6 +297,14 @@ describe('admin analytics and resume-onboarding emails', () => {
     // Sign-in "touch" writes one daily-active row per person per day.
     await call(AMINA, usersApi, 'POST', '/api/users', { email: AMINA, name: 'Amina', touch: true })
     await call(AMINA, usersApi, 'POST', '/api/users', { email: AMINA, name: 'Amina', touch: true })
+    // The "What brings you to CRAFT?" answer is kept on the account: a device's remembered answer fills a blank only,
+    // a new choice replaces it, and nobody can set someone else's.
+    const touch = async (extra: Record<string, unknown>) => (await call(AMINA, usersApi, 'POST', '/api/users', { email: AMINA, touch: true, ...extra })).body.navChoice
+    assert.equal(await touch({ navChoiceKnown: 'funder' }), 'funder')
+    assert.equal(await touch({ navChoiceKnown: 'network' }), 'funder', 'another device does not overwrite it')
+    assert.equal(await touch({ navChoice: 'validator' }), 'validator', 'a new choice does')
+    assert.equal(await touch({ navChoice: 'superuser' }), 'validator', 'unknown values are ignored')
+    assert.equal(await touch({}), 'validator')
     assert.equal((await rows(`SELECT * FROM daily_active WHERE email='${AMINA}'`)).length, 1)
     const { activity } = (await get(SUPER, 'all')).body
     assert.ok(activity.mau >= 2)
