@@ -26,6 +26,17 @@ export function LawsRegisterPanel() {
     setBusy(id); setError(null)
     try { await setLawApproval(id, approve, LAW_DATA_VERSION); reload() } catch (e) { setError(`${jurisdictionName(id)}: ${(e as Error).message}`) } finally { setBusy(null) }
   }
+  // Every jurisdiction not approved for this version of the register. Each is approved by the same call as its own
+  // button, so each still gets its own audit entry; it stops at the first failure and the rest stay pending.
+  const waiting = jurisdictions.filter(({ id }) => records.find((x) => x.jurisdiction === id)?.registerVersion !== LAW_DATA_VERSION)
+  const approveAll = async () => {
+    const entries = waiting.reduce((sum, j) => sum + j.n, 0)
+    if (!window.confirm(`Approve all ${waiting.length} waiting jurisdictions (${entries} entries) for organisation reports?\n\nDo this only if every one of them has been checked against its sources. Each approval is recorded under your name.`)) return
+    setError(null)
+    try {
+      for (const { id } of waiting) { setBusy(id); await setLawApproval(id, true, LAW_DATA_VERSION) }
+    } catch (e) { setError(`Stopped: ${(e as Error).message} The jurisdictions after it are still waiting.`) } finally { setBusy(null); reload() }
+  }
   return (
     <div className="space-y-6">
       <p className="text-sm text-slate-500">{LAW_DATA_VERSION} · {LAW_REGISTER.length} entries · {approved.length} of {jurisdictions.length} jurisdictions approved</p>
@@ -33,6 +44,7 @@ export function LawsRegisterPanel() {
         <CardHeader><CardTitle>Approve jurisdictions for organisation reports</CardTitle></CardHeader>
         <CardContent className="space-y-3">
           <p className="text-sm text-slate-600">Approve a jurisdiction only after its entries in the internal review document have been checked against their sources. All of its entries are approved together.</p>
+          {waiting.length > 1 && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void approveAll()}>{busy ? `Approving ${jurisdictionName(busy)}…` : `Approve all ${waiting.length} waiting jurisdictions`}</Button>}
           {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
           <Table><Thead><tr><Th>Jurisdiction</Th><Th>Entries</Th><Th>Status</Th><Th>Action</Th></tr></Thead>
             <Tbody>{jurisdictions.map(({ id, n }) => {
@@ -44,8 +56,8 @@ export function LawsRegisterPanel() {
                     : r.registerVersion !== LAW_DATA_VERSION ? <span className="text-xs text-amber-700">Needs re-approval: approved for {r.registerVersion}; the register has changed since</span>
                     : <span className="text-xs text-emerald-800">Approved{r.approvedBy ? ` by ${r.approvedBy}` : ''} · {new Date(r.approvedAt).toLocaleDateString()}</span>}</Td>
                   <Td className="space-x-1">
-                    {(!r || r.registerVersion !== LAW_DATA_VERSION) && <Button size="sm" disabled={busy === id} onClick={() => void change(id, true)}>{r ? 'Re-approve' : 'Approve'}</Button>}
-                    {r && <Button size="sm" variant="outline" disabled={busy === id} onClick={() => void change(id, false)}>Revoke</Button>}
+                    {(!r || r.registerVersion !== LAW_DATA_VERSION) && <Button size="sm" disabled={busy !== null} onClick={() => void change(id, true)}>{r ? 'Re-approve' : 'Approve'}</Button>}
+                    {r && <Button size="sm" variant="outline" disabled={busy !== null} onClick={() => void change(id, false)}>Revoke</Button>}
                   </Td>
                 </tr>
               )
