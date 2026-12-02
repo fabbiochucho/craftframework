@@ -69,6 +69,7 @@ describe('network exchange log, plan, progress and export', () => {
     const list = await exch(COORD, 'GET', `?networkId=${netId}`)
     assert.equal(list.body.exchanges[0].organisations, 5)
     assert.deepEqual(list.body.exchanges[0].named, ['Member Org 2'], 'totals-only participants are counted, not named')
+    assert.equal((await rows(`SELECT 1 FROM audit_logs WHERE action LIKE $1 AND category = 'Network'`, ['Viewed named organisations in the exchange log%'])).length >= 1, true, 'seeing named organisations in the exchange log is audit-logged')
 
     // Plan: the first area is the gap for five of six; pairing only among named-results members
     const plan = await results(COORD, `/${r1}/plan`)
@@ -78,6 +79,7 @@ describe('network exchange log, plan, progress and export', () => {
     assert.equal(gap.exchangesHeld, 1)
     const pair = plan.body.pairings.find((p: any) => p.key === D0)
     assert.deepEqual(pair.pairs.map((p: any) => [p.learner.name, p.mentor.name]), [['Member Org 2', 'Member Org 1']])
+    assert.equal((await rows(`SELECT 1 FROM audit_logs WHERE action LIKE $1 AND category = 'Network'`, ['Viewed mentoring pairs%'])).length >= 1, true, 'seeing mentoring pairs is audit-logged')
 
     // Second round: the five study-tour members improve in the first area
     await rows(`UPDATE network_rounds SET closed_at = now() WHERE id=$1`, [r1])
