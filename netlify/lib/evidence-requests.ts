@@ -91,6 +91,13 @@ export async function tellOrganisation(r: EvidenceRequestRow, what: 'new' | 'mor
   return notify(await orgContactsFor(r.orgId), subject, body, r.engagementId ? undefined : r.requestedBy)
 }
 
+/** One message for a whole list of new requests (the list started from the engagement's scope). Best effort. */
+export async function tellOrganisationOfList(e: { id: string; orgId: string }, count: number, dueOn: string, by: string) {
+  const name = await orgName(e.orgId)
+  return notify(await orgContactsFor(e.orgId), `CRAFT: ${count} evidence requests for ${name}`,
+    `${by} asked ${name} for evidence on ${count} indicators as part of an engagement on CRAFT.\n\nDue: ${dueOn}\n\nEach request names its indicator. Upload the documents to your Evidence registry (or pick ones already there), link them to the requests and submit:\n${engagementLink(e.id)}`)
+}
+
 /** Tell the requester the organisation submitted. Best effort. */
 export async function tellRequester(r: EvidenceRequestRow) {
   const name = await orgName(r.orgId)

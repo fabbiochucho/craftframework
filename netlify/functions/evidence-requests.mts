@@ -13,10 +13,13 @@ import { evidenceOptions, evidenceSha256 } from '../lib/evidence-options.js'
 import { decodeEvidence } from '../lib/evidence-storage.js'
 import { watermarkedPdf } from '../lib/evidence-watermark.js'
 import {
-  assessorSideOf, audit, isSupport, MAX_REQUESTS_PER_ENGAGEMENT, OPEN_STATUSES, requestIsLive, requestLink, sideOf, tellOrganisation, tellRequester,
+  assessorSideOf, audit, isSupport, MAX_REQUESTS_PER_ENGAGEMENT, OPEN_STATUSES, requestIsLive, requestLink, sideOf, tellOrganisation, tellOrganisationOfList, tellRequester,
 } from '../lib/evidence-requests.js'
 import { assessedOrgIds, hasAssessorGrant } from '../lib/independent-assessor.js'
 import { notify } from '../lib/validation-lifecycle.js'
+import { loadModuleProfile } from '../lib/validator-quality.js'
+import { FRAMEWORKS, allInScope, scopeIndices } from '../../src/lib/validationReview.js'
+import type { EngagementScope } from '../../src/lib/engagements.js'
 import { tellSupportAction, wsOrgIdsForLegacyOrg } from '../lib/support.js'
 import { orgContactsFor } from '../lib/validation-lifecycle.js'
 import { HttpError, requireOrgAccess } from '../lib/orgAccess.js'
@@ -66,6 +69,7 @@ const createSchema = z.object({
   dueOn: day,
   note: text(2000).optional(),
 }).refine((v) => !!v.engagementId !== !!v.orgId, 'Choose an engagement or an organisation')
+const fromScopeSchema = z.object({ engagementId: z.string().min(1).max(200), fromScope: z.literal(true), dueOn: day }).strict()
 const itemSchema = z.object({ evidenceId: z.number().int().positive(), allowDownload: z.boolean().optional() })
 const askSchema = z.object({ reason: text(1000).pipe(z.string().min(10, 'Say why you need to download it')) })
 const accessSchema = z.object({ allow: z.boolean() })
@@ -154,7 +158,34 @@ const handleRequest = async (req: Request) => {
 
     // ------------------------------------------------------------ create ----
     if (!id && req.method === 'POST') {
-      const p = createSchema.safeParse(await readBody(req))
+      const posted = await readBody(req)
+      // Start the list from the engagement's scope: one request per indicator in scope that has none yet.
+      // The reviewer then withdraws or adds to it as usual. One email covers the whole list.
+      const bulk = fromScopeSchema.safeParse(posted)
+      if (bulk.success) {
+        if (bulk.data.dueOn < today() || bulk.data.dueOn > new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)) return bad('Choose a due date within a year')
+        const e = await loadEngagement(bulk.data.engagementId)
+        if (!e || (await sideOf(e, caller)) !== 'reviewer') return notFound()
+        if (e.status !== 'active') return conflict('Evidence can be requested only while the engagement is active')
+        const fw = FRAMEWORKS[e.framework]
+        if (!fw) return bad('Unsupported framework')
+        const scope = e.scope as EngagementScope
+        const existing = await db.select({ indicatorId: evidenceRequests.indicatorId, status: evidenceRequests.status }).from(evidenceRequests).where(eq(evidenceRequests.engagementId, e.id))
+        const asked = new Set(existing.filter((x) => x.status !== 'cancelled').map((x) => x.indicatorId))
+        const wanted = allInScope(fw, scope, scopeIndices(scope).length ? await loadModuleProfile(e.orgId) : {}).filter((i) => !asked.has(i.id))
+        const room = Math.max(0, MAX_REQUESTS_PER_ENGAGEMENT - existing.length)
+        const rows = wanted.slice(0, room).map((i) => ({
+          id: `evr_${crypto.randomUUID()}`, engagementId: e.id, orgId: e.orgId, title: `Evidence for ${i.id}: ${i.question}`.slice(0, 200), indicatorId: i.id,
+          note: '', dueOn: bulk.data.dueOn, requestedBy: caller.email,
+        }))
+        if (rows.length) {
+          await db.insert(evidenceRequests).values(rows)
+          await audit(caller.email, `requested evidence for ${rows.length} indicators in scope (due ${bulk.data.dueOn})`, rows[0].id, e.orgId)
+          await tellOrganisationOfList(e, rows.length, bulk.data.dueOn, caller.email)
+        }
+        return json({ created: rows.length, alreadyAsked: asked.size, leftOut: wanted.length - rows.length }, 201)
+      }
+      const p = createSchema.safeParse(posted)
       if (!p.success) return bad(p.error.issues[0]?.message ?? 'Invalid request')
       if (p.data.dueOn < today()) return bad('The due date cannot be in the past')
       if (p.data.dueOn > new Date(Date.now() + 365 * 86_400_000).toISOString().slice(0, 10)) return bad('Choose a due date within a year')

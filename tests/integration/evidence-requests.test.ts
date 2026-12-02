@@ -74,6 +74,20 @@ describe('evidence requests', () => {
   const mails = () => mock.calls.filter((c) => c.url.includes('resend')).map((c) => JSON.parse(String(c.init!.body)))
   const ask = (email = VAL, extra: object = {}) => req(email, 'POST', '', { engagementId: engId, title: 'Audited accounts 2025', indicatorId: 'L1-FIN', dueOn: inDays(14), note: 'Signed by the auditor', ...extra })
 
+  it('starts the list from the engagement scope: one request per indicator without one, and one email', async () => {
+    const start = (email = VAL) => req(email, 'POST', '', { engagementId: engId, fromScope: true, dueOn: inDays(14) })
+    assert.equal((await start(ALICE)).status, 404, 'only the reviewing side')
+    const inScope = (await rows('SELECT scope FROM validation_engagements WHERE id=$1', [engId]))[0].scope
+    const first = await start()
+    assert.equal(first.status, 201, first.text)
+    const made = await rows('SELECT indicator_id, title FROM evidence_requests WHERE engagement_id=$1', [engId])
+    assert.ok(first.body.created > 0 && made.length === first.body.created, JSON.stringify([first.body, inScope]))
+    assert.equal(new Set(made.map((r: any) => r.indicator_id)).size, made.length, 'one per indicator')
+    assert.match(made[0].title, /^Evidence for /)
+    // Asking again adds nothing: every indicator already has a request.
+    assert.deepEqual([(await start()).body.created, (await rows('SELECT 1 FROM evidence_requests')).length], [0, made.length])
+  })
+
   it('only the reviewing side asks, while the engagement is active, for a due date in the next year', async () => {
     assert.equal((await ask(ALICE)).status, 404, 'the organisation does not request from itself')
     assert.equal((await ask(STRANGER)).status, 404, 'a validator not on the engagement')
