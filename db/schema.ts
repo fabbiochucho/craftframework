@@ -250,9 +250,12 @@ export const auditLogs = pgTable(
     target: text('target').notNull().default(''),
     // AuditEntry category: 'Auth' | 'Assessment' | 'Config' | ...
     category: text('category').notNull().default('Config'),
+    // What an admin change replaced and what it set, where the writer records them.
+    before: jsonb('before'),
+    after: jsonb('after'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   },
-  (t) => [index('audit_logs_org_idx').on(t.orgId)],
+  (t) => [index('audit_logs_org_idx').on(t.orgId), index('audit_logs_actor_idx').on(t.actor), index('audit_logs_created_idx').on(t.createdAt)],
 )
 
 // --- financial_triangulations ----------------------------------------------

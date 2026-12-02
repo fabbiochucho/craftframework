@@ -72,10 +72,12 @@ const handleRequest = async (req: Request) => {
       if (!p.success) return json({ error: 'Choose a feature and who it applies to, say on or off, and give a reason (3 to 300 characters).' }, 400)
       const s = { ...p.data, scopeId: p.data.scope === 'user' ? p.data.scopeId.toLowerCase() : p.data.scopeId }
       const values = { enabled: s.enabled, reason: s.reason, setBy: caller.email, setAt: new Date(), expiresAt: s.expiresAt ? new Date(s.expiresAt) : null }
+      const snap = (r: { enabled: boolean; reason: string; expiresAt: Date | null }) => ({ enabled: r.enabled, reason: r.reason, expiresAt: r.expiresAt?.toISOString() ?? null })
       await db.transaction(async (tx) => {
+        const [was] = await tx.select().from(featureSwitches).where(and(eq(featureSwitches.feature, s.feature), eq(featureSwitches.scope, s.scope), eq(featureSwitches.scopeId, s.scopeId)))
         await tx.insert(featureSwitches).values({ feature: s.feature, scope: s.scope, scopeId: s.scopeId, ...values })
           .onConflictDoUpdate({ target: [featureSwitches.feature, featureSwitches.scope, featureSwitches.scopeId], set: values })
-        await tx.insert(auditLogs).values({ actor: caller.email, action: `Switched ${s.feature} ${s.enabled ? 'on' : 'off'} (${s.reason})`, target: `${s.scope}${s.scopeId ? `:${s.scopeId}` : ''}`, category: 'Config' })
+        await tx.insert(auditLogs).values({ actor: caller.email, action: `Switched ${s.feature} ${s.enabled ? 'on' : 'off'} (${s.reason})`, target: `${s.scope}${s.scopeId ? `:${s.scopeId}` : ''}`, category: 'Config', before: was ? snap(was) : null, after: snap(values) })
       })
       clearSwitchCache()
       return json({ ok: true })
@@ -86,8 +88,9 @@ const handleRequest = async (req: Request) => {
       if (!p.success) return json({ error: 'Say which switch to remove.' }, 400)
       const { feature, scope, scopeId } = p.data
       await db.transaction(async (tx) => {
-        const gone = await tx.delete(featureSwitches).where(and(eq(featureSwitches.feature, feature), eq(featureSwitches.scope, scope), eq(featureSwitches.scopeId, scopeId))).returning({ id: featureSwitches.id })
-        if (gone.length) await tx.insert(auditLogs).values({ actor: caller.email, action: `Removed the ${feature} switch`, target: `${scope}${scopeId ? `:${scopeId}` : ''}`, category: 'Config' })
+        const gone = await tx.delete(featureSwitches).where(and(eq(featureSwitches.feature, feature), eq(featureSwitches.scope, scope), eq(featureSwitches.scopeId, scopeId))).returning()
+        if (gone.length) await tx.insert(auditLogs).values({ actor: caller.email, action: `Removed the ${feature} switch`, target: `${scope}${scopeId ? `:${scopeId}` : ''}`, category: 'Config',
+          before: { enabled: gone[0].enabled, reason: gone[0].reason, expiresAt: gone[0].expiresAt?.toISOString() ?? null }, after: null })
       })
       clearSwitchCache()
       return json({ ok: true })
