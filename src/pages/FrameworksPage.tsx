@@ -45,7 +45,7 @@ export function FrameworksPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {FRAMEWORKS.filter(f => !f.preview || canSeePreview(currentUser?.role)).map((f, i) => {
+        {FRAMEWORKS.filter(f => (!f.preview || canSeePreview(currentUser?.role)) && (!f.demoOnly || currentUser?.isDemo)).map((f, i) => {
           const Icon = ICONS[f.icon] ?? Network
           const t = THEME[f.theme] ?? THEME.emerald
           return (

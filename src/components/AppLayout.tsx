@@ -113,7 +113,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
   const [showAll, setShowAll] = useState(() => { try { return localStorage.getItem('craft-nav-all') === '1' } catch { return false } })
   const toggleShowAll = () => { const v = !showAll; setShowAll(v); try { localStorage.setItem('craft-nav-all', v ? '1' : '0') } catch { /* storage blocked */ } }
   const profile = navProfile(currentUser?.isDemo ? 'admin' : currentUser?.role ?? '', readStartChoice(), onboardingComplete && !!entityProfile.archetype)
-  const shown = (to: string) => showAll || showsLink(profile, to)
+  // The Data Room only works with the demo's sample data; real organisations keep evidence in their workspace's
+  // Evidence registry (Org Workspaces), so the menu does not offer them a page that only points there.
+  const shown = (to: string) => !(to === '/data-room' && !currentUser?.isDemo) && (showAll || showsLink(profile, to))
   const [sidebarOpen, setSidebarOpen] = useState(false)
   const router = useRouterState()
   const navigate = useNavigate()

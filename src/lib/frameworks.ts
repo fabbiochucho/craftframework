@@ -54,6 +54,8 @@ export interface FrameworkMeta {
   icon: string
   /** Shown only to the Super Admin (content awaiting founder sign-off). */
   preview?: boolean
+  /** Works only with the demo's sample data: hidden from real organisations until it stores their own figures. */
+  demoOnly?: boolean
 }
 
 export const FRAMEWORKS: FrameworkMeta[] = [
@@ -81,6 +83,7 @@ export const FRAMEWORKS: FrameworkMeta[] = [
   },
   {
     id: 'gf-pr-fcr',
+    demoOnly: true,
     name: 'Global Fund PR - Financial Compliance Reporting (FCR)',
     short: 'GF PR FCR',
     authority: 'The Global Fund · PR Reporting Handbook',
