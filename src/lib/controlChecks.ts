@@ -52,4 +52,17 @@ export function scoreProblem(result: ScoreResult, score: number, checks: Control
   return score > cap.max ? `The checks allow at most ${cap.max} (${cap.reasons.join(', ')})` : null
 }
 
+// --- Findings: the risk band a score already carries, plus the audit class the validator gives it ----------------
+// The band follows from the score (the same bands as self-assessment); the class is the validator's judgement.
+export const DEFICIENCY_CLASSES = ['deficiency', 'significant_deficiency', 'material_weakness'] as const
+export type DeficiencyClass = (typeof DEFICIENCY_CLASSES)[number]
+export const DEFICIENCY_LABEL: Record<DeficiencyClass, string> = { deficiency: 'Deficiency', significant_deficiency: 'Significant deficiency', material_weakness: 'Material weakness' }
+export type RiskBand = 'Critical' | 'High' | 'Moderate' | 'Low'
+export const riskBand = (score: number): RiskBand => (score <= 1 ? 'Critical' : score === 2 ? 'High' : score === 3 ? 'Moderate' : 'Low')
+/** A finding is a score of 3 or below; 4 and 5 carry no class. */
+export const isFinding = (score: number): boolean => score <= 3
+/** The class a band suggests. The validator may choose another: a low score on a minor control is not a material weakness. */
+export const suggestedDeficiency = (score: number): DeficiencyClass | null =>
+  ({ Critical: 'material_weakness', High: 'significant_deficiency', Moderate: 'deficiency', Low: null } as const)[riskBand(score)]
+
 export const CHECK_LABEL: Record<CheckValue, string> = { yes: 'Yes', no: 'No', not_tested: 'Not tested' }

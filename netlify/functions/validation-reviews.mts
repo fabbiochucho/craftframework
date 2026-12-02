@@ -23,7 +23,7 @@ import { ensureStatement } from '../lib/public-validation.js'
 import { loadModuleProfile, loadScopeSelfScores } from '../lib/validator-quality.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import type { ModuleProfile } from '../../src/lib/foundationModules.js'
-import { CHECK_VALUES, CONTROL_CHECKS, RESULTS, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
+import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
 import { recordStatusHistory, sendDebriefNotice, syncCheckpoints } from '../lib/validation-lifecycle.js'
 import {
   allInScope, canonicalJson, isPrimaryFramework, cappedNegotiated, cleanScores, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indexResults, indicatorsInScope, levelConfirmations, levelsAchieved,
@@ -66,6 +66,7 @@ const scoreSchema = z.object({
   comment: z.string().max(4000).optional(),
   evidenceRef: z.string().max(1000).optional(),
   result: z.enum(RESULTS).optional(),
+  deficiency: z.enum(DEFICIENCY_CLASSES).nullable().optional(),
   checks: z.object(Object.fromEntries(CONTROL_CHECKS.map((c) => [c.key, z.enum(CHECK_VALUES).optional()]))).strict().optional(),
 })
 const responseSchema = z.object({ response: z.string().trim().min(1).max(4000) })
@@ -229,7 +230,7 @@ const handleRequest = async (req: Request) => {
         if (row.status === 'finalised') return conflict('This review is finalised')
         const [old] = await tx.select({ score: validationScores.score }).from(validationScores)
           .where(and(eq(validationScores.reviewId, row.id), eq(validationScores.indicatorId, who)))
-        const set = { score: p.data.score, sufficiency: p.data.sufficiency, comment: p.data.comment ?? '', evidenceRef: p.data.evidenceRef ?? '', scoredBy: caller.email, updatedAt: new Date(), result, checks: result === 'not_evidenced' ? {} : checks }
+        const set = { score: p.data.score, sufficiency: p.data.sufficiency, comment: p.data.comment ?? '', evidenceRef: p.data.evidenceRef ?? '', scoredBy: caller.email, updatedAt: new Date(), result, checks: result === 'not_evidenced' ? {} : checks, deficiency: isFinding(p.data.score) ? p.data.deficiency ?? null : null }
         await tx.insert(validationScores).values({ reviewId: row.id, indicatorId: who, ...set })
           .onConflictDoUpdate({ target: [validationScores.reviewId, validationScores.indicatorId], set })
         await tx.update(validationReviews).set({ updatedAt: set.updatedAt }).where(eq(validationReviews.id, row.id))
@@ -452,7 +453,7 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
     const rows = trustDeltaWithCaps(fw, scope, self, validatorScores, negotiated, sufficiency, ctx.profile).map((t) => {
       const s = scoreRows.find((x) => x.indicatorId === t.id)
       const d = debriefRows.find((x) => x.indicatorId === t.id)
-      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {} }
+      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {}, deficiency: s?.deficiency ?? null }
     })
     const problems = finalisationProblems({ fw, scope, validatorScores, negotiated, sufficiency, method: (review?.method ?? null) as never, fieldworkStart: review?.fieldworkStart ?? null, fieldworkEnd: review?.fieldworkEnd ?? null, outcome: null, qualifications: quals, profile: ctx.profile, checks: checksOf(scoreRows, ids) })
       .filter((x) => x !== 'Choose an outcome')
@@ -479,7 +480,7 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
       rows: trustDeltaWithCaps(fw, scope, self, validatorScores, negotiated, sufficiencyOf(scoreRows, ids), ctx.profile).map((t) => {
         const s = scoreRows.find((x) => x.indicatorId === t.id)
         const d = debriefRows.find((x) => x.indicatorId === t.id)
-        return { ...t, comment: s?.comment ?? '', orgResponse: d?.orgResponse ?? '' }
+        return { ...t, comment: s?.comment ?? '', orgResponse: d?.orgResponse ?? '', deficiency: s?.deficiency ?? null }
       }),
     }
   }
@@ -567,7 +568,7 @@ async function buildSnapshot(s: SnapshotInput) {
         id: i.id, framework: i.framework, level: i.level, domain: i.domain, self: s.self[i.id] ?? null, validator: s.validatorScores[i.id] ?? null, negotiated: s.negotiated[i.id] ?? null, final: s.final[i.id] ?? null,
         sufficiency: sc?.sufficiency ?? null, comment: sc?.comment ?? '', evidenceRef: sc?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '',
         // The control checks behind the score, and whether it was not evidenced (frozen with the review).
-        result: sc?.result ?? null, checks: sc?.checks ?? {},
+        result: sc?.result ?? null, checks: sc?.checks ?? {}, deficiency: sc?.deficiency ?? null,
         // Paper-compliance cap on the negotiated score, when it applied.
         paperCap: s.caps[i.id] ? { negotiated: s.caps[i.id].negotiated, capped: s.caps[i.id].capped } : null,
         // References only (id, name, hash): never file contents.

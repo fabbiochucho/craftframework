@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ClipboardCheck } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '../components/ui'
 import { METHOD_LABEL, METHODS, OUTCOME_LABEL, OUTCOMES, SUFFICIENCY, type Method, type Outcome } from '../lib/validationReview'
-import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, isComplete, scoreCap, scoreProblem, type CheckValue, type ControlChecks, type ScoreResult } from '../lib/controlChecks'
+import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, DEFICIENCY_LABEL, isComplete, isFinding, riskBand, scoreCap, scoreProblem, suggestedDeficiency, type CheckValue, type ControlChecks, type DeficiencyClass, type ScoreResult } from '../lib/controlChecks'
 import { FOLLOW_UP_LABEL, FOLLOW_UP_MODES } from '../lib/validationLifecycle'
 import { methodologyById, methodologyConclusion, reportFindings } from '../lib/methodologies'
 import { scopeText, type EngagementScope } from '../lib/engagements'
@@ -16,7 +16,7 @@ type Row = {
   id: string; framework?: string; level: number; domain: string; question: string; self: number | null; validator: number | null; delta: number | null; optimismBias: number | null
   sufficiency?: string | null; comment?: string; evidenceRef?: string; orgResponse?: string; negotiated?: number | null; updatedAt?: string | null
   paperCap?: { negotiated: number; capped: number; message: string } | null; final?: number | null; evidence?: LinkedEvidence[]
-  result?: ScoreResult | null; checks?: ControlChecks
+  result?: ScoreResult | null; checks?: ControlChecks; deficiency?: DeficiencyClass | null
 }
 type LinkedEvidence = {
   indicatorId: string; evidenceId: number; name: string; documentType: string; sha256: string | null; linkedAt: string
@@ -194,12 +194,13 @@ function Setup({ v, call }: { v: View; act: Act; call: Call }) {
 
 function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: string; debrief: boolean; lead: boolean; act: Act; call: Call }) {
   const draft = useAssessmentAutosave({
-    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks },
+    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks, deficiency: (r.deficiency ?? '') as DeficiencyClass | '' },
     validate: x => x.score === '' ? 'Choose a score to save.' : scoreProblem(x.result, x.result === 'not_evidenced' ? 0 : Number(x.score), x.checks),
-    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'not_evidenced' ? 0 : Number(x.score), sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, ...(x.result === 'scored' ? { checks: x.checks } : {}) })(),
+    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'not_evidenced' ? 0 : Number(x.score), sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, deficiency: x.deficiency || null, ...(x.result === 'scored' ? { checks: x.checks } : {}) })(),
   })
-  const { score, suff, comment, ref, result, checks } = draft.value
-  const setScore = (score: string) => draft.setValue(x => ({ ...x, score }))
+  const { score, suff, comment, ref, result, checks, deficiency } = draft.value
+  // Choosing a score proposes the class its risk band suggests; the validator can change it.
+  const setScore = (score: string) => draft.setValue(x => ({ ...x, score, deficiency: score === '' ? '' : suggestedDeficiency(Number(score)) ?? '' }))
   const setSuff = (suff: string) => draft.setValue(x => ({ ...x, suff }))
   const setComment = (comment: string) => draft.setValue(x => ({ ...x, comment }))
   const setRef = (ref: string) => draft.setValue(x => ({ ...x, ref }))
@@ -252,6 +253,13 @@ function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: 
         <Input label="Evidence reference" maxLength={1000} value={ref} onChange={(e) => setRef(e.target.value)} />
         <Button size="sm" disabled={score === '' || !!problem} onClick={() => void draft.save()}>Save</Button>
       </div>
+      {score !== '' && isFinding(Number(score)) && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-56"><Select label="Finding class" placeholder="Not classed" options={DEFICIENCY_CLASSES.map((c) => ({ value: c, label: DEFICIENCY_LABEL[c] }))} value={deficiency}
+            onChange={(v) => draft.setValue(x => ({ ...x, deficiency: v as DeficiencyClass | '' }))} /></div>
+          <p className="pb-2 text-xs text-slate-500">Risk band from the score: <b>{riskBand(Number(score))}</b>. The class is your judgement of how serious the finding is for this organisation.</p>
+        </div>
+      )}
       <AutosaveStatus draft={draft} savedAt={r.updatedAt} />
       {problem && <p className="text-xs text-rose-700" role="alert">{problem}</p>}
       {debrief && (
@@ -441,7 +449,7 @@ function EngagementReport({ s }: { s: any }) {
   const m = methodologyById(scope.methodology)
   const rows = (s.indicators ?? []) as Array<{
     id: string; domain: string; final: number | null; self?: number | null; paperCap?: unknown; evidence?: unknown[]
-    sufficiency?: string | null; comment?: string; orgResponse?: string; qualifications?: string[]
+    sufficiency?: string | null; comment?: string; orgResponse?: string; qualifications?: string[]; deficiency?: DeficiencyClass | null
   }>
   // A finding: the validator wrote one, the evidence fell short, the final score is below the self-assessment, or a
   // qualification names the indicator. Each comes with the organisation's debrief response (its management response).
@@ -473,12 +481,13 @@ function EngagementReport({ s }: { s: any }) {
         <div><p className="font-medium text-slate-900">Findings and management response</p>
           {findings.length === 0 ? <p>No findings: every indicator in scope met the self-assessed score with sufficient evidence.</p> : (
             <table className="mt-1 w-full text-left text-xs">
-              <thead><tr className="text-slate-500"><th className="py-1 pr-2">Indicator</th><th className="pr-2">Self → final</th><th className="pr-2">Evidence</th><th className="pr-2">Finding</th><th>Management response</th></tr></thead>
+              <thead><tr className="text-slate-500"><th className="py-1 pr-2">Indicator</th><th className="pr-2">Self → final</th><th className="pr-2">Evidence</th><th className="pr-2">Class</th><th className="pr-2">Finding</th><th>Management response</th></tr></thead>
               <tbody>{findings.map((i) => (
                 <tr key={i.id} className="border-t border-slate-100 align-top">
                   <td className="py-1 pr-2"><span className="font-mono">{i.id}</span> {i.domain}</td>
                   <td className="pr-2 tabular-nums">{i.self ?? '—'} → {i.final ?? '—'}</td>
                   <td className="pr-2">{i.sufficiency ? SUFF_LABEL[i.sufficiency] ?? i.sufficiency : '—'}</td>
+                  <td className="pr-2">{i.deficiency ? DEFICIENCY_LABEL[i.deficiency] : '—'}{i.final != null && isFinding(i.final) ? <span className="block text-slate-500">{riskBand(i.final)} risk</span> : null}</td>
                   <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}</td>
                   <td>{i.orgResponse || <span className="text-slate-400">No response recorded</span>}</td>
                 </tr>

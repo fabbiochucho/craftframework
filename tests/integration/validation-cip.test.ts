@@ -113,6 +113,14 @@ describe('validation CIP follow-up, funder consent, debrief notice, history and 
   it('shares only explicitly permitted frozen comments and keeps funder inputs separate, encrypted and revocable', async () => {
     const engagementId = await startEngagement()
     await rev(VAL, 'PUT', `/${engagementId}/scores/${IDS[0]}`, { checks: CHECKS_OK, score: 4, sufficiency: 'sufficient', comment: 'Reviewed governance comment', evidenceRef: 'PRIVATE-EVIDENCE' })
+    // A finding (a score of 3 or below) carries the validator's class; a score of 4 or 5 never does.
+    const classed = (score: number, deficiency: unknown) => rev(VAL, 'PUT', `/${engagementId}/scores/${IDS[1]}`, { checks: CHECKS_OK, score, sufficiency: 'sufficient', deficiency })
+    const savedClass = async () => (await rows('SELECT deficiency FROM validation_scores WHERE indicator_id=$1', [IDS[1]]))[0].deficiency
+    assert.equal((await classed(2, 'catastrophe')).status, 400)
+    assert.equal((await classed(2, 'significant_deficiency')).status, 200)
+    assert.equal(await savedClass(), 'significant_deficiency')
+    assert.equal((await classed(4, 'material_weakness')).status, 200)
+    assert.equal(await savedClass(), null)
     assert.equal((await rev(VAL, 'POST', `/${engagementId}/finalise`, { outcome: 'validated' })).status, 200)
     const [v] = await rows('SELECT * FROM validations')
     const [frozen] = await rows('SELECT snapshot_sha256 FROM validation_reviews')

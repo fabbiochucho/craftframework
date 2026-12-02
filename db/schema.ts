@@ -763,6 +763,8 @@ export const validationScores = pgTable(
     checks: jsonb('checks').$type<Record<string, string>>().notNull().default({}),
     // 'scored' | 'not_evidenced' (recorded as 0; never confirms a level; listed as an evidence limitation).
     result: text('result').notNull().default('scored'),
+    // The validator's class for a finding (src/lib/controlChecks.ts): 'deficiency' | 'significant_deficiency' | 'material_weakness'. Null = none.
+    deficiency: text('deficiency'),
   },
   (t) => [primaryKey({ columns: [t.reviewId, t.indicatorId] })],
 )
