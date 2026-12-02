@@ -3,12 +3,20 @@ import assert from 'node:assert/strict'
 import { MOCK_QUESTIONS } from './data.ts'
 import { LADDER_INDICATORS } from './capitalReadiness.ts'
 import { ESG_QUESTIONS } from './esg.ts'
-import { coreSummary, esgSummary, indexSummary, ladderSummary } from './plainSummary.ts'
+import { coreSummary, esgSummary, ifcSummary, indexSummary, ladderSummary } from './plainSummary.ts'
+import { emptyIfc } from './ifcPs.ts'
 
 // Nothing answered: no summary, so an empty assessment never reads as a poor result
 assert.equal(coreSummary(MOCK_QUESTIONS, {}), null)
 assert.equal(ladderSummary({}), null)
 assert.equal(esgSummary({}), null)
+assert.equal(ifcSummary(emptyIfc()), null, 'IFC: nothing until begun')
+{
+  const s = ifcSummary({ applies: { PS3: false }, answers: { 'PS1.1': { status: 'yes', evidence: '' }, 'PS1.2': { status: 'no', evidence: '' }, 'PS2.1': { status: 'partial', evidence: '' } } })!
+  assert.match(s.standing, /^You are at 6% \(Early\) against the 2 IFC Performance Standards that apply to you, with 3 of 16 requirements answered\./)
+  assert.deepEqual(s.gaps.map((g) => g.area.slice(0, 3)), ['PS1', 'PS2'], 'not in place first; unanswered and evidence-missing lines are steps, not gaps')
+  assert.deepEqual(s.steps, ['Say whether PS4, PS5, PS6, PS7, PS8 apply to you.', 'Answer the 13 remaining requirements.', 'Note the evidence for the 1 requirement marked in place without any.'])
+}
 
 // Core: the lowest answers (2 or below) become the gaps, and their capacity actions the steps
 // the public repo holds sample text only; pages pass the full bank loaded at runtime, so give each question text here

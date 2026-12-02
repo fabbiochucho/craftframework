@@ -5,6 +5,7 @@ import { computeOrgScore, getReadinessClassification, type Question } from './da
 import { LADDER_INDICATORS, LADDER_LEVELS, currentRung } from './capitalReadiness.ts'
 import { ESG_QUESTIONS } from './esg.ts'
 import type { IndexReport } from './reports/indexReport.ts'
+import { IFC_STANDARDS, ifcResult, ifcStarted, type IfcAssessment } from './ifcPs.ts'
 
 export interface PlainSummary {
   title: string
@@ -61,6 +62,30 @@ export function ladderSummary(scores: Record<string, number>): PlainSummary | nu
     standing: `${where} The next rung is ${next.name}: "${next.question}"${blank.length ? ` ${blank.length} of its questions ${blank.length === 1 ? 'is' : 'are'} still unanswered.` : ''}`,
     gaps: weak.map(({ i }) => ({ text: i.question, area: i.domain })),
     steps: unique([...(blank.length ? [`Answer the ${blank.length} remaining ${next.name} question${blank.length === 1 ? '' : 's'}.`] : []), ...weak.map(({ i }) => i.recommendation)]),
+  }
+}
+
+/** IFC Performance Standards readiness. Null until the organisation has begun. */
+export function ifcSummary(a: IfcAssessment): PlainSummary | null {
+  if (!ifcStarted(a)) return null
+  const r = ifcResult(a)
+  const live = r.standards.filter((s) => s.applies)
+  const unanswered = r.total - r.answered
+  const noEvidence = r.gaps.filter((g) => g.needsEvidence).length
+  const short = (id: string) => IFC_STANDARDS.find((s) => s.id === id)!.name
+  // The weakest requirements first: not in place, then partly in place; unanswered ones are a step, not a gap.
+  const rank = { no: 0, partial: 1, yes: 2 }
+  const gaps = r.gaps.filter((g) => g.status && !g.needsEvidence).sort((x, y) => rank[x.status!] - rank[y.status!]).slice(0, TOP)
+  return {
+    title: 'IFC Performance Standards readiness',
+    standing: `You are at ${r.score}% (${r.band}) against the ${live.length} IFC Performance Standard${live.length === 1 ? '' : 's'} that apply to you, with ${r.answered} of ${r.total} requirements answered. This is your own readiness check, not an IFC appraisal.`,
+    gaps: gaps.map((g) => ({ text: g.text, area: `${g.ps} ${short(g.ps)}` })),
+    steps: unique([
+      r.undecided.length ? `Say whether ${r.undecided.join(', ')} appl${r.undecided.length === 1 ? 'ies' : 'y'} to you.` : '',
+      unanswered ? `Answer the ${unanswered} remaining requirement${unanswered === 1 ? '' : 's'}.` : '',
+      noEvidence ? `Note the evidence for the ${noEvidence} requirement${noEvidence === 1 ? '' : 's'} marked in place without any.` : '',
+      r.gaps.length ? 'Download the action plan and give each gap an owner and a date.' : 'Keep the evidence current, and ask an independent reviewer to confirm it.',
+    ]),
   }
 }
 

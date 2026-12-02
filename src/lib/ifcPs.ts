@@ -119,6 +119,9 @@ export function standardResult(a: IfcAssessment, s: IfcStandard): StandardResult
   return { id: s.id, applies: true, decided: true, answered, total: s.items.length, score: Math.round((points / s.items.length) * 100), gaps }
 }
 
+/** Whether the organisation has begun: any answer, or any decision on whether a standard applies. */
+export const ifcStarted = (a: IfcAssessment) => Object.keys(a.answers).length > 0 || Object.keys(a.applies).length > 0
+
 export const BANDS = [
   { min: 90, label: 'In place' }, { min: 70, label: 'Largely in place' }, { min: 40, label: 'Developing' }, { min: 0, label: 'Early' },
 ] as const

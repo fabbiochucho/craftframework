@@ -2,7 +2,8 @@ import { useEffect, useMemo, useState } from 'react'
 import { FileBarChart, FileText, FileSpreadsheet, Download, Printer } from 'lucide-react'
 import { useAuthCtx, useWorkspace, useScoresCtx, useCIPCtx, useAuditCtx, useLensCtx, useEntityProfileCtx, useQuestionsCtx } from '../lib/context'
 import { PlainSummaryCard } from '../components/PlainSummaryCard'
-import { coreSummary, esgSummary, indexSummary, ladderSummary, type PlainSummary } from '../lib/plainSummary'
+import { coreSummary, esgSummary, ifcSummary, indexSummary, ladderSummary, type PlainSummary } from '../lib/plainSummary'
+import { IFC_PS_KEY, emptyIfc, ifcResult, ifcStarted, type IfcAssessment } from '../lib/ifcPs'
 import {
   computeOrgScore, getAccreditation, answeredCount, RiskStatus,
 } from '../lib/data'
@@ -101,15 +102,17 @@ export function ReportsPage() {
 
   // New reports draw on every assessment: core and indices (one score map), the ladder and ESG (their own stores).
   const [ladderScores] = useLegacyAssessment<Record<string, number>>('capital:scores', {})
+  const [ifcSaved] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const ifc = useMemo((): IfcAssessment => ({ ...emptyIfc(), ...(ifcSaved && typeof ifcSaved === 'object' ? ifcSaved : {}) }), [ifcSaved])
   const { activeLenses } = useLensCtx()
   const lenses = useMemo(() => Object.entries(activeLenses).filter(([, on]) => on).map(([k]) => k), [activeLenses])
   const allScores = useMemo(() => ({ ...orgScores, ...ladderScores, ...esgScores }), [orgScores, ladderScores, esgScores])
   const modules = FOUNDATION_MODULES.filter(m => !m.preview || canSeePreview(currentUser?.role))
   // Results in plain words: one short summary per assessment answered so far, for boards and teams.
   const { questions } = useQuestionsCtx()
-  const plainAll = useMemo(() => [coreSummary(questions, orgScores), ladderSummary(ladderScores), esgSummary(esgScores),
+  const plainAll = useMemo(() => [coreSummary(questions, orgScores), ladderSummary(ladderScores), esgSummary(esgScores), ifcSummary(ifc),
     ...modules.map(m => indexSummary(buildIndexReport(m, allScores, moduleProfile, timeline)))].filter((s): s is PlainSummary => s !== null),
-  [questions, orgScores, ladderScores, esgScores, allScores, moduleProfile, timeline])
+  [questions, orgScores, ladderScores, esgScores, ifc, allScores, moduleProfile, timeline])
   const alignable = EXTERNAL_FRAMEWORKS.filter(f => f.owner !== 'ISO' && alignmentAvailable(f.id))
   const [indexId, setIndexId] = useState('')
   const [frameworkId, setFrameworkId] = useState('')
@@ -315,6 +318,7 @@ export function ReportsPage() {
             </div>
           </div>
           <p className="mt-4 text-sm text-slate-700"><span className="font-semibold">ESG maturity:</span> {stageLabel(esgMaturity(esgScores, esgEvidence))}</p>
+          {ifcStarted(ifc) && (() => { const r = ifcResult(ifc); return <p className="mt-1 text-sm text-slate-700"><span className="font-semibold">IFC Performance Standards readiness (self-check):</span> {r.score}% ({r.band}), {r.answered} of {r.total} requirements answered, {r.gaps.length} gap{r.gaps.length === 1 ? '' : 's'}</p> })()}
           <p className="mt-5 text-xs font-semibold uppercase tracking-wide text-slate-400">
             Top Critical Risks ({criticals.length})
           </p>
