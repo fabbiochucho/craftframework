@@ -3,7 +3,7 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
 import { auditLogs, firmMembers, firms } from '../../db/schema.js'
-import { cleanList, FIRM_KINDS, natureOptions, type FirmKind } from '../../src/lib/validatorDirectory.js'
+import { cleanList, FIRM_KINDS, natureOptions, parseSeniority, type FirmKind } from '../../src/lib/validatorDirectory.js'
 import { resolveCaller, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
@@ -94,7 +94,7 @@ const handleRequest = async (req: Request) => {
             countries: f.countries, sectors: f.sectors, ticketSize: f.ticketSize,
             members: memberRows
               .filter((m) => m.firmId === f.id)
-              .map((m) => ({ email: m.email, role: m.role, status: m.status })),
+              .map((m) => ({ email: m.email, role: m.role, status: m.status, seniority: m.seniority })),
           })),
         )
       }
@@ -181,11 +181,14 @@ const handleRequest = async (req: Request) => {
         return Response.json({ error: LAST_OWNER }, { status: 409 })
       }
       if (firm?.kind && email !== caller.email && status === 'active' && seat?.status !== 'active') status = 'invited'
+      // A validator firm's own title for this person (Senior / Lead); kept unless one is given, null clears it.
+      const seniority = 'seniority' in body ? parseSeniority(body.seniority) : seat?.seniority ?? null
+      if (seniority === undefined || (seniority && firm?.kind !== 'validator_firm')) return Response.json({ error: 'A validator firm can title a member Senior or Lead' }, { status: 400 })
       await db
         .insert(firmMembers)
-        .values({ firmId, email, role, status })
-        .onConflictDoUpdate({ target: [firmMembers.firmId, firmMembers.email], set: { role, status } })
-      await audit(caller.email, `set firm seat ${email} (${role}, ${status})`, firmId)
+        .values({ firmId, email, role, status, seniority })
+        .onConflictDoUpdate({ target: [firmMembers.firmId, firmMembers.email], set: { role, status, seniority } })
+      await audit(caller.email, `set firm seat ${email} (${role}, ${status}${seniority ? `, ${seniority}` : ''})`, firmId)
       return Response.json({ ok: true, status })
     }
 

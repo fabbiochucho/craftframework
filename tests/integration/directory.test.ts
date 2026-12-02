@@ -41,6 +41,29 @@ describe('validator directory', () => {
     await rows(`INSERT INTO users(id,email,org_id,role) VALUES('a','${ALICE}','org_a','admin'),('b','${BOB}','org_b','admin')`)
   })
 
+  it('Senior and Lead: the platform admin awards the CRAFT title; a validator firm titles its own people', async () => {
+    const valId = await makeValidator()
+    await rows("UPDATE validator_profiles SET accreditation_status='accredited', accredited_until = now() + interval '1 year'")
+    const award = (email: string, body: unknown) => call(email, 'PUT', `directory/admin/validators/${valId}`, body)
+    assert.equal((await award(VAL, { seniority: 'lead', reason: 'self' })).status, 403, 'nobody awards themselves')
+    assert.equal((await award(ADMIN, { seniority: 'chief', reason: 'x' })).status, 400)
+    assert.equal((await award(ADMIN, { seniority: 'senior' })).status, 400, 'a reason is required')
+    assert.equal((await award(ADMIN, { seniority: 'senior', reason: 'Ten sound validations' })).body.level, 'Senior Validator')
+    const card = async () => (await call(ALICE, 'GET', `directory/validators/${valId}`)).body
+    assert.equal((await card()).level, 'Senior Validator')
+    // The firm's own title sits with the firm, not in the CRAFT level.
+    const firmId = (await call(VAL, 'POST', 'firms', { name: 'Okafor & Co', kind: 'validator_firm', nature: 'Audit firm' }, firmsApi)).body.id
+    assert.equal((await call(BOB, 'PUT', 'firms', { firmId, email: VAL, seniority: 'lead' }, firmsApi)).status, 403, 'only the firm')
+    assert.equal((await call(VAL, 'PUT', 'firms', { firmId, email: VAL, seniority: 'boss' }, firmsApi)).status, 400)
+    assert.equal((await call(VAL, 'PUT', 'firms', { firmId, email: VAL, seniority: 'lead' }, firmsApi)).status, 200)
+    assert.deepEqual([(await card()).level, (await card()).firms[0].title], ['Senior Validator', 'lead'])
+    assert.equal((await award(ADMIN, { seniority: null, reason: 'Stepped back' })).body.level, 'Validator')
+    // A funding partner has no validator titles.
+    const funderId = await makeFunder()
+    assert.equal((await call(FUND, 'PUT', 'firms', { firmId: funderId, email: FUND, seniority: 'lead' }, firmsApi)).status, 400)
+    assert.equal((await rows("SELECT 1 FROM audit_logs WHERE action LIKE 'title:%'")).length, 2)
+  })
+
   it('refuses unauthenticated requests', async () => {
     for (const [m, p] of [['GET', 'directory/me'], ['GET', 'directory/search?type=validators'], ['PUT', 'directory/me/validator'],
       ['PUT', 'directory/me/organization'], ['PUT', 'directory/admin/validators/x'], ['GET', 'directory/validators/x']]) {

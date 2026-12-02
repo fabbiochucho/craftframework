@@ -17,7 +17,7 @@ import { reconcileValidator } from '../lib/engagement-access.js'
 import { currentRung } from '../../src/lib/capitalReadiness.js'
 import { allValidatorStats, firmRatingSummary, ratingsFor } from '../lib/validator-quality.js'
 import {
-  ADMIN_ACCREDITATION_ACTIONS, cleanList, credentialLabel, effectiveAccreditation, matchesQuery, validatorLevel,
+  ADMIN_ACCREDITATION_ACTIONS, SENIORITY, cleanList, credentialLabel, effectiveAccreditation, matchesQuery, validatorLevel,
 } from '../../src/lib/validatorDirectory.js'
 
 // /api/directory — the validator system's three-way directory (spec PR 1).
@@ -78,6 +78,7 @@ const accreditationSchema = z.object({
   status: z.enum(ADMIN_ACCREDITATION_ACTIONS),
   reason: z.string().trim().min(1).max(1000),
 }).strict()
+const senioritySchema = z.object({ seniority: z.enum(SENIORITY).nullable(), reason: z.string().trim().min(1).max(1000) }).strict()
 
 // Who may look up opted-in organisations: funding partners, and registered validators
 // (so a validator can request an engagement with an organisation that opted in).
@@ -96,13 +97,14 @@ async function isFunderStaff(email: string): Promise<boolean> {
 }
 
 // Active validator-firm memberships for these emails: email -> [{id, name}].
-async function validatorFirmsByEmail(emails: string[]): Promise<Map<string, Array<{ id: string; name: string }>>> {
-  const out = new Map<string, Array<{ id: string; name: string }>>()
+async function validatorFirmsByEmail(emails: string[]): Promise<Map<string, Array<{ id: string; name: string; title: string | null }>>> {
+  const out = new Map<string, Array<{ id: string; name: string; title: string | null }>>()
   if (!emails.length) return out
-  const rows = await db.select({ email: firmMembers.email, id: firms.id, name: firms.name }).from(firmMembers)
+  const rows = await db.select({ email: firmMembers.email, id: firms.id, name: firms.name, title: firmMembers.seniority }).from(firmMembers)
     .innerJoin(firms, eq(firms.id, firmMembers.firmId))
     .where(and(inArray(firmMembers.email, emails), eq(firmMembers.status, 'active'), eq(firms.kind, 'validator_firm')))
-  for (const r of rows) out.set(r.email, [...(out.get(r.email) ?? []), { id: r.id, name: r.name }])
+  // `title`: the firm's own Senior / Lead title for this person (not the CRAFT level).
+  for (const r of rows) out.set(r.email, [...(out.get(r.email) ?? []), { id: r.id, name: r.name, title: r.title }])
   return out
 }
 
@@ -115,7 +117,7 @@ async function specialismsFor(emails: string[]): Promise<Map<string, string[]>> 
 }
 
 type BadgeList = Array<{ key: string; name: string }>
-function validatorCard(v: ValidatorProfileRow, firmList: Array<{ id: string; name: string }>, badges: BadgeList = [], passed: string[] = []) {
+function validatorCard(v: ValidatorProfileRow, firmList: Array<{ id: string; name: string; title: string | null }>, badges: BadgeList = [], passed: string[] = []) {
   return {
     specialisms: heldSpecialisms(passed.map((specialism) => ({ specialism })), effectiveAccreditation(v)).map((s) => ({ key: s, name: SPECIALISM_LABEL[s] })),
     id: v.id, name: v.name, competencies: v.competencies, countries: v.countries, firms: firmList,
@@ -424,7 +426,17 @@ const handleRequest = async (req: Request) => {
         await audit(caller.email, p.data.verified ? 'verified membership' : 'marked membership self-declared', c, 'Accreditation')
         return json({ ok: true })
       }
-      const p = accreditationSchema.safeParse(await readBody())
+      const body = await readBody()
+      // The CRAFT title (Senior / Lead): awarded or removed by the platform admin, with a recorded reason.
+      if (body && typeof body === 'object' && 'seniority' in body) {
+        const s = senioritySchema.safeParse(body)
+        if (!s.success) return bad('Choose Senior, Lead or none, and give a reason')
+        const [row] = await db.update(validatorProfiles).set({ seniority: s.data.seniority, updatedAt: new Date() }).where(eq(validatorProfiles.id, c)).returning()
+        if (!row) return notFound()
+        await audit(caller.email, `title: ${s.data.seniority ?? 'none'} (${s.data.reason})`, c, 'Accreditation')
+        return json({ ok: true, level: validatorLevel(row) })
+      }
+      const p = accreditationSchema.safeParse(body)
       if (!p.success) return bad('A status of suspended or registered (reinstate) and a reason are required; accreditation itself is earned through the training programme')
       const [cur] = await db.select().from(validatorProfiles).where(eq(validatorProfiles.id, c))
       if (!cur) return notFound()

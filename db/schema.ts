@@ -517,6 +517,8 @@ export const firmMembers = pgTable(
     role: text('role').notNull().default('consultant'),
     // 'active' | 'invited' | 'revoked'
     status: text('status').notNull().default('active'),
+    // 'senior' | 'lead': a validator firm's own title for this person, set by the firm's moderator.
+    seniority: text('seniority'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   },
   (t) => [
@@ -548,6 +550,8 @@ export const validatorProfiles = pgTable('validator_profiles', {
   // Training and accreditation (PR 4): set ONLY server-side, by passing the programme
   // (now + 1 year) or by annual renewal. Null = never accredited. Past = lapsed.
   accreditedUntil: timestamp('accredited_until', { withTimezone: true }),
+  // 'senior' | 'lead', awarded by the Super Admin (never automatic). Shown only while accreditation is current.
+  seniority: text('seniority'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })

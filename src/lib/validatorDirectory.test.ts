@@ -14,6 +14,9 @@ assert.equal(validatorLevel({ accreditationStatus: 'registered', accreditedUntil
 assert.equal(validatorLevel({ accreditationStatus: 'accredited', accreditedUntil: future }, now), 'Validator')
 assert.equal(validatorLevel({ accreditationStatus: 'accredited', accreditedUntil: past }, now), 'Associate')
 assert.equal(validatorLevel({ accreditationStatus: 'suspended', accreditedUntil: future }, now), 'Associate')
+// An awarded title counts only while accreditation is current.
+assert.equal(validatorLevel({ accreditationStatus: 'accredited', accreditedUntil: future, seniority: 'lead' }, now), 'Lead Validator')
+assert.equal(validatorLevel({ accreditationStatus: 'accredited', accreditedUntil: past, seniority: 'senior' }, now), 'Associate')
 
 assert.equal(credentialLabel({ verifiedAt: null }), 'self-declared')
 assert.equal(credentialLabel({ verifiedAt: new Date() }), 'verified')
