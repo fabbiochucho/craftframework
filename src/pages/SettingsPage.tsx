@@ -57,7 +57,7 @@ export function SettingsPage() {
   const isReviewer = currentUser?.role === 'portfolio' || currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
 
   const { archetype, country, sector, subsector } = entityProfile
-  const sectorOptions = archetype ? SECTORS_BY_ARCHETYPE[archetype as Archetype] : []
+  const sectorOptions = archetype ? (SECTORS_BY_ARCHETYPE[archetype as Archetype] ?? []) : []
   const subsectorOptions = subsectorsForSector(sector)
 
   const orgName = currentUser?.orgName ?? 'Your institution'

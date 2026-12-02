@@ -90,7 +90,7 @@ function ComplianceEngineSection() {
   const verified = useMemo(() => isVerifiedDataRoom(reqs, items), [reqs, items])
   const grouped = useMemo(() => requirementsByCategory(reqs), [reqs])
 
-  const sectorOptions = archetype ? SECTORS_BY_ARCHETYPE[archetype as Archetype] : []
+  const sectorOptions = archetype ? (SECTORS_BY_ARCHETYPE[archetype as Archetype] ?? []) : []
   const subsectorOptions = subsectorsForSector(sector)
 
   function saveEvidence(req: ComplianceRequirement, name: string, type: EvidenceType, value: string) {
