@@ -59,7 +59,7 @@ Purchase request, invitation, bid register, all bids, signed evaluation sheet, c
   {
     title: 'Board charter',
     kind: 'board_charter',
-    keywords: ['board', 'trustees', 'governing body', 'oversight'],
+    keywords: ['board', 'boards', 'trustees', 'governing body', 'oversight'],
     gold: { domainName: 'Board oversight' },
     body: `Purpose
 This charter sets out what the board is for, how it works and how it holds management to account.
@@ -267,7 +267,7 @@ The asset register, goods received notes, signed custody forms, sign-out sheets,
   {
     title: 'Anti-fraud and whistleblowing policy',
     kind: 'policy',
-    keywords: ['fraud', 'whistleblowing', 'whistleblower', 'corruption', 'bribery'],
+    keywords: ['fraud', 'whistleblowing', 'whistleblower', 'whistleblowers', 'corruption', 'bribery'],
     gold: { domainName: 'Fraud prevention and whistleblowing' },
     body: `Purpose
 The organisation does not tolerate fraud, bribery or corruption. This policy explains how concerns are raised, how they are handled and how people who raise them are protected.
@@ -382,7 +382,7 @@ Signed codes of conduct, briefing attendance, recruitment checks, the confidenti
   {
     title: 'Risk register procedure',
     kind: 'sop',
-    keywords: ['risk management', 'risk register', 'risk'],
+    keywords: ['risk management', 'risk register', 'risk', 'risks'],
     gold: { domainName: 'Risk management' },
     body: `Purpose
 To identify what could stop the organisation achieving its aims, decide what to do about it, and check that it is done.
@@ -451,7 +451,7 @@ The filing index, the retention schedule, backup and restore test logs, access l
   {
     title: 'Budget preparation and monitoring procedure',
     kind: 'sop',
-    keywords: ['budget', 'budgeting', 'budgetary', 'variance'],
+    keywords: ['budget', 'budgets', 'budgeting', 'budgetary', 'variance'],
     gold: { domainName: 'Budgeting and budget monitoring' },
     body: `Purpose
 To plan how the organisation's money will be used to deliver its work, and to check every month that spending follows the plan.

@@ -15,11 +15,14 @@ export function CopilotPanel() {
   const [templates, setTemplates] = useState<Template[]>([])
   const [queue, setQueue] = useState<Question[]>([])
   const [status, setStatus] = useState<Status | null>(null)
+  const [denied, setDenied] = useState(false)
+  const [editing, setEditing] = useState<number | null>(null)
   const [form, setForm] = useState(blank)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [message, setMessage] = useState<string | null>(null)
   const load = useCallback(async () => {
     const [t, q, s] = await Promise.all([fetch('/api/copilot/templates'), fetch('/api/copilot/queue'), fetch('/api/copilot/status')])
+    setDenied(t.status === 401 || t.status === 403)
     if (t.ok) setTemplates(await t.json())
     if (q.ok) setQueue(await q.json())
     if (s.ok) setStatus(await s.json())
@@ -32,9 +35,18 @@ export function CopilotPanel() {
     if (r.ok) await load()
     return r.ok
   }
-  const add = async () => {
-    if (await send('/templates', 'POST', { ...form, domains: split(form.domains), keywords: split(form.keywords), archetypes: split(form.archetypes), countries: split(form.countries) })) setForm(blank)
+  // One form adds a template or edits one. Saving an edit sends it back to draft with the editor as its author, so
+  // a different curator has to approve it.
+  const save = async () => {
+    const body = { ...form, domains: split(form.domains), keywords: split(form.keywords), archetypes: split(form.archetypes), countries: split(form.countries) }
+    if (await send(editing === null ? '/templates' : `/templates/${editing}`, editing === null ? 'POST' : 'PUT', body)) { setForm(blank); setEditing(null) }
   }
+  const edit = (t: Template) => {
+    setEditing(t.id)
+    setForm({ title: t.title, kind: t.kind, domains: t.domains.join(', '), keywords: t.keywords.join(', '), archetypes: t.archetypes.join(', '), countries: t.countries.join(', '), body: t.body, source: t.source })
+    document.getElementById('copilot-template-form')?.scrollIntoView({ behavior: 'smooth' })
+  }
+  if (denied) return <p role="alert" className="text-sm text-slate-700">This page is for Copilot curators only. If you should be one, ask the CRAFT Super Admin to add your email.</p>
   return (
     <div className="space-y-6">
       {status && (
@@ -75,6 +87,7 @@ export function CopilotPanel() {
               <Badge>{t.status}</Badge>
               <span className="text-xs text-slate-500">{t.domains.join(', ') || t.keywords.join(', ')} · by {t.createdBy}{t.approvedBy && ` · approved by ${t.approvedBy}`}</span>
               {t.status === 'draft' && <Button size="sm" variant="outline" onClick={() => void send(`/templates/${t.id}/approve`, 'POST')}>Approve</Button>}
+              {t.status !== 'retired' && <Button size="sm" variant="outline" onClick={() => edit(t)}>Edit</Button>}
               {t.status !== 'retired' && <Button size="sm" variant="outline" onClick={() => void send(`/templates/${t.id}/retire`, 'POST')}>Retire</Button>}
               <details className="w-full">
                 <summary className="cursor-pointer text-xs text-emerald-700">Read the text ({t.source})</summary>
@@ -82,6 +95,8 @@ export function CopilotPanel() {
               </details>
             </div>
           ))}
+          <p id="copilot-template-form" className="scroll-mt-24 border-t pt-3 font-semibold text-slate-800">{editing === null ? 'Add a template' : 'Edit this template'}</p>
+          {editing !== null && <p className="text-xs text-amber-800">Saving sends this template back to draft with you as its author, so another curator must approve it.</p>}
           <div className="grid gap-2 md:grid-cols-2">
             <Input label="Title" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} />
             <Select label="Kind" value={form.kind} onChange={(kind) => setForm({ ...form, kind })} options={TEMPLATE_KINDS.map((k) => ({ value: k.id, label: k.label }))} />
@@ -94,7 +109,10 @@ export function CopilotPanel() {
           <label className="block text-sm font-medium text-slate-700">Template text
             <textarea className="mt-1 h-48 w-full rounded border border-slate-300 p-2 font-mono text-xs" value={form.body} onChange={(e) => setForm({ ...form, body: e.target.value })} />
           </label>
-          <Button size="sm" onClick={() => void add()}>Add template (draft)</Button>
+          <div className="flex gap-2">
+            <Button size="sm" onClick={() => void save()}>{editing === null ? 'Add template (draft)' : 'Save changes (back to draft)'}</Button>
+            {editing !== null && <Button size="sm" variant="outline" onClick={() => { setEditing(null); setForm(blank) }}>Cancel</Button>}
+          </div>
         </CardContent>
       </Card>
     </div>

@@ -26,6 +26,7 @@ import { Route as CipRouteImport } from './routes/cip'
 import { Route as CodeOfConductRouteImport } from './routes/code-of-conduct'
 import { Route as ComplianceRouteImport } from './routes/compliance'
 import { Route as ContactRouteImport } from './routes/contact'
+import { Route as CurationRouteImport } from './routes/curation'
 import { Route as DashboardRouteImport } from './routes/dashboard'
 import { Route as DataProcessingRouteImport } from './routes/data-processing'
 import { Route as DataRoomRouteImport } from './routes/data-room'
@@ -205,6 +206,11 @@ const ComplianceRoute = ComplianceRouteImport.update({
 const ContactRoute = ContactRouteImport.update({
   id: '/contact',
   path: '/contact',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CurationRoute = CurationRouteImport.update({
+  id: '/curation',
+  path: '/curation',
   getParentRoute: () => rootRouteImport,
 } as any)
 const DashboardRoute = DashboardRouteImport.update({
@@ -733,6 +739,7 @@ export interface FileRoutesByFullPath {
   '/code-of-conduct': typeof CodeOfConductRoute
   '/compliance': typeof ComplianceRoute
   '/contact': typeof ContactRoute
+  '/curation': typeof CurationRoute
   '/dashboard': typeof DashboardRoute
   '/data-processing': typeof DataProcessingRoute
   '/data-room': typeof DataRoomRoute
@@ -847,6 +854,7 @@ export interface FileRoutesByTo {
   '/code-of-conduct': typeof CodeOfConductRoute
   '/compliance': typeof ComplianceRoute
   '/contact': typeof ContactRoute
+  '/curation': typeof CurationRoute
   '/dashboard': typeof DashboardRoute
   '/data-processing': typeof DataProcessingRoute
   '/data-room': typeof DataRoomRoute
@@ -962,6 +970,7 @@ export interface FileRoutesById {
   '/code-of-conduct': typeof CodeOfConductRoute
   '/compliance': typeof ComplianceRoute
   '/contact': typeof ContactRoute
+  '/curation': typeof CurationRoute
   '/dashboard': typeof DashboardRoute
   '/data-processing': typeof DataProcessingRoute
   '/data-room': typeof DataRoomRoute
@@ -1078,6 +1087,7 @@ export interface FileRouteTypes {
     | '/code-of-conduct'
     | '/compliance'
     | '/contact'
+    | '/curation'
     | '/dashboard'
     | '/data-processing'
     | '/data-room'
@@ -1192,6 +1202,7 @@ export interface FileRouteTypes {
     | '/code-of-conduct'
     | '/compliance'
     | '/contact'
+    | '/curation'
     | '/dashboard'
     | '/data-processing'
     | '/data-room'
@@ -1306,6 +1317,7 @@ export interface FileRouteTypes {
     | '/code-of-conduct'
     | '/compliance'
     | '/contact'
+    | '/curation'
     | '/dashboard'
     | '/data-processing'
     | '/data-room'
@@ -1421,6 +1433,7 @@ export interface RootRouteChildren {
   CodeOfConductRoute: typeof CodeOfConductRoute
   ComplianceRoute: typeof ComplianceRoute
   ContactRoute: typeof ContactRoute
+  CurationRoute: typeof CurationRoute
   DashboardRoute: typeof DashboardRoute
   DataProcessingRoute: typeof DataProcessingRoute
   DataRoomRoute: typeof DataRoomRoute
@@ -1637,6 +1650,13 @@ declare module '@tanstack/react-router' {
       path: '/contact'
       fullPath: '/contact'
       preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/curation': {
+      id: '/curation'
+      path: '/curation'
+      fullPath: '/curation'
+      preLoaderRoute: typeof CurationRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/dashboard': {
@@ -2325,6 +2345,7 @@ const rootRouteChildren: RootRouteChildren = {
   CodeOfConductRoute: CodeOfConductRoute,
   ComplianceRoute: ComplianceRoute,
   ContactRoute: ContactRoute,
+  CurationRoute: CurationRoute,
   DashboardRoute: DashboardRoute,
   DataProcessingRoute: DataProcessingRoute,
   DataRoomRoute: DataRoomRoute,

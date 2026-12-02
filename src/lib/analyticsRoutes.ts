@@ -70,6 +70,7 @@ export const ROUTE_CLASS_BY_FILE: Record<string, RouteClass> = {
   invitations: 'sensitive',
   inbox: 'sensitive',
   'nphi-review': 'sensitive',
+  curation: 'sensitive',
   referrals: 'sensitive',
   'engagements_.$id_.review': 'sensitive',
   'engagements_.$id': 'sensitive',

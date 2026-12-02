@@ -10,7 +10,9 @@ Everything new is **off by default**; merging does not switch anything on.
       (1) Netlify AI gateway / Anthropic terms on retention and on not training on what we send;
       (2) that no validation notice text sent to Telegram contains scores; (3) the lawful bases chosen.
       If the date slips, change `PRIVACY_EFFECTIVE_DATE` in `src/pages/PrivacyPage.tsx`.
-- [ ] Name a second Copilot curator (approval needs two people).
+- [ ] Name a second Copilot curator (approval needs two people). They work at `/curation`; Admin stays Super Admin only.
+- [ ] Confirm `FIELD_ENCRYPTION_KEY` is set in Netlify (or set `DRAFT_KEY_SECRET`). #243 encrypts unsent answers
+      with it; without one, production cannot issue the key and unsent answers are not kept on the device.
 - [ ] Create the Telegram bot with @BotFather and keep the token (`docs/telegram.md`, step 1).
 
 ## Merge order
@@ -70,8 +72,9 @@ A changed variable takes effect only after a new deploy (Deploys → Trigger dep
 
 **Copilot** (only after the DPO has approved)
 1. Set `COPILOT_CURATORS` and redeploy. Admin → Copilot status line shows at least 2 curators.
-2. One curator presses **Load starter templates (drafts)**. A *different* curator reads and approves each one,
-   adding the capacity domain ids it covers.
+2. One curator presses **Load starter templates (drafts)**. The second curator opens `/curation`, reads each one
+   and presses **Approve**. To change a template or add the capacity domain ids it covers, press **Edit**: the editor
+   becomes its author, so the *other* curator then approves it.
 3. Run the pre-deployment tests in `evals/copilot/README.md` (levels 1 and 2) on the approved library.
 4. Set `COPILOT_ENABLED=true` and redeploy. The status line shows "Switched on".
 5. As a test organisation, score a domain 2 or lower and press **Draft a starting point**.

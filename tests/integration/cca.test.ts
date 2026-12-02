@@ -271,6 +271,17 @@ describe('CRAFT Capacity Assessment API', () => {
     assert.match((await rows(`SELECT action FROM audit_logs WHERE action LIKE 'Reopened%'`))[0].action, /Completed before the group met/)
   })
 
+  it('an organisation at level 1 everywhere completes by confirming level 1', async () => {
+    const id = (await call(ALICE, 'POST', '', { orgId: 'org_a', module: 'community', year: 2026 })).body.id
+    assert.equal((await call(ALICE, 'POST', `/${id}/complete`)).status, 400, 'nothing answered')
+    // The page stores "confirm level 1" beside the statement responses (level1Key in src/lib/cca/engine.ts).
+    assert.equal((await call(ALICE, 'PUT', `/${id}`, { responses: { 'g1:level1': { met: true, evidence: '' }, 'g2:level1': { met: true, evidence: '' } } })).status, 200)
+    assert.equal((await call(ALICE, 'POST', `/${id}/complete`)).status, 200, 'confirming level 1 is an answer')
+    const done = (await call(ALICE, 'GET', `/${id}`)).body.assessment
+    assert.equal(done.status, 'complete')
+    assert.equal(done.responses['g1:level1'].met, true)
+  })
+
   it('Approach II: an agreed score above the evidence needs a note before completion', async () => {
     publish()
     const id = (await call(ALICE, 'POST', '', { orgId: 'org_a', module: 'community', year: 2026 })).body.id

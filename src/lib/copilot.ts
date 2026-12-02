@@ -38,17 +38,18 @@ export const MAX_TEMPLATES = 3
 export const NOT_COVERED = 'NOT_COVERED'
 export const WATERMARK = 'AI-drafted starting point from CRAFT-approved templates. Adapt it, adopt it through your own governance, and use it: this draft is not evidence and does not change your score.'
 
-const words = (s: string) => new Set(s.toLowerCase().split(/[^a-z0-9]+/).filter((w) => w.length > 3))
+// A keyword matches as a whole word or phrase, never as part of a longer word ("board" must not match "onboarding").
+const tokens = (s: string) => ` ${s.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean).join(' ')} `
+const mentions = (text: string, keyword: string) => tokens(keyword).trim().length > 0 && tokens(text).includes(tokens(keyword))
 
 /** The approved templates that fit this gap, best first. An exact domain match always outranks a keyword match. */
 export function retrieve(templates: ActionTemplate[], gap: GapContext): ActionTemplate[] {
-  const name = words(gap.domainName)
   const fits = (list: string[], value: string) => !list.length || list.some((x) => x.toLowerCase() === value.toLowerCase())
   return templates
     .filter((t) => t.status === 'approved' && fits(t.archetypes, gap.archetype) && fits(t.countries, gap.country))
     .map((t) => {
       const exact = t.domains.includes(gap.domainId) ? 100 : 0
-      const overlap = t.keywords.filter((k) => name.has(k.toLowerCase()) || gap.domainName.toLowerCase().includes(k.toLowerCase())).length
+      const overlap = t.keywords.filter((k) => mentions(gap.domainName, k)).length
       const local = (t.countries.length ? 2 : 0) + (t.archetypes.length ? 1 : 0)
       return { t, score: exact + overlap * 10 + local }
     })
