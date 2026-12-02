@@ -114,6 +114,7 @@ const SECTIONS: PolicySection[] = [
   </> },
   { title: 'Your rights', body: <>
     <p>Depending on where you are, data protection law gives you rights to access, correct, delete, restrict or object to processing of your personal data, to data portability, and to withdraw consent. These include the Nigeria Data Protection Act 2023, Kenya’s Data Protection Act 2019, South Africa’s Protection of Personal Information Act, Ghana’s Data Protection Act 2012, Uganda’s Data Protection and Privacy Act 2019, Rwanda’s Law No. 058/2021, the EU and UK GDPR, and similar laws elsewhere.</p>
+    <p><b>The audit log when an institution is deleted.</b> We keep the audit log as a record of what was done on {BRAND.product}, including after an institution is deleted. On deletion, entries about that institution or made by its people stay, but those people are shown as “removed person”, every email address in the text is removed, and any recorded before-and-after values are dropped.</p>
     <ul>
       <li>Download a copy of your data from the platform (privacy export).</li>
       <li>Ask for erasure from within your organisation; another organisation admin or owner approves it.</li>

@@ -95,7 +95,19 @@ describe('Super Admin deletes', () => {
     assert.equal(await count('portfolios'), 0)
     assert.equal(await count('organizations'), 1, 'institutions in a portfolio are kept')
     assert.equal((await call(orgsApi, 'stranger@x.example', 'DELETE', `organizations?id=${ADA_ORG}`)).status, 403)
+    // Audit entries about the institution, or made by its people, outlive it without the people.
+    await rows(`INSERT INTO audit_logs(org_id,actor,action,target,category,before,after) VALUES
+      ($1,'staff@riverbend.example','Invited helper@riverbend.example','staff@riverbend.example','Config','{"email":"old@riverbend.example"}','{}'),
+      ($1,$2,'Reviewed the assessment','x','Assessment',NULL,NULL),
+      (NULL,'staff@riverbend.example','Signed in','','Auth',NULL,NULL)`, [ADA_ORG, SUPER])
     assert.equal((await call(orgsApi, SUPER, 'DELETE', `organizations?id=${ADA_ORG}`)).status, 200)
+    const kept = await rows(`SELECT actor, action, target, before, after FROM audit_logs WHERE action <> 'Deleted institution' ORDER BY id`)
+    assert.deepEqual(kept.slice(-3).map((r: any) => [r.actor, r.action, r.target, r.before, r.after]), [
+      ['removed person', 'Invited [removed]', '[removed]', null, null],
+      [SUPER, 'Reviewed the assessment', 'x', null, null],
+      ['removed person', 'Signed in', '', null, null],
+    ])
+    assert.equal(await count('audit_logs', "actor LIKE '%@riverbend%' OR action LIKE '%@riverbend%' OR target LIKE '%@riverbend%'"), 0)
     for (const [t, w] of [['organizations', `id='${ADA_ORG}'`], ['legacy_workspace_state', `org_id='${ADA_ORG}'`], ['users', `org_id='${ADA_ORG}'`]]) assert.equal(await count(t, w), 0, t)
     assert.ok(await count('audit_logs', "action='Deleted institution'"))
   })
