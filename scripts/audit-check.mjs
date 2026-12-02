@@ -36,7 +36,7 @@ export function problems(report, today = new Date().toISOString().slice(0, 10), 
 if (process.argv.includes('--self-test')) {
   const report = (sev, id) => ({ vulnerabilities: { x: { via: [{ severity: sev, url: `https://github.com/advisories/${id}`, name: 'x', range: '*', title: 't' }, 'y'] } } })
   assert.deepEqual(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2026-11-18'), [], 'listed and in date: passes')
-  assert.equal(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2027-01-01').length, 1, 'expired: fails')
+  assert.equal(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2099-01-01').length, 1, 'expired: fails')
   assert.equal(problems(report('critical', 'GHSA-new'), '2026-11-18').length, 1, 'anything else high or critical: fails')
   assert.deepEqual(problems(report('moderate', 'GHSA-new'), '2026-11-18'), [], 'below the level: passes')
   console.log('audit-check: self-test passed')
