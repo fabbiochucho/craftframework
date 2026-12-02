@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { asArchetype } from './data.ts'
 import { EMPTY_ONBOARDING_DRAFT, furthestStep, mergeDraft, restoreDraft, step1Complete, stepFromSearch } from './onboardingDraft.ts'
 
 const filled = { orgName: 'Riverbend', archetype: 'Civil Society' as const }
@@ -34,6 +35,10 @@ assert.deepEqual(EMPTY_ONBOARDING_DRAFT.invites, [''])
 // Merge: a saved name wins; a blank one keeps the account's organisation name.
 assert.equal(mergeDraft({ orgName: 'Account Org' }, restoreDraft(saved)).orgName, 'Riverbend')
 assert.equal(mergeDraft({ orgName: 'Account Org' }, restoreDraft(null)).orgName, 'Account Org')
+
+// A saved organisation type in another spelling is recognised; anything else is blank, so the person is asked again.
+assert.deepEqual(['Civil Society', 'civil_society', 'Public Sector', 'private', 'ngo', '', null, 7].map(asArchetype), ['Civil Society', 'Civil Society', 'Public', 'Private', '', '', '', ''])
+assert.equal(restoreDraft({ ...saved, archetype: 'civil_society' }).archetype, 'Civil Society')
 
 // ?step= hint on the resume link is 1-based.
 assert.equal(stepFromSearch('2'), 1)

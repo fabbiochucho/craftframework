@@ -93,6 +93,7 @@ describe('admin analytics and resume-onboarding emails', () => {
     assert.deepEqual(onboarding.reachedStep.map((s: any) => s.count), [4, 2, 1])
     assert.equal(onboarding.completed, 2) // Ben (progress) and Cara (saved entity profile)
     assert.equal(Math.round(onboarding.medianHoursToComplete), 2)
+    assert.equal(onboarding.unrecognisedOrgTypes, 1, "Cara's saved type 'ngo' is not one of the three")
     const stalled = onboarding.stalled.map((p: any) => p.email).sort()
     assert.deepEqual(stalled, [AMINA, DEV].sort())
     const amina = onboarding.stalled.find((p: any) => p.email === AMINA)

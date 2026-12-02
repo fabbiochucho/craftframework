@@ -14,7 +14,7 @@ type Stalled = StalledPerson & { optedOut: boolean; nextNudgeAllowedAt: string |
 type Payload = {
   generatedAt: string
   onboarding: {
-    signedUp: number; started: number; completed: number; medianHoursToComplete: number | null
+    signedUp: number; started: number; completed: number; medianHoursToComplete: number | null; unrecognisedOrgTypes: number
     reachedStep: Array<{ step: number; name: string; count: number }>; stalled: Stalled[]
   }
   orgFunnel: FunnelRow[]
@@ -308,6 +308,11 @@ export function AdminAnalyticsPage() {
             <Stat label="Finished" value={data.onboarding.completed} hint={data.onboarding.started ? `${Math.round(data.onboarding.completed / data.onboarding.started * 100)}% of those who started` : undefined} />
             <Stat label="Median time to finish" value={hours(data.onboarding.medianHoursToComplete)} />
           </div>
+          {data.onboarding.unrecognisedOrgTypes > 0 && (
+            <p role="status" className="mt-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900">
+              {data.onboarding.unrecognisedOrgTypes} organisation{data.onboarding.unrecognisedOrgTypes === 1 ? ' has' : 's have'} a saved organisation type CRAFT does not recognise (all time). Each is asked to choose its type again at its next sign-in; nothing else it saved is affected.
+            </p>
+          )}
           <Section title="Where people got to" hint="Highest step reached, of everyone who started in this period.">
             <Funnel name="Onboarding steps reached" of="started" rows={[{ key: 'started', label: 'Started', count: data.onboarding.started, dropOffPct: 0, ofFirstPct: 100 },
               ...data.onboarding.reachedStep.map((s, i, a) => {
