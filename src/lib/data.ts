@@ -524,17 +524,18 @@ export function computeClimateScore(scores: Record<string, number>): number {
 
 // The domains behind each always-shown composite index: the index is the plain average of its domains' scores.
 // Method 2026-12 added the six universal domains (Mandate, Structure, Operations, Data Governance, Continuity,
-// Funding Modalities), which were scored but counted in no index before. Change this map and bump the version
+// Funding Modalities) and four older ones (Strategy, Procurement, Ethics, Partnerships), which were scored but
+// counted in no index before. Every core domain now counts in exactly one index (compositeIndices.test.ts). Change this map and bump the version
 // together: every organisation's index values move.
 export const COMPOSITE_INDEX_VERSION = '2026-12'
 export const INDEX_DOMAINS: Record<string, string[]> = {
-  Governance: ['Governance & Leadership', 'Legal & Regulatory', 'Mandate & Operating Context', 'Organisational Structure & Roles'],
-  Fiduciary: ['Financial Management'],
+  Governance: ['Governance & Leadership', 'Legal & Regulatory', 'Mandate & Operating Context', 'Organisational Structure & Roles', 'Strategy & Planning'],
+  Fiduciary: ['Financial Management', 'Procurement & Supply Chain'],
   'Grant Mgmt': ['Grant Management', 'Funding Modalities & Disbursement Readiness'],
   'Program Delivery': ['Program & Project Mgmt', 'PMO & Delivery', 'Monitoring, Evaluation & Learning', 'Operations & Service Delivery'],
   Digital: ['Digital Systems & Cyber', 'Data Governance & Information Management'],
-  'Risk Mgmt': ['Risk & Internal Controls', 'Audit & Assurance', 'Business Continuity & Resilience'],
-  Sustainability: ['Sustainability & Financing', 'Human Resources'],
+  'Risk Mgmt': ['Risk & Internal Controls', 'Audit & Assurance', 'Business Continuity & Resilience', 'Ethics & Anti-Fraud'],
+  Sustainability: ['Sustainability & Financing', 'Human Resources', 'Partnerships & Stakeholders'],
   'USG Compliance': ['USG Compliance', 'International Donor Compliance'],
 }
 

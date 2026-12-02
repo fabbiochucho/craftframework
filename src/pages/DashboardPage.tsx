@@ -190,7 +190,7 @@ export function DashboardPage() {
                 <Tooltip />
               </RadarChart>
             </ResponsiveContainer>
-            <p className="mt-2 text-xs text-slate-500">Index method {COMPOSITE_INDEX_VERSION}: Governance, Grant Mgmt, Program Delivery, Digital and Risk Mgmt now also count the six universal domains (mandate, structure, operations, data governance, business continuity and funding modalities). Values from before this method are not comparable.</p>
+            <p className="mt-2 text-xs text-slate-500">Index method {COMPOSITE_INDEX_VERSION}: every index except USG Compliance now also counts domains that were scored but fed no index before: the six universal domains, strategy, procurement, ethics and partnerships. Values from before this method are not comparable.</p>
           </CardContent>
         </Card>
 
