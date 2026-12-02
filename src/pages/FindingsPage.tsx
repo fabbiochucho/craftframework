@@ -1,4 +1,5 @@
 import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { IFC_PS_KEY, emptyIfc, type IfcAssessment } from '../lib/ifcPs'
 import { ResultExplainer } from '../components/ResultExplainer'
 import { useMemo, useState } from 'react'
 import { AlertTriangle, Search, Filter, ClipboardList } from 'lucide-react'
@@ -19,7 +20,8 @@ export function FindingsPage() {
 
   const [moduleProfile] = useModuleProfile()
   const [esgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
-  const findings = useMemo(() => derivePlan(orgScores, moduleProfile, timeline, 2, esgScores), [orgScores, moduleProfile, timeline, esgScores])
+  const [ifc] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const findings = useMemo(() => derivePlan(orgScores, moduleProfile, timeline, 2, esgScores, ifc), [orgScores, moduleProfile, timeline, esgScores, ifc])
 
   const filtered = useMemo(
     () =>

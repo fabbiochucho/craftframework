@@ -1,4 +1,5 @@
 import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { IFC_PS_KEY, emptyIfc, type IfcAssessment } from '../lib/ifcPs'
 import { ResultExplainer } from '../components/ResultExplainer'
 import { useMemo, useState } from 'react'
 import { TrendingUp, CalendarRange, ClipboardList } from 'lucide-react'
@@ -34,7 +35,8 @@ export function CIPPage() {
 
   const [moduleProfile] = useModuleProfile()
   const [esgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
-  const t = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores), [orgScores, timeline, moduleProfile, esgScores])
+  const [ifc] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const t = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores, ifc), [orgScores, timeline, moduleProfile, esgScores, ifc])
   const plan = t.actions
   const [adjusting, setAdjusting] = useState<string | null>(null)
 

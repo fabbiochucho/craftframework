@@ -50,4 +50,13 @@ assert.deepEqual(ef.map((f) => f.id).sort(), ['ESG-G2', 'ESG-G5'], 'stage-4 gap 
 assert.equal(ef.find((f) => f.id === 'ESG-G2')!.severity, 'Critical')
 assert.equal(ef.find((f) => f.id === 'ESG-G5')!.severity, 'High')
 assert.ok(derivePlan({}, {}, 24, 2, esg).some((f) => f.id === 'ESG-G2'), 'ESG actions reach the plan')
+
+// IFC Performance Standards gaps: answered and not fully in place become actions; unanswered ones do not.
+const ifc = { applies: {}, answers: { 'PS1.1': { status: 'no', evidence: '' }, 'PS1.2': { status: 'yes', evidence: '' }, 'PS2.1': { status: 'partial', evidence: '' }, 'PS2.2': { status: 'yes', evidence: 'HR policy 2026' } } }
+const ifcPlan = derivePlan({}, {}, 24, 2, {}, ifc)
+assert.deepEqual(ifcPlan.map((f) => [f.id, f.severity, f.owner]), [
+  ['IFC-PS1.1', 'High', 'Sustainability lead'], ['IFC-PS1.2', 'Moderate', 'Sustainability lead'], ['IFC-PS2.1', 'Moderate', 'Head of Human Resources'],
+])
+assert.match(ifcPlan[1].mitigation, /^Note the evidence/, 'in place without evidence: the action is to note it')
+assert.deepEqual(derivePlan({}, {}, 24, 2, {}, null), [], 'no IFC check, no IFC actions')
 console.log('moduleFindings (ESG): ok')

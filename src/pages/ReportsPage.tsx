@@ -90,7 +90,9 @@ export function ReportsPage() {
   const [moduleProfile] = useModuleProfile()
   const [esgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
   const [esgEvidence] = useLegacyAssessment<Record<string, number>>('esg:evidence', {})
-  const cipPlan = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores), [orgScores, timeline, moduleProfile, esgScores])
+  const [ifcSaved] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const ifc = useMemo((): IfcAssessment => ({ ...emptyIfc(), ...(ifcSaved && typeof ifcSaved === 'object' ? ifcSaved : {}) }), [ifcSaved])
+  const cipPlan = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores, ifc), [orgScores, timeline, moduleProfile, esgScores, ifc])
   const plan = cipPlan.actions
   const planMonths = cipPlan.planMonths
   const criticals = plan.filter(p => p.severity === 'Critical')
@@ -102,8 +104,6 @@ export function ReportsPage() {
 
   // New reports draw on every assessment: core and indices (one score map), the ladder and ESG (their own stores).
   const [ladderScores] = useLegacyAssessment<Record<string, number>>('capital:scores', {})
-  const [ifcSaved] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
-  const ifc = useMemo((): IfcAssessment => ({ ...emptyIfc(), ...(ifcSaved && typeof ifcSaved === 'object' ? ifcSaved : {}) }), [ifcSaved])
   const { activeLenses } = useLensCtx()
   const lenses = useMemo(() => Object.entries(activeLenses).filter(([, on]) => on).map(([k]) => k), [activeLenses])
   const allScores = useMemo(() => ({ ...orgScores, ...ladderScores, ...esgScores }), [orgScores, ladderScores, esgScores])

@@ -89,6 +89,8 @@ export const itemId = (ps: PsId, i: number) => `${ps}.${i + 1}`
 export type IfcAnswer = { status: IfcStatus; evidence: string }
 export type IfcAssessment = { applies: Partial<Record<PsId, boolean>>; answers: Record<string, IfcAnswer> }
 export const emptyIfc = (): IfcAssessment => ({ applies: {}, answers: {} })
+/** Saved state as read back: anything that is not an assessment counts as not started. */
+export const asIfc = (saved: unknown): IfcAssessment => ({ ...emptyIfc(), ...(saved && typeof saved === 'object' ? saved : {}) })
 
 /** PS1 and PS2 always apply; the rest once the organisation has answered the trigger question with yes. */
 export const applies = (a: IfcAssessment, s: IfcStandard) => !s.trigger || a.applies[s.id] === true
@@ -139,6 +141,19 @@ export function ifcResult(a: IfcAssessment) {
     undecided: standards.filter((s) => !s.decided).map((s) => s.id),
     complete: answered === total && standards.every((s) => s.decided),
     gaps: live.flatMap((s) => s.gaps),
+  }
+}
+
+/** What a report records: the result without the answers or evidence notes. Null until the organisation has begun. */
+export function ifcSnapshot(saved: unknown) {
+  const a = asIfc(saved)
+  if (!ifcStarted(a)) return null
+  const r = ifcResult(a)
+  return {
+    note: 'Self-check of readiness against the IFC Performance Standards (2012). Not an IFC appraisal.',
+    score_percent: r.score, band: r.band, requirements_answered: r.answered, requirements_total: r.total, gaps: r.gaps.length,
+    standards_not_yet_decided: r.undecided,
+    score_percent_by_standard: Object.fromEntries(r.standards.filter((s) => s.applies).map((s) => [s.id, s.score])),
   }
 }
 

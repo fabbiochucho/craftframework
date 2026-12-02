@@ -1,4 +1,5 @@
 import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { IFC_PS_KEY, emptyIfc, type IfcAssessment } from '../lib/ifcPs'
 import { ResultExplainer } from '../components/ResultExplainer'
 import { useMemo } from 'react'
 import {
@@ -43,7 +44,8 @@ export function DashboardPage() {
   )
   const [moduleProfile] = useModuleProfile()
   const [esgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
-  const findings = useMemo(() => derivePlan(orgScores, moduleProfile, timeline, 2, esgScores), [orgScores, moduleProfile, timeline, esgScores])
+  const [ifc] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const findings = useMemo(() => derivePlan(orgScores, moduleProfile, timeline, 2, esgScores, ifc), [orgScores, moduleProfile, timeline, esgScores, ifc])
   const answered = answeredCount(orgScores)
   const accred = getAccreditation(composite, implementationEvidence)
   const penalty = answered > 0 && implementationEvidence < PAPER_COMPLIANCE_THRESHOLD

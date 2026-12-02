@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { IFC_STANDARDS, actionPlanCsv, band, counted, emptyIfc, ifcResult, itemId, type IfcAssessment } from './ifcPs.ts'
+import { IFC_STANDARDS, actionPlanCsv, band, counted, emptyIfc, ifcResult, ifcSnapshot, itemId, type IfcAssessment } from './ifcPs.ts'
 import { frameworkById } from './crosswalk.ts'
 
 // The eight standards, in step with the crosswalk entry.
@@ -37,4 +37,11 @@ assert.deepEqual([band(90), band(89), band(40), band(39)], ['In place', 'Largely
 const csv = actionPlanCsv({ applies: no, answers: all(ids('PS1'), 'seen') })
 assert.equal(csv.trim().split('\n').length, 1 + 8)
 assert.ok(csv.includes('PS2,Labor and Working Conditions') && csv.includes('Not answered'))
+
+// The report snapshot: nothing until begun, then the result without answers or evidence notes.
+assert.equal(ifcSnapshot(null), null)
+assert.equal(ifcSnapshot('junk'), null)
+const snap = ifcSnapshot({ applies: no, answers: { ...all(ids('PS1'), 'seen'), ...all(ids('PS2'), '') } })!
+assert.deepEqual([snap.score_percent, snap.band, snap.gaps, snap.score_percent_by_standard], [75, 'Largely in place', 8, { PS1: 100, PS2: 50 }])
+assert.ok(!JSON.stringify(snap).includes('seen'), 'evidence notes stay out of the report')
 console.log('ifcPs: ok')

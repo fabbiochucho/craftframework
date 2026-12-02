@@ -30,6 +30,8 @@ import {
 } from '../lib/workspace.js'
 import { decryptField, encryptField, fieldLookupHashes, isEncryptedField, pseudonymizeIdentifier } from '../lib/crypto.js'
 import { escapeHtml, renderReportPdf } from '../lib/reports.js'
+import { legacyWorkspaceState } from '../../db/legacy-schema.js'
+import { IFC_PS_KEY, ifcSnapshot } from '../../src/lib/ifcPs.js'
 import { isSupportAction, tellSupportAction, wsOrgContacts } from '../lib/support.js'
 import { publicBaseUrl } from '../lib/public-validation.js'
 import { logger, monitored } from '../lib/logger.js'
@@ -780,8 +782,21 @@ async function buildSnapshot(orgId: number, wsId: number) {
   }
 }
 
+// The IFC Performance Standards check is saved against the CRAFT organisation, so it reaches a workspace report only
+// through the explicit link (wsOrganizations.craftOrgId). The report says so when there is nothing to show.
+async function ifcForReport(orgId: number) {
+  const [org] = await db.select({ craftOrgId: wsOrganizations.craftOrgId }).from(wsOrganizations).where(eq(wsOrganizations.id, orgId))
+  if (!org?.craftOrgId) return 'Not included: this organisation is not linked to a CRAFT organisation.'
+  const [row] = await db.select({ value: legacyWorkspaceState.value }).from(legacyWorkspaceState)
+    .where(and(eq(legacyWorkspaceState.orgId, org.craftOrgId), eq(legacyWorkspaceState.key, IFC_PS_KEY))).limit(1)
+  let saved: unknown = null
+  try { if (row) saved = JSON.parse(decryptField(row.value)) } catch { /* unreadable: treated as not started */ }
+  return ifcSnapshot(saved) ?? 'Not started.'
+}
+
 async function generateReport(c: Ctx, orgId: number, wsId: number, caller: Caller, reportType: string) {
   const snapshot: Record<string, unknown> = await buildSnapshot(orgId, wsId)
+  if (reportType !== 'audit_trail') snapshot.ifc_performance_standards = await ifcForReport(orgId)
   if (reportType === 'audit_trail') {
     snapshot.audit_entries = await db.select().from(wsAuditLog)
       .where(and(eq(wsAuditLog.orgId, orgId), eq(wsAuditLog.workspaceId, wsId))).orderBy(desc(wsAuditLog.id)).limit(5000)
