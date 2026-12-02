@@ -71,6 +71,11 @@ export const EXTERNAL_FRAMEWORKS: ExternalFramework[] = [
     elements: el([['OS1', 'E&S risk assessment and management'], ['OS2', 'Labour and working conditions'], ['OS3', 'Resources and pollution'],
       ['OS4', 'Community health, safety and security'], ['OS5', 'Land and resettlement'], ['OS6', 'Habitats and biodiversity'],
       ['OS7', 'Vulnerable groups'], ['OS8', 'Cultural heritage'], ['OS9', 'Financial intermediaries'], ['OS10', 'Stakeholder engagement and disclosure']]) },
+  // IFC Performance Standards on Environmental and Social Sustainability (2012): topic names in CRAFT's own short wording.
+  { id: 'ifc-ps', name: 'IFC Performance Standards on Environmental and Social Sustainability (2012)', owner: 'International Finance Corporation', kind: 'framework',
+    elements: el([['PS1', 'E&S risk assessment and management'], ['PS2', 'Labour and working conditions'], ['PS3', 'Resource efficiency and pollution prevention'],
+      ['PS4', 'Community health, safety and security'], ['PS5', 'Land acquisition and resettlement'], ['PS6', 'Biodiversity and living natural resources'],
+      ['PS7', 'Indigenous peoples'], ['PS8', 'Cultural heritage']]) },
   { id: 'ifrs-s1', name: 'IFRS S1 General sustainability-related disclosures', owner: 'IFRS Foundation', kind: 'framework',
     elements: el([['GOV', 'Governance'], ['STRAT', 'Strategy'], ['RISK', 'Risk management'], ['METRICS', 'Metrics and targets']]) },
   { id: 'ifrs-s2', name: 'IFRS S2 Climate-related disclosures', owner: 'IFRS Foundation', kind: 'framework',

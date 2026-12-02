@@ -13,6 +13,7 @@ for (const f of EXTERNAL_FRAMEWORKS) {
 for (const need of ['coso-ic', 'coso-erm', 'iso-31000', 'ifc-cgdf', 'nccg-2018', 'pefa', 'afdb-iss', 'ifrs-s1', 'ifrs-s2',
   'mck-ohi', 'mck-7s', 'nadler-tushman', 'burke-litwin', 'star-model', 'lencioni', 'cvf', 'bsc', 'adkar', 'kotter', 'lewin',
   'bridges', 'nist-csf-2', 'iso-9001', 'iso-27001', 'iso-22301', 'iso-37001']) assert.ok(frameworkById(need), `registered: ${need}`)
+assert.deepEqual(frameworkById('ifc-ps')?.elements.map((e) => e.id), ['PS1', 'PS2', 'PS3', 'PS4', 'PS5', 'PS6', 'PS7', 'PS8'], 'the eight IFC Performance Standards')
 assert.equal(frameworkById('iso-31000')?.kind, 'guidance', 'ISO 31000 is guidance, never certifiable')
 assert.equal(frameworkById('iso-37002')?.kind, 'guidance')
 assert.equal(frameworkById('iso-27001')?.kind, 'certifiable')
