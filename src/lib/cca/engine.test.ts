@@ -1,7 +1,7 @@
 // Self-check — run directly with `node src/lib/cca/engine.test.ts`.
 import assert from 'node:assert/strict'
 import {
-  domainAnswered, level1Key, ADDED_LATER, availableReports, rollup, weakestDomains, awardReadiness, cascade, dashboard, domainScore, effectiveNotAssessed, entryCost, growthLevel, improvementPlan, nextLevelGaps, percentOfMax, planReview, consensusGaps, resolveConsensus, previousAssessment, reassessmentsDue, unexplainedMisses,
+  ccaCsv, domainAnswered, level1Key, ADDED_LATER, availableReports, rollup, weakestDomains, awardReadiness, cascade, dashboard, domainScore, effectiveNotAssessed, entryCost, growthLevel, improvementPlan, nextLevelGaps, percentOfMax, planReview, consensusGaps, resolveConsensus, previousAssessment, reassessmentsDue, unexplainedMisses,
   resolveVotes, swotSeed, voteSpread, type CcaModule, type Domain, type Responses,
 } from './engine.ts'
 
@@ -141,5 +141,15 @@ assert.deepEqual(reassessmentsDue([...hist, ref('a26', 2026, 'draft', null)], '2
 const missed = [{ domainId: 'A2', envisioned: 3 as const, reached: 2 as const, met: false }, { domainId: 'B1', envisioned: 2 as const, reached: 2 as const, met: true }]
 assert.deepEqual(unexplainedMisses(missed, {}), ['A2'])
 assert.deepEqual(unexplainedMisses(missed, { A2: 'Funding for the audit was cut' }), [])
+
+// CSV export: a row per domain plus the overall row; a domain left out carries its reason and no score.
+{
+  const lines = ccaCsv(m, { 'A1.2a': ok, 'A1.2b': ok }, [{ domainId: 'A1', timeline: 'Q2', responsible: '=HYPERLINK("x")' }], { B1: 'Not our mandate' }).trim().split(String.fromCharCode(10))
+  assert.equal(lines.length, 1 + 3 + 1)
+  assert.ok(lines[1].startsWith('Area A,Domain A1,2,,'), lines[1])
+  assert.ok(lines[3].startsWith('Area B,Domain B1,,Not our mandate,'), lines[3])
+  assert.ok(lines[4].startsWith('Overall,'))
+  assert.ok(!lines[1].includes(',=HYPERLINK'), 'a formula typed into the plan cannot run in a spreadsheet')
+}
 
 console.log('cca/engine.test.ts: all assertions passed')

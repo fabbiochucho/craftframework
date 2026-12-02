@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { readAnswers } from './offlineWorkbook.ts'
+import { changedNotes, readAnswers } from './offlineWorkbook.ts'
 
 const known = new Set(['CRAFT-ONC-01', 'GOV-01'])
 const r = (code: unknown, score: unknown, notes: unknown = '', row = 2) => ({ sheet: 'S', row, code, score, notes })
@@ -16,4 +16,5 @@ const bad = readAnswers([r('XYZ-9', 3, '', 5), r('GOV-01', 6, '', 6), r('GOV-01'
 assert.equal(bad.problems.length, 5)
 assert.match(bad.problems[0], /S, row 5 \(XYZ-9\): not a question/)
 assert.match(bad.problems[1], /row 6 .*whole number from 0 to 5/)
+assert.deepEqual(changedNotes({ A: 'same ', B: 'edited', C: 'new' }, { A: 'same', B: 'old' }), { B: 'edited', C: 'new' }, 'untouched pre-filled notes are not uploaded again')
 console.log('offlineWorkbook.test.ts: all assertions passed')

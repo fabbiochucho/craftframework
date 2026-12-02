@@ -29,3 +29,7 @@ export function readAnswers(rows: ReadRow[], knownCodes: Set<string>): Parsed {
   }
   return out
 }
+
+/** Notes that differ from what is already saved: a pre-filled note left untouched is not uploaded again. */
+export const changedNotes = (notes: Record<string, string>, saved: Record<string, string>): Record<string, string> =>
+  Object.fromEntries(Object.entries(notes).filter(([id, note]) => note.trim() !== (saved[id] ?? '').trim()))

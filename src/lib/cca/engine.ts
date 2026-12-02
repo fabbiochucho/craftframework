@@ -98,6 +98,8 @@ export function growthLevel(avg: number): GrowthLevel {
 /** The average as a percentage of the maximum score (4). */
 export const percentOfMax = (avg: number) => Math.round((avg / 4) * 100)
 
+import { toCsv } from '../networkExchange.ts'
+
 const rawMean = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0)
 const round2 = (x: number) => Math.round(x * 100) / 100
 
@@ -120,6 +122,20 @@ export function dashboard(m: CcaModule, responses: Responses, notAssessed: NotAs
   }))
   const avg = rawMean(raw.filter((r) => r.scores.length).map((r) => r.avg))
   return { areas, total: areas.reduce((t, a) => t + a.total, 0), average: round2(avg), percent: percentOfMax(avg), level: growthLevel(avg) }
+}
+
+/** The results as a spreadsheet: one row per domain with its area's figures and its improvement-plan line, then the overall row. */
+export function ccaCsv(m: CcaModule, responses: Responses, entries: PlanEntry[] = [], notAssessed: NotAssessed = {}): string {
+  const d = dashboard(m, responses, notAssessed)
+  const plan = new Map(improvementPlan(m, responses, entries, notAssessed).rows.map((r) => [r.domainId, r]))
+  return toCsv([
+    ['Capacity area', 'Domain', 'Score (1-4)', 'Not assessed because', 'Area average', 'Area % of maximum', 'Area growth level', 'Score aimed for', 'Actions', 'Cost', 'Timeline', 'Responsible'],
+    ...d.areas.flatMap((a) => a.domains.map((x) => {
+      const p = plan.get(x.id)
+      return [a.name, x.name, x.assessed ? x.score : '', notAssessed[x.id] ?? '', a.average, a.percent, a.level, p?.envisioned ?? '', p?.actions.join('; ') ?? '', p?.cost || '', p?.timeline ?? '', p?.responsible ?? '']
+    })),
+    ['Overall', '', '', '', d.average, d.percent, d.level, '', '', '', '', ''],
+  ])
 }
 
 // ---------------------------------------------------------------- Improvement plan (12 months)

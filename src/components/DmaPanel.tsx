@@ -6,7 +6,7 @@ import { Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from 
 import { useWorkspace } from '../lib/context'
 import { useLegacyAssessment } from '../lib/legacy-assessment'
 import {
-  DMA_KEY, DMA_TOPICS, emptyAssessment, esrsMatters, impactScore, financialScore, isMaterial, dmaResult, likelihoodFromFair, suggestEsgG5, ESRS_VERSION_NOTE,
+  DMA_KEY, DMA_TOPICS, emptyAssessment, esrsMatters, impactScore, financialScore, isMaterial, dmaResult, likelihoodFromFair, suggestEsgG5, dmaCsv, ESRS_VERSION, ESRS_VERSION_NOTE,
   type DmaAssessment, type DmaMatter, type ImpactAssessment, type FinancialAssessment, type Scale, type ValueChain,
 } from '../lib/dma'
 import { simulate, type Scenario } from '../lib/fairRisk'
@@ -26,7 +26,8 @@ export function DmaPanel() {
   const a: DmaAssessment = { ...emptyAssessment(), ...(saved && typeof saved === 'object' ? saved : {}) }
   const [open, setOpen] = useState<string | null>(null)
   const [importText, setImportText] = useState('')
-  const set = (patch: Partial<DmaAssessment>) => !readOnly && setSaved({ ...a, ...patch })
+  const [esgScores, setEsgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
+  const set = (patch: Partial<DmaAssessment>) => !readOnly && setSaved({ ...a, ...patch, esrsVersion: ESRS_VERSION })
   const setMatter = (id: string, patch: Partial<DmaMatter>) => set({ matters: a.matters.map((m) => (m.id === id ? { ...m, ...patch } : m)) })
   const result = useMemo(() => dmaResult(a), [saved])
   const g5 = suggestEsgG5(a)
@@ -108,7 +109,15 @@ export function DmaPanel() {
 
           <section className="rounded border border-slate-200 bg-slate-50 p-3 text-slate-700">
             <p><strong>{result.material.length}</strong> material, <strong>{result.notMaterial.length}</strong> not material, <strong>{result.unassessed.length}</strong> not yet assessed. Disclosures covered (IRO-2): {result.standards.join(', ')}.</p>
-            <p className="mt-1 text-xs">Suggested answer for the ESG materiality question (ESG-G5): level {g5.level}. {g5.reason}</p>
+            <p className="mt-1 text-xs">
+              Suggested answer for the ESG materiality question (ESG-G5): level {g5.level}. {g5.reason}{' '}
+              {esgScores?.['ESG-G5'] === g5.level ? <span className="font-semibold text-emerald-700">Accepted: your ESG answer is level {g5.level}.</span>
+                : result.method !== 'none' && <button type="button" className="font-semibold text-emerald-700 underline" onClick={() => setEsgScores({ ...(esgScores ?? {}), 'ESG-G5': g5.level })}>
+                  Accept level {g5.level} as your ESG answer{esgScores?.['ESG-G5'] !== undefined ? ` (now ${esgScores['ESG-G5']})` : ''}
+                </button>}
+            </p>
+            {a.matters.length > 0 && <p className="mt-1 text-xs"><a className="font-semibold text-emerald-700 underline" download="double-materiality-matrix.csv" href={`data:text/csv;charset=utf-8,${encodeURIComponent(dmaCsv(a))}`}>Download the matrix (CSV)</a></p>}
+            {a.esrsVersion && a.esrsVersion !== ESRS_VERSION && <p className="mt-1 text-xs text-amber-800">Last saved against {a.esrsVersion}. The current standard is {ESRS_VERSION}: review the matters, then save.</p>}
             <p className="mt-1 text-xs text-slate-500">The narrative report adds a double materiality section (IRO-1 process, material matters, IRO-2) once matters are assessed.</p>
           </section>
         </fieldset>
