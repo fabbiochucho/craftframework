@@ -65,6 +65,8 @@ describe('network results: scorecard, suppression and privacy', () => {
     assert.deepEqual(r.body.heatmap.columns.map((c: any) => [c.name, c.n, c.shown]), [['Lagos', 5, true], ['Kano', 1, false]])
     assert.ok(r.body.heatmap.rows.every((row: any) => row.cells[1] === null), 'Kano (one member) never shown')
     assert.deepEqual(r.body.named.map((x: any) => x.name), ['Member Org 1'], 'only the member who chose named results is named')
+    assert.ok(r.body.named[0].areas.length > 0 && r.body.named[0].areas.every((a: any) => a.name && (a.score === null || typeof a.score === 'number')), 'with its own scorecard, area by area')
+    assert.ok(!JSON.stringify(r.body).includes('Member Org 2'), 'a totals-only member is never named')
     for (const o of ORGS.slice(1)) assert.ok(!r.text.includes(o.name), `${o.name} (totals only) never named`)
     assert.equal(r.body.use.find((u: any) => u.key === 'submitted').count, 6)
     assert.equal(r.body.scorecard.length, 3)

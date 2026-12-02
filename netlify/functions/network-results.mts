@@ -7,7 +7,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { audit, coordinatorScope, load } from '../lib/network-access.js'
 import { MIN_GROUP, distinctAcceptedOrgs, everyoneNamed, subtree } from '../../src/lib/networks.js'
 import { instrumentById } from '../../src/lib/networkRounds.js'
-import { bandFor, compositeScore } from '../../src/lib/foundationModules.js'
+import { bandFor, compositeScore, dimensionScore } from '../../src/lib/foundationModules.js'
 import {
   benchmark, capacity, heatmap, scorecardLines, topGaps, useFunnel, valueSummary, type Submission, type ValueAnswers,
 } from '../../src/lib/networkResults.js'
@@ -154,6 +154,8 @@ const handleRequest = async (req: Request) => {
     const names = await nameOf(fullOrgIds)
     const named = subs.filter((s) => fullOrgIds.includes(s.orgId)).map((s) => ({
       orgId: s.orgId, name: names.find((n) => n.id === s.orgId)?.name ?? s.orgId, composite: compositeScore(m, s.scores), band: bandFor(m, s.scores)?.band.label ?? null,
+      // The member's own scorecard, area by area: shown only because it chose "named results".
+      areas: m.dimensions.map((d) => ({ key: d.key, name: d.name, score: dimensionScore(m, d.key, s.scores) })),
     })).sort((a, b) => a.composite - b.composite)
     if (named.length) await audit(caller.email, `Viewed named network results (${named.length})`, round.id)
 
