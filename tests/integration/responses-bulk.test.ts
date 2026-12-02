@@ -29,6 +29,10 @@ describe('bulk upload', () => {
   })
 
   it('saves own answers and independent scores for the right people only, all or nothing', async () => {
+    for (const bad of [{ score: 9 }, { score: -1 }, { score: 'high' }, { negotiatedScore: 7 }]) {
+      assert.equal((await call(OWNER, 'POST', { orgId: ORG, questionId: 'GOV-01', ...bad })).status, 400, JSON.stringify(bad))
+    }
+    assert.equal((await call(ASSESSOR, 'POST', { orgId: ORG, questionId: 'GOV-01', assessorScore: 6 })).status, 400)
     const own = { orgId: ORG, scores: { 'CRAFT-ONC-01': 3, 'GOV-01': 0 }, notes: { 'CRAFT-ONC-01': 'Minutes seen' } }
     assert.equal((await call(ASSESSOR, 'PUT', own)).status, 403, 'the assessor cannot upload the organisation\'s own answers')
     assert.equal((await call(FUNDER, 'PUT', own)).status, 403, 'a funder without write access cannot either')

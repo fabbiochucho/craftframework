@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions'
 import { and, desc, eq, gt, isNull, sql } from 'drizzle-orm'
 import { db } from '../../db/index.js'
 import { inboxMessages } from '../../db/schema.js'
-import { resolveCaller, unauthorized } from '../lib/auth.js'
+import { mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { contactsOf } from '../lib/inbox-contacts.js'
 import { logger, monitored } from '../lib/logger.js'
 import { sendReminderEmail } from '../lib/reminder-email.js'
@@ -20,6 +20,8 @@ const handleRequest = async (req: Request) => {
   try {
     const caller = await resolveCaller()
     if (!caller) return unauthorized()
+    const mfaBlock = await mfaRequired(req, caller)
+    if (mfaBlock) return mfaBlock
     const mine = eq(inboxMessages.recipient, caller.email)
     if (req.method === 'GET') {
       if (new URL(req.url).searchParams.get('contacts')) return Response.json({ contacts: await contactsOf(caller) })

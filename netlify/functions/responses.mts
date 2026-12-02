@@ -115,6 +115,9 @@ const handleRequest = async (req: Request) => {
       if (has('assessedOn') && !(/^\d{4}-\d{2}-\d{2}$/.test(String(body.assessedOn)) && !Number.isNaN(Date.parse(body.assessedOn)) && body.assessedOn <= new Date().toISOString().slice(0, 10))) {
         return Response.json({ error: 'assessedOn must be a date (YYYY-MM-DD) that is not in the future' }, { status: 400 })
       }
+      for (const k of ['score', 'assessorScore', 'negotiatedScore']) {
+        if (has(k) && !(num(body[k]) !== null && num(body[k])! >= 0 && num(body[k])! <= 5)) return Response.json({ error: 'A score must be a number from 0 to 5' }, { status: 400 })
+      }
       const assessorWrite = has('assessorScore') || body.assessorNote !== undefined
       if (!(await canAccessOrg(caller, orgId))) {
         // An independent assessor (read-only grant) may record only the independent score and its note, as themselves.

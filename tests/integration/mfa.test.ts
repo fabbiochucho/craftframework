@@ -60,6 +60,12 @@ describe('multi-factor sign-in', () => {
     assert.equal(member.body.error, 'mfa_enrollment_required')
     const st = expectStatus(await as(ASSESSOR).get('/mfa/status'), 200).body
     assert.deepEqual(st.requiredBy.map((o: any) => o.id), [orgId])
+    // The same rule on the legacy pages: a member who has not turned it on is refused there too.
+    const legacy = (await import(new URL('../../netlify/functions/legacy-state.mts', import.meta.url).href)).default
+    ;(globalThis as any).__craftTestIdentity = { email: ASSESSOR }
+    const refused: Response = await legacy(new Request('http://localhost/api/legacy-state?orgId=x&key=roca:answers'))
+    assert.equal(refused.status, 403)
+    assert.equal((await refused.json()).error, 'mfa_enrollment_required')
     const m = await enroll(ASSESSOR)
     expectStatus(await as(ASSESSOR).get(`/workspaces/${wsId}/assessments`, withCookie(m.cookie)), 200)
 
@@ -81,5 +87,20 @@ describe('multi-factor sign-in', () => {
     assert.equal(blocked.status, 401)
     assert.equal((await blocked.json()).error, 'mfa_required')
     assert.notEqual((await call(cookie)).status, 401)
+  })
+
+  it('asks for the second factor on every signed-in legacy endpoint that used to skip it', async () => {
+    const { cookie } = await enroll(OWNER)
+    for (const [fn, path] of [['inbox', 'inbox'], ['nphi', 'nphi?orgId=x'], ['progress', 'progress?orgId=x'], ['assessment-links', 'assessment-links?orgId=x'], ['funder-programmes', 'funder-programmes'], ['draft-key', 'draft-key']]) {
+      const handler = (await import(new URL(`../../netlify/functions/${fn}.mts`, import.meta.url).href)).default
+      const call = async (headers: Record<string, string> = {}) => {
+        ;(globalThis as any).__craftTestIdentity = { email: OWNER }
+        return (await handler(new Request(`http://localhost/api/${path}`, { headers }))) as Response
+      }
+      const blocked = await call()
+      assert.equal(blocked.status, 401, fn)
+      assert.equal((await blocked.json()).error, 'mfa_required', fn)
+      assert.notEqual((await call({ cookie })).status, 401, `${fn} with the code entered`)
+    }
   })
 })

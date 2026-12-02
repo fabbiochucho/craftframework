@@ -31,7 +31,7 @@ import '@fontsource/jetbrains-mono/600.css'
 const queryClient = new QueryClient()
 
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       { charSet: 'utf-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1' },
@@ -49,7 +49,7 @@ export const Route = createRootRoute({
         property: 'og:description',
         content: 'Capacity Readiness & Fiduciary Assurance Toolkit. Secure, multi-tenant institutional readiness and Trust Delta verification.',
       },
-      { property: 'og:url', content: 'https://craftframework.becomechange.institute/' },
+      { property: 'og:url', content: pageUrl(matches) },
       { property: 'og:image', content: 'https://craftframework.becomechange.institute/og-image.png' },
       { property: 'og:image:width', content: '1200' },
       { property: 'og:image:height', content: '630' },
@@ -63,7 +63,7 @@ export const Route = createRootRoute({
       { name: 'twitter:image', content: 'https://craftframework.becomechange.institute/og-image.png' },
     ],
     links: [
-      { rel: 'canonical', href: 'https://craftframework.becomechange.institute/' },
+      { rel: 'canonical', href: pageUrl(matches) },
       { rel: 'icon', href: '/favicon.ico', sizes: 'any' },
       { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
       { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32.png' },
@@ -99,6 +99,12 @@ function RootApp() {
   )
 }
 
+// The address of the page being shown, so each page is its own canonical URL (not the home page's).
+function pageUrl(matches: readonly { pathname: string }[]): string {
+  const path = matches[matches.length - 1]?.pathname ?? '/'
+  return `https://craftframework.becomechange.institute${path === '/' ? '/' : path.replace(/\/$/, '')}`
+}
+
 function RootDocument({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
@@ -106,6 +112,7 @@ function RootDocument({ children }: { children: React.ReactNode }) {
         <HeadContent />
       </head>
       <body className="font-sans antialiased">
+        <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-2 focus:top-2 focus:z-[100] focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-emerald-900 focus:shadow">Skip to content</a>
         {children}
         <Scripts />
       </body>

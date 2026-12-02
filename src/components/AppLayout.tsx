@@ -27,15 +27,19 @@ import { ShieldCheck, Handshake,
 // The legacy /api endpoints answer 401 'mfa_required' when the account uses multi-factor sign-in
 // and this browser has not entered a code. Many callers fire and forget, so watch every /api
 // response once here instead of in each caller; the prompt reloads the page once verified.
+// 403 'mfa_enrollment_required' means an organisation the person belongs to requires it and they have not turned it on.
 function useLegacyMfaRequired() {
-  const [needed, setNeeded] = useState(false)
+  const [needed, setNeeded] = useState<'verify' | 'enrol' | null>(null)
   useEffect(() => {
     const original = window.fetch
     window.fetch = async (...args) => {
       const res = await original(...args)
       const url = String(args[0] instanceof Request ? args[0].url : args[0])
-      if (res.status === 401 && (url.startsWith('/api/') || url.startsWith(`${location.origin}/api/`))) {
-        void res.clone().json().then(b => { if (b?.error === 'mfa_required') setNeeded(true) }).catch(() => {})
+      if ((res.status === 401 || res.status === 403) && (url.startsWith('/api/') || url.startsWith(`${location.origin}/api/`))) {
+        void res.clone().json().then(b => {
+          if (b?.error === 'mfa_required') setNeeded('verify')
+          else if (b?.error === 'mfa_enrollment_required') setNeeded(n => n ?? 'enrol')
+        }).catch(() => {})
       }
       return res
     }
@@ -441,7 +445,9 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           )}
-          <main className="flex-1 p-6 print:p-0">{mfaNeeded ? <MfaPrompt /> : bankStatus === 'loading' ? <p className="p-6 text-sm text-slate-500" role="status">Loading the assessment…</p> : (
+          <main id="main" tabIndex={-1} className="flex-1 p-6 outline-none print:p-0">{mfaNeeded === 'verify' ? <MfaPrompt />
+            : mfaNeeded === 'enrol' && !pathname.startsWith('/app/security') ? <p role="alert" className="max-w-xl rounded-lg bg-amber-50 p-3 text-sm text-amber-900">An organisation you belong to requires multi-factor sign-in. <Link className="underline" to="/app/security">Turn it on in Account security</Link>, then come back.</p>
+            : bankStatus === 'loading' ? <p className="p-6 text-sm text-slate-500" role="status">Loading the assessment…</p> : (
             <>
               {bankStatus === 'failed' && <p className="mb-4 rounded-lg bg-amber-50 p-3 text-sm text-amber-800" role="alert">The full question bank could not be loaded, so only sample questions are shown. Refresh the page to try again.</p>}
               {offFor(pathname) ? <FeatureOff {...offFor(pathname)!} /> : children}

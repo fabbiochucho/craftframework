@@ -7,8 +7,8 @@ import assert from 'node:assert/strict'
 // Each exemption: why it is safe to ship for now, and the date it must be looked at again.
 export const EXEMPT = {
   'GHSA-fc5q-39xc-vjpf': {
-    until: '2026-12-31',
-    why: 'picomatch <= 4.0.7 ReDoS with crafted extglobs; no patched release exists (4.0.7 is the latest). It arrives only via build tooling (vite, @tanstack router generator/plugin) matching file patterns written by developers; no visitor input reaches it. Remove as soon as a fixed picomatch ships.',
+    until: '2027-02-28',
+    why: 'picomatch <= 4.0.7 ReDoS with crafted extglobs; no patched release exists (4.0.7 is still the latest, checked 2 December 2026). It arrives only via build tooling (vite, @tanstack router generator/plugin) matching file patterns written by developers; no visitor input reaches it. Remove as soon as a fixed picomatch ships.',
   },
 }
 
