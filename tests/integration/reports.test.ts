@@ -44,6 +44,7 @@ describe('PDF reports', () => {
 
   it('includes the linked CRAFT organisation\'s IFC Performance Standards result, and says so when there is none', async () => {
     const make = async () => expectStatus(await as(ASSESSOR).post(`/workspaces/${wsId}/reports/governance-scorecard`, {}), 201).body.statusSnapshot.ifc_performance_standards
+    await rows('UPDATE ws_organizations SET craft_org_id = NULL WHERE id = $1', [orgId]) // the creator's CRAFT organisation is linked by default
     assert.match(await make(), /^Not included/)
     await rows('UPDATE ws_organizations SET craft_org_id = $1 WHERE id = $2', ['craft-org-1', orgId])
     assert.equal(await make(), 'Not started.')
