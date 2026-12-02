@@ -10,6 +10,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { fairKeyReadable } from '../../src/lib/fairRisk.js'
 import { SPECIALIZED_READONLY_ROLES } from '../lib/access-policy.js'
 import { archiveAssessment } from '../lib/assessment-archive.js'
+import { stateKeyBlock } from '../lib/feature-gate.js'
 
 // The organisation itself: its own users, not read-only or specialised reviewer accounts provisioned on it.
 const isOwnOrg = (caller: { orgId?: string | null; readOnly?: boolean; role: string }, orgId: string) =>
@@ -57,6 +58,8 @@ const handleRequest = async (req: Request) => {
       const parsed = bodySchema.safeParse(JSON.parse(text))
       if (!parsed.success) return Response.json({ error: 'Invalid state' }, { status: 400 })
       const { orgId, key, value } = parsed.data
+      const switchedOff = await stateKeyBlock(key, caller)
+      if (switchedOff) return switchedOff
       // An independent assessor (read-only grant) may write only the independent answers.
       const independentOnly = !(await canAccessOrg(caller, orgId, 'write'))
       if (independentOnly && !(INDEPENDENT_STATE_KEYS.has(key) && (await isIndependentAssessorOf(caller, orgId)))) return forbidden()

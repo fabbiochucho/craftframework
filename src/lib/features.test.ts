@@ -38,5 +38,12 @@ assert.equal(featureForPath('/assessment/abc', 'routes')?.key, 'frameworks')
 for (const p of ['/dashboard', '/settings', '/admin', '/audit-log', '/help', '/validation/V123', '/privacy']) assert.equal(featureForPath(p, 'routes'), undefined, p)
 for (const p of ['/api/public-validation/x', '/api/users', '/api/features', '/api/support-tickets', '/api/organizations']) assert.equal(featureForPath(p, 'api'), undefined, p)
 assert.equal(new Set(FEATURES.map((f) => f.key)).size, FEATURES.length, 'unique keys')
+{
+  const { featureForStateKey } = await import('./features.ts')
+  assert.deepEqual(['issb:lens', 'dma:assessment', 'fair:scenarios', 'craft:statements', 'ifc-ps:assessment', 'entity-profile', 'esg:netzero', 'onboarding-draft'].map((k) => featureForStateKey(k)?.key),
+    ['issb', 'issb', 'risk', 'frameworks', 'frameworks', undefined, undefined, undefined], 'saved answers belong to their area; shared state belongs to none')
+  assert.equal(featureForPath('/api/workspaces/3/reports', 'api')?.key, 'workspaces')
+  assert.equal(featureForPath('/api/orgs/3/members', 'api'), undefined, 'team settings are never switchable')
+}
 
 console.log('features.test.ts: all assertions passed')

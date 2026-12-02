@@ -4,6 +4,8 @@ import { rows, truncateAll } from './harness.ts'
 
 const features = (await import(new URL('../../netlify/functions/features.mts', import.meta.url).href)).default
 const networksApi = (await import(new URL('../../netlify/functions/networks.mts', import.meta.url).href)).default
+const legacyState = (await import(new URL('../../netlify/functions/legacy-state.mts', import.meta.url).href)).default
+const workspaceApi = (await import(new URL('../../netlify/functions/workspace-api.mts', import.meta.url).href)).default
 const trainingApi = (await import(new URL('../../netlify/functions/training.mts', import.meta.url).href)).default
 const { clearSwitchCache } = await import(new URL('../../netlify/lib/feature-gate.ts', import.meta.url).href)
 
@@ -41,6 +43,24 @@ describe('feature switches', () => {
     assert.equal((await set({ feature: 'nope', scope: 'global', scopeId: '', enabled: false, reason: 'test' })).status, 400, 'unknown feature')
     assert.equal((await set({ feature: 'networks', scope: 'org', scopeId: '', enabled: false, reason: 'test' })).status, 400, 'a scope needs a target')
     assert.equal((await set({ feature: 'networks', scope: 'global', scopeId: '', enabled: false, reason: '' })).status, 400, 'a reason is required')
+  })
+
+  it('a switched-off area with no API of its own refuses saves of its answers, and the workspace API is refused', async () => {
+    const save = (email: string, key: string) => call(legacyState, email, 'PUT', '/api/legacy-state', { orgId: email === AMINA ? 'org_riverbend' : 'org_lagos', key, value: { x: 1 } })
+    assert.equal((await save(AMINA, 'issb:lens')).status, 200)
+    await set({ feature: 'issb', scope: 'org', scopeId: 'org_riverbend', enabled: false, reason: 'Not in the pilot' })
+    const refused = await save(AMINA, 'issb:lens')
+    assert.deepEqual([refused.status, refused.body.error], [403, 'feature_off'])
+    assert.equal((await save(AMINA, 'dma:assessment')).status, 403, 'double materiality sits in the same area')
+    assert.equal((await call(legacyState, AMINA, 'GET', '/api/legacy-state?orgId=org_riverbend&key=issb:lens')).status, 200, 'reading stays open for reports')
+    assert.equal((await save(AMINA, 'entity-profile')).status, 200, 'state no feature owns is unaffected')
+    assert.equal((await save(AMINA, 'roca:answers')).status, 200, 'other areas are unaffected')
+    assert.equal((await save(BEN, 'issb:lens')).status, 200, 'other organisations are unaffected')
+
+    assert.notEqual((await call(workspaceApi, AMINA, 'GET', '/api/workspaces/1/reports')).body?.error, 'feature_off')
+    await set({ feature: 'workspaces', scope: 'global', scopeId: '', enabled: false, reason: 'Maintenance' })
+    assert.equal((await call(workspaceApi, AMINA, 'GET', '/api/workspaces/1/reports')).body.error, 'feature_off')
+    assert.equal((await call(workspaceApi, AMINA, 'GET', '/api/orgs')).status, 200, 'organisation settings and team stay reachable')
   })
 
   it('a switched-off feature is refused by the server for the people it applies to, and nobody else', async () => {
