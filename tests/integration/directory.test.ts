@@ -110,6 +110,12 @@ describe('validator directory', () => {
     assert.equal((await call(ADMIN, 'PUT', `directory/admin/validators/${valId}`, { status: 'registered', reason: 'Reinstating' })).body.accreditation, 'registered', 'reinstating never grants accreditation')
     assert.equal((await rows('SELECT accredited_until FROM validator_profiles'))[0].accredited_until, null)
     assert.equal((await call(ALICE, 'GET', `directory/validators/${valId}`)).body.level, 'Associate')
+    // A specialism passed shows on the profile only while the validator's accreditation is current.
+    await rows(`INSERT INTO validator_specialisms(email, specialism, granted_by) SELECT email, 'safeguards', 'exam' FROM validator_profiles`)
+    assert.deepEqual((await call(ALICE, 'GET', `directory/validators/${valId}`)).body.specialisms, [])
+    await rows(`UPDATE validator_profiles SET accredited_until = now() + interval '1 year'`)
+    assert.deepEqual((await call(ALICE, 'GET', `directory/validators/${valId}`)).body.specialisms, [{ key: 'safeguards', name: 'Environmental & Social Safeguards' }])
+    await rows('UPDATE validator_profiles SET accredited_until = NULL')
 
     assert.equal((await call(ADMIN, 'PUT', `directory/admin/validators/${valId}`, { status: 'suspended' })).status, 400, 'reason required')
     assert.equal((await call(ADMIN, 'PUT', `directory/admin/validators/${valId}`, { status: 'suspended', reason: 'Complaint upheld' })).status, 200)
