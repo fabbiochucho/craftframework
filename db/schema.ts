@@ -613,6 +613,7 @@ export const validationEngagements = pgTable(
     validatorFirmId: text('validator_firm_id').references(() => firms.id, { onDelete: 'set null' }),
     // Lead validator when engaged as an individual rather than through a firm.
     validatorEmail: text('validator_email'),
+    // The reviewing funder (funder_review), or the funder that commissioned an independent validation (created_by_side 'funder').
     funderFirmId: text('funder_firm_id').references(() => firms.id, { onDelete: 'set null' }),
     // Each: 'pending' | 'accepted' | 'declined' | 'not_required'
     orgStatus: text('org_status').notNull().default('pending'),

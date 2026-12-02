@@ -1,6 +1,6 @@
 // Self-check — run directly with `node src/lib/engagements.test.ts`.
 import assert from 'node:assert/strict'
-import { DECLARATIONS, engagementLabel, engagementStatusFrom, grantExpiry, mayCreateType, mayJoinTeam, parseScope, scopeText } from './engagements.ts'
+import { DECLARATIONS, engagementLabel, engagementStatusFrom, grantExpiry, mayManageTeam, mayJoinTeam, parseScope, scopeText } from './engagements.ts'
 
 assert.deepEqual(parseScope(undefined), { kind: 'whole' })
 assert.deepEqual(parseScope({ kind: 'levels', levels: [3, 1, 3] }), { kind: 'levels', levels: [1, 3] }, 'duplicates collapse')
@@ -21,9 +21,10 @@ assert.equal(engagementStatusFrom(p('accepted', 'accepted', 'not_required'), 'ca
 assert.equal(mayJoinTeam('independent_validation', 'accredited'), true)
 for (const a of ['registered', 'pilot-accredited', 'suspended']) assert.equal(mayJoinTeam('independent_validation', a), false, a)
 assert.equal(mayJoinTeam('funder_review', null), true)
-assert.equal(mayCreateType('funder', 'independent_validation'), false)
-assert.equal(mayCreateType('funder', 'funder_review'), true)
-assert.equal(mayCreateType('organization', 'independent_validation'), true)
+const funderOnly = { org: false, validatorManager: false, funder: true }
+assert.equal(mayManageTeam('funder_review', funderOnly), true)
+assert.equal(mayManageTeam('independent_validation', funderOnly), false, 'a commissioning funder does not pick the validation team')
+assert.equal(mayManageTeam('independent_validation', { ...funderOnly, org: true }), true)
 
 const t0 = new Date('2026-01-01T00:00:00Z')
 assert.equal(grantExpiry(t0, 90).toISOString(), '2026-04-01T00:00:00.000Z')

@@ -52,8 +52,9 @@ export async function sideOf(e: ValidationEngagementRow, caller: Caller): Promis
   if (firmIds.length) {
     const rows = await db.select({ firmId: firmMembers.firmId, role: firmMembers.role }).from(firmMembers)
       .where(and(inArray(firmMembers.firmId, firmIds), eq(firmMembers.email, caller.email), eq(firmMembers.status, 'active')))
-    // The validator firm's owner manages its engagements; any active member of the funding partner reviews.
-    if (rows.some((r) => (r.firmId === e.validatorFirmId && r.role === 'owner') || r.firmId === e.funderFirmId)) return 'reviewer'
+    // The validator firm's owner manages its engagements; any active member of the funding partner reviews its own
+    // funder review. A funder that commissioned an independent validation is not a reviewer of it.
+    if (rows.some((r) => (r.firmId === e.validatorFirmId && r.role === 'owner') || (r.firmId === e.funderFirmId && e.type === 'funder_review'))) return 'reviewer'
   }
   return null
 }

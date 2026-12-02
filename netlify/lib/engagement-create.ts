@@ -10,7 +10,7 @@ import { canAccessOrg } from './auth.js'
 import { accessConflict, specialismsMissing } from './engagement-access.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import { isPrimaryFramework } from '../../src/lib/validationReview.js'
-import { DEFAULT_ACCESS_DAYS, ENGAGEMENT_TYPES, INVITE_VALID_DAYS, MAX_ACCESS_DAYS, mayCreateType, mayJoinTeam, parseScope } from '../../src/lib/engagements.js'
+import { DEFAULT_ACCESS_DAYS, ENGAGEMENT_TYPES, INVITE_VALID_DAYS, MAX_ACCESS_DAYS, mayJoinTeam, parseScope, type EngagementScope } from '../../src/lib/engagements.js'
 import { effectiveAccreditation } from '../../src/lib/validatorDirectory.js'
 
 export const createSchema = z.object({
@@ -35,18 +35,44 @@ export async function myFirms(email: string): Promise<Firms> {
   return new Map(rows.map((r) => [r.id, { role: r.role, kind: r.kind, name: r.name }]))
 }
 
+export async function isActiveMember(firmId: string, email: string): Promise<boolean> {
+  const [r] = await db.select({ e: firmMembers.email }).from(firmMembers)
+    .where(and(eq(firmMembers.firmId, firmId), eq(firmMembers.email, email), eq(firmMembers.status, 'active')))
+  return !!r
+}
+
 type Caller = { email: string; orgId: string; name: string }
+type Chosen = { email: string | null; firmId: string | null }
 export type CreateResult = { status: number; body: Record<string, unknown> }
 const fail = (status: number, error: string): CreateResult => ({ status, body: { error } })
 
+// The validator (a person or a firm) an organisation or a funding partner chooses for an independent validation.
+async function chosenValidator(d: CreateInput, scope: EngagementScope): Promise<Chosen | CreateResult> {
+  if (d.validatorId) {
+    const [v] = await db.select().from(validatorProfiles).where(eq(validatorProfiles.id, d.validatorId))
+    if (!v) return fail(400, 'Validator not found')
+    if (!mayJoinTeam(d.type, effectiveAccreditation(v))) return fail(403, 'Only a currently accredited validator can perform an independent validation')
+    const missing = await specialismsMissing(v.email, scope)
+    if (missing.length) return fail(403, missingSpecialismMessage(missing))
+    return { email: v.email, firmId: null }
+  }
+  if (d.validatorFirmId) {
+    const [f] = await db.select({ id: firms.id }).from(firms).where(and(eq(firms.id, d.validatorFirmId), eq(firms.kind, 'validator_firm')))
+    return f ? { email: null, firmId: f.id } : fail(400, 'Validator firm not found')
+  }
+  return fail(400, 'Choose a validator or validator firm')
+}
+
 /**
  * Validate and (unless `dryRun`) insert an engagement.
+ * A funding partner may commission an independent validation without asking the organisation first, but the
+ * organisation's data opens only once the organisation accepts (orgStatus starts 'pending', as for every
+ * engagement it did not create).
  * - `targetOrgId`: the organisation for a validator / funder side, instead of a directory profile
  *   (used when an organisation invited by email accepts).
  * - `dryRun`: check everything that does not need the organisation (used before inviting by email).
  */
 export async function createEngagement(caller: Caller, firmMap: Firms, d: CreateInput, opts: { targetOrgId?: string; dryRun?: boolean } = {}): Promise<CreateResult> {
-  if (!mayCreateType(d.side, d.type)) return fail(403, 'A funding partner can only create a funder review, never an independent validation')
   const scope = parseScope(d.scope)
   if (!scope) return fail(400, 'Invalid scope')
   // Indices are validated alongside the ladder (scope.indices), never as the engagement's framework, so the specialism check always applies.
@@ -76,21 +102,14 @@ export async function createEngagement(caller: Caller, firmMap: Firms, d: Create
     const [org] = await db.select({ id: organizations.id }).from(organizations).where(eq(organizations.id, orgId))
     if (!org) return fail(400, 'Set up your organisation profile first')
     if (d.type === 'independent_validation') {
-      if (d.validatorId) {
-        const [v] = await db.select().from(validatorProfiles).where(eq(validatorProfiles.id, d.validatorId))
-        if (!v) return fail(400, 'Validator not found')
-        if (!mayJoinTeam(d.type, effectiveAccreditation(v))) return fail(403, 'Only a currently accredited validator can perform an independent validation')
-        const missing = await specialismsMissing(v.email, scope)
-        if (missing.length) return fail(403, missingSpecialismMessage(missing))
-        const tie = await accessConflict(orgId, v.email)
+      const c = await chosenValidator(d, scope)
+      if ('status' in c) return c
+      if (c.email) {
+        const tie = await accessConflict(orgId, c.email)
         if (tie) return fail(409, `${tie}, so they cannot validate it`)
-        shape = { validatorEmail: v.email, validatorStatus: 'pending', funderStatus: 'not_required' }
-        leads.push({ email: v.email, approved: true })
-      } else if (d.validatorFirmId) {
-        const [f] = await db.select({ id: firms.id }).from(firms).where(and(eq(firms.id, d.validatorFirmId), eq(firms.kind, 'validator_firm')))
-        if (!f) return fail(400, 'Validator firm not found')
-        shape = { validatorFirmId: f.id, validatorStatus: 'pending', funderStatus: 'not_required' }
-      } else return fail(400, 'Choose a validator or validator firm')
+        leads.push({ email: c.email, approved: true })
+      }
+      shape = { validatorEmail: c.email, validatorFirmId: c.firmId, validatorStatus: 'pending', funderStatus: 'not_required' }
     } else {
       if (!d.funderFirmId) return fail(400, 'Choose a funding partner')
       const [f] = await db.select({ id: firms.id }).from(firms).where(and(eq(firms.id, d.funderFirmId), eq(firms.kind, 'funding_partner')))
@@ -100,11 +119,26 @@ export async function createEngagement(caller: Caller, firmMap: Firms, d: Create
     Object.assign(shape, { orgStatus: 'accepted', orgConsentedBy: caller.email, orgConsentedAt: now })
   } else if (d.side === 'funder') {
     if (!d.funderFirmId || firmMap.get(d.funderFirmId)?.kind !== 'funding_partner') return fail(403, 'Forbidden')
+    let c: Chosen | null = null
+    if (d.type === 'independent_validation') {
+      const picked = await chosenValidator(d, scope)
+      if ('status' in picked) return picked
+      c = picked
+      // Independence from the commissioning funder as well as from the organisation.
+      if (c.email && (await isActiveMember(d.funderFirmId, c.email))) return fail(409, 'A member of your own funding organisation cannot independently validate for it')
+    }
     if (opts.dryRun) return { status: 200, body: { ok: true } }
     const target = await targetOrg()
     if (!target) return fail(400, 'Choose an organisation from the directory')
     orgId = target
-    shape = { funderFirmId: d.funderFirmId, funderStatus: 'accepted', validatorStatus: 'not_required', orgStatus: 'pending' }
+    if (c?.email) {
+      const tie = await accessConflict(orgId, c.email)
+      if (tie) return fail(409, `${tie}, so they cannot validate it`)
+      leads.push({ email: c.email, approved: false })
+    }
+    shape = c
+      ? { funderFirmId: d.funderFirmId, funderStatus: 'accepted', validatorEmail: c.email, validatorFirmId: c.firmId, validatorStatus: 'pending', orgStatus: 'pending' }
+      : { funderFirmId: d.funderFirmId, funderStatus: 'accepted', validatorStatus: 'not_required', orgStatus: 'pending' }
   } else {
     const [me] = await db.select().from(validatorProfiles).where(eq(validatorProfiles.email, caller.email))
     if (!me) return fail(400, 'Create your validator profile first')

@@ -114,7 +114,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
   const sides = [
     ...(me.organization ? [{ value: 'organization', label: `For my organisation (${me.organization.name})` }] : []),
     ...(me.validator ? [{ value: 'validator', label: 'As a validator (request an engagement)' }] : []),
-    ...(funderFirms.length ? [{ value: 'funder', label: 'As a funding partner (funder review)' }] : []),
+    ...(funderFirms.length ? [{ value: 'funder', label: 'As a funding partner' }] : []),
   ]
   const [side, setSide] = useState(params.get('organizationProfileId') ? (me.validator ? 'validator' : 'funder') : sides[0]?.value ?? '')
   const [type, setType] = useState<EngagementType>('independent_validation')
@@ -128,6 +128,12 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
   const [q, setQ] = useState('')
   const [hits, setHits] = useState<Array<{ id: string; name: string }>>([])
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  // A funding partner commissioning an independent validation also chooses the validator.
+  const commissioning = side === 'funder' && type === 'independent_validation'
+  const [vKind, setVKind] = useState<'validators' | 'firms'>('validators')
+  const [vq, setVq] = useState('')
+  const [vHits, setVHits] = useState<Array<{ id: string; name: string }>>([])
+  const validatorChoice = commissioning ? { validatorId: target.validatorId || undefined, validatorFirmId: target.validatorFirmId.trim() || undefined } : {}
   useEffect(() => { if (side === 'funder') setType('funder_review'); if (side === 'validator') setType('independent_validation') }, [side])
   if (!sides.length) return null
   // What this side picks from the directory.
@@ -149,7 +155,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
               side, type, accessDays: Number(days) || 90, requiresRereview: rereview,
               scope: { ...(lv.length ? { kind: 'levels', levels: lv } : { kind: 'whole' }), ...(indices.length ? { indices } : {}), ...(methodology ? { methodology } : {}) },
               ...(side === 'organization' ? (type === 'funder_review' ? { funderFirmId: target.funderFirmId } : { validatorId: target.validatorId || undefined, validatorFirmId: target.validatorFirmId || undefined })
-                : { organizationProfileId: target.organizationProfileId, ...(side === 'funder' ? { funderFirmId: actFirm || funderFirms[0]?.id } : { validatorFirmId: actFirm || undefined }) }),
+                : { organizationProfileId: target.organizationProfileId, ...(side === 'funder' ? { funderFirmId: actFirm || funderFirms[0]?.id, ...validatorChoice } : { validatorFirmId: actFirm || undefined }) }),
             } })
             void trackEvent({ event: 'engagement_created' })
             setMsg({ ok: true, text: 'Engagement created. The other parties have been asked to answer.' }); onCreated()
@@ -157,6 +163,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
         }}>
           <Select label="I am acting" options={sides} value={side} onChange={setSide} />
           {side === 'organization' && <Select label="Type" options={[{ value: 'independent_validation', label: 'Independent validation' }, { value: 'funder_review', label: 'Funder review (by a funding partner)' }]} value={type} onChange={(v) => setType(v as EngagementType)} />}
+          {side === 'funder' && <Select label="Type" options={[{ value: 'funder_review', label: 'Funder review (by your own staff)' }, { value: 'independent_validation', label: 'Independent validation (you choose an accredited validator)' }]} value={type} onChange={(v) => setType(v as EngagementType)} />}
           {side === 'funder' && funderFirms.length > 1 && <Select label="Funding partner" options={funderFirms.map((f) => ({ value: f.id, label: f.name }))} value={actFirm} onChange={setActFirm} />}
           {side === 'validator' && validatorFirms.length > 0 && <Select label="On behalf of firm" placeholder="Myself" options={validatorFirms.map((f) => ({ value: f.id, label: f.name }))} value={actFirm} onChange={setActFirm} />}
           <Input label="Levels in scope (comma-separated, blank = whole ladder)" value={levels} onChange={(e) => setLevels(e.target.value)} placeholder="e.g. 1, 2, 3" />
@@ -200,7 +207,28 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
               ))}
             </ul>
           </div>
-          <div><Button type="submit" disabled={!chosen.trim()}>Send</Button></div>
+          {commissioning && (
+            <div className="space-y-2 sm:col-span-2">
+              <p className="text-sm font-medium text-slate-700">Validator or firm{validatorChoice.validatorId || validatorChoice.validatorFirmId ? ' — selected' : ''}</p>
+              <p className="text-xs text-slate-500">You can commission this without asking the organisation first. It is told at once, and the validator sees its data only after the organisation accepts. You will not see its data; the validation statement names you as the party that engaged the validator.</p>
+              <div className="flex flex-wrap items-end gap-2">
+                <div className="min-w-[14rem] flex-1"><Input label="Search validators" value={vq} onChange={(e) => setVq(e.target.value)} /></div>
+                <Select label="Looking for" options={[{ value: 'validators', label: 'Individual validator' }, { value: 'firms', label: 'Validator firm' }]} value={vKind} onChange={(v) => { setVKind(v as 'validators' | 'firms'); setVHits([]) }} />
+                <Button type="button" variant="outline" onClick={async () => {
+                  try { setVHits(await api(`/api/directory/search?${new URLSearchParams({ type: vKind, q: vq })}`)) } catch (e: any) { setMsg({ ok: false, text: e.message }) }
+                }}>Search</Button>
+              </div>
+              <ul className="space-y-1 text-sm">
+                {vHits.map((h) => (
+                  <li key={h.id} className="flex items-center gap-2">
+                    {h.name}
+                    <Button type="button" size="sm" variant="ghost" onClick={() => setTarget({ ...target, validatorId: vKind === 'validators' ? h.id : '', validatorFirmId: vKind === 'firms' ? h.id : '' })}>Select</Button>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          <div><Button type="submit" disabled={!chosen.trim() || (commissioning && !validatorChoice.validatorId && !validatorChoice.validatorFirmId)}>Send</Button></div>
         </form>
         {side !== 'organization' && currentUser && (
           // Outside the form: the wizard's own buttons must never submit it.
@@ -218,7 +246,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
                 await api('/api/engagements', { method: 'POST', json: {
                   side, type, accessDays: Number(days) || 90, requiresRereview: rereview,
                   scope: { ...(lv.length ? { kind: 'levels', levels: lv } : { kind: 'whole' }), ...(indices.length ? { indices } : {}) },
-                  ...(side === 'funder' ? { funderFirmId: actFirm || funderFirms[0]?.id } : { validatorFirmId: actFirm || undefined }),
+                  ...(side === 'funder' ? { funderFirmId: actFirm || funderFirms[0]?.id, ...validatorChoice } : { validatorFirmId: actFirm || undefined }),
                   inviteEmail: v.email, inviteOrgName: v.orgName, inviteName: v.inviteeName || undefined, inviteMessage: v.message || undefined,
                   inviteOrgArchetype: v.orgArchetype || undefined, inviteOrgSector: v.orgSector || undefined, inviteOrgCountry: v.orgCountry || undefined,
                 } })

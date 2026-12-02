@@ -94,9 +94,10 @@ export function mayJoinTeam(type: EngagementType, accreditation: string | null):
   return type === 'funder_review' || accreditation === 'accredited'
 }
 
-// A funding partner's staff can only ever create a funder review.
-export function mayCreateType(side: Side, type: EngagementType): boolean {
-  return side !== 'funder' || type === 'funder_review'
+// Who runs the team. A funding partner runs its own review; when it commissions an independent validation it
+// chooses the validator and can cancel, but the team is the validator's and the organisation's to manage.
+export function mayManageTeam(type: EngagementType, s: { org: boolean; validatorManager: boolean; funder: boolean }): boolean {
+  return s.org || s.validatorManager || (s.funder && type === 'funder_review')
 }
 
 // Access-window end for a named member's grant: mandatory, never past the engagement's own end.
