@@ -9,10 +9,15 @@ Everything new is **off by default**; merging does not switch anything on.
       drafting assistant"; `/subprocessors`: Anthropic and Telegram rows). Ask the DPO to confirm three points:
       (1) Netlify AI gateway / Anthropic terms on retention and on not training on what we send;
       (2) that no validation notice text sent to Telegram contains scores; (3) the lawful bases chosen.
+      Also ask the DPO to approve the paragraph added by #254, "The audit log when an institution is deleted":
+      entries are kept with people shown as "removed person", email addresses removed and before/after values
+      dropped. There is **no retention period yet**; ask the DPO and counsel to set one.
       If the date slips, change `PRIVACY_EFFECTIVE_DATE` in `src/pages/PrivacyPage.tsx`.
 - [ ] Name a second Copilot curator (approval needs two people). They work at `/curation`; Admin stays Super Admin only.
-- [ ] Confirm `FIELD_ENCRYPTION_KEY` is set in Netlify (or set `DRAFT_KEY_SECRET`). #243 encrypts unsent answers
+- [x] Confirm `FIELD_ENCRYPTION_KEY` is set in Netlify (or set `DRAFT_KEY_SECRET`). #243 encrypts unsent answers
       with it; without one, production cannot issue the key and unsent answers are not kept on the device.
+      Checked 4 December: `FIELD_ENCRYPTION_KEY` and `FIELD_ENCRYPTION_KEY_VERSION` exist in the production
+      context (names only were read, not values).
 - [ ] Create the Telegram bot with @BotFather and keep the token (`docs/telegram.md`, step 1).
 
 ## Merge order
@@ -28,8 +33,22 @@ Merge one at a time, bottom of the stack first. After each merge, retarget the n
 | 4 | #246 Gap-to-Action Copilot | Admin → Copilot opens. No "Draft a starting point" link appears to organisations yet. |
 | 5 | #247 Telegram channel | Settings shows **no** Telegram card yet (the token is not set). |
 | 6 | #248 Hausa, Yoruba, Igbo, Amharic | The language menu lists the four new languages; pick one and a page translates. |
-| 7 | Launch readiness (this branch) | `/privacy` shows the 9 December date and the three new sections. Admin → System Configuration shows the "Telegram and benchmarks" card; Admin → Copilot shows the status line. |
-| 8 | Dependabot #240, then #241 and #242 together | See "Dependabot" below. Sign in, open an assessment and save: the database still answers. |
+| 7 | #249 Launch readiness | `/privacy` shows the 9 December date and the three new sections. Admin → System Configuration shows the "Telegram and benchmarks" card; Admin → Copilot shows the status line. |
+| 8 | #252 Pre-launch gaps | Sign in as an organisation and as the Super Admin; the dashboard, assessment and Admin pages open with no error screen. |
+| 9 | #253 Post-launch gaps | Admin → Audit log lists entries and exports. Admin → Analytics opens; an amber notice appears only if some organisations have an unrecognised type. |
+| 10 | #254 Validation decisions | Deploy log shows six migrations applied (`20261202140000` to `20261202190000`). Dashboard radar shows "Index method 2026-12". `/privacy` has the audit log paragraph. As a validator, Engagements opens. |
+| 11 | #251 Dependency advisories (based on `main`, independent of the stack) | Update the branch first so Validate runs against the merged stack. Sign in and save an assessment. |
+| 12 | Dependabot #241 and #242 together | See "Dependabot" below. Sign in, open an assessment and save: the database still answers. |
+
+#250 is the Dependabot pre-test and is **never merged**: close it after step 12.
+
+**What changes for people on the day #254 is deployed**
+- Every composite index value moves for every organisation (ten domains now count that fed no index before).
+  The dashboard says so; earlier values are not comparable.
+- The next morning's daily job emails each accredited validator the December rule change. From then they must
+  read it and answer four questions on the Engagements page before starting or finalising an independent
+  validation. Validators who registered on or after 2 December are not asked.
+- Deleting an institution keeps its audit entries, with its people's identities removed.
 
 After every deploy, also: sign in, open the dashboard, and look at Sentry for new errors for ten minutes.
 If a deploy breaks something: Netlify → Deploys → the previous deploy → **Publish deploy**. Migrations only add
@@ -40,10 +59,14 @@ tables and columns, so the previous deploy keeps working.
 Pre-tested on 1 December with all three merged onto the whole stack: install, typecheck, unit tests and build.
 The database and browser suites need CI: confirm **Validate** is green on the pre-test pull request before step 8.
 
-- #240 (minor and patch group): safe.
+- #240 (minor and patch group): Dependabot closed it on 3 December and replaced it with #255 (19 updates).
+  #255 was **not** in the pre-test and its `dependency-security` check is failing: do not merge it for the release.
+  Look at it after 9 December.
 - #241 drizzle-kit rc.6 and #242 drizzle-orm rc.6: safe **only after step 7 is merged**. rc.6 wraps database errors,
   which fails the old `db/neonCompat.test.ts`; step 7 carries the fix, and the Neon workaround itself still works
-  under rc.6. Ask Dependabot to rebase (`@dependabot rebase`) after step 7, then merge the two together.
+  under rc.6. Ask Dependabot to rebase (`@dependabot rebase`) after step 10, then merge the two together.
+  The pre-test covered the stack up to #249 only: wait for **Validate** to be green on the rebased pull requests,
+  because #252 to #254 add database code the pre-test never ran against rc.6.
 
 ## Environment variables (Netlify → Site configuration → Environment variables)
 
@@ -56,6 +79,8 @@ The database and browser suites need CI: confirm **Validate** is green on the pr
 | `TELEGRAM_WEBHOOK_SECRET` | Long random string: letters, digits, `_` and `-` only | Telegram |
 
 `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are supplied by Netlify's AI gateway; do not set them by hand.
+Checked 4 December (names only): none of the five variables above is set yet, which is correct before launch.
+`RESEND_API_KEY` and `INVITE_FROM_EMAIL` are set, so reminder and rule-change emails will send from that address.
 A changed variable takes effect only after a new deploy (Deploys → Trigger deploy).
 
 ## Switching each feature on
