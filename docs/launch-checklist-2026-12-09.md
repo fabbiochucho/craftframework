@@ -13,7 +13,9 @@ Everything new is **off by default**; merging does not switch anything on.
       entries are kept with people shown as "removed person", email addresses removed and before/after values
       dropped. There is **no retention period yet**; ask the DPO and counsel to set one.
       If the date slips, change `PRIVACY_EFFECTIVE_DATE` in `src/pages/PrivacyPage.tsx`.
-- [ ] Name a second Copilot curator (approval needs two people). They work at `/curation`; Admin stays Super Admin only.
+- [x] Name a second Copilot curator (approval needs two people). They work at `/curation`; Admin stays Super Admin only.
+      Named on 4 December and `COPILOT_CURATORS` set in Netlify for all contexts. It takes effect on the next deploy.
+      The curator needs a CRAFT account under that email. `COPILOT_ENABLED` is still unset.
 - [x] Confirm `FIELD_ENCRYPTION_KEY` is set in Netlify (or set `DRAFT_KEY_SECRET`). #243 encrypts unsent answers
       with it; without one, production cannot issue the key and unsent answers are not kept on the device.
       Checked 4 December: `FIELD_ENCRYPTION_KEY` and `FIELD_ENCRYPTION_KEY_VERSION` exist in the production
@@ -86,7 +88,7 @@ The database and browser suites need CI: confirm **Validate** is green on the pr
 | `TELEGRAM_WEBHOOK_SECRET` | Long random string: letters, digits, `_` and `-` only | Telegram |
 
 `ANTHROPIC_API_KEY` and `ANTHROPIC_BASE_URL` are supplied by Netlify's AI gateway; do not set them by hand.
-Checked 4 December (names only): none of the five variables above is set yet, which is correct before launch.
+Checked 4 December (names only): `COPILOT_CURATORS` is set; the other four are not, which is correct before launch.
 `RESEND_API_KEY` and `INVITE_FROM_EMAIL` are set, so reminder and rule-change emails will send from that address.
 A changed variable takes effect only after a new deploy (Deploys → Trigger deploy).
 
