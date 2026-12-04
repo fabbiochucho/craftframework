@@ -42,6 +42,13 @@ Merge one at a time, bottom of the stack first. After each merge, retarget the n
 
 #250 is the Dependabot pre-test and is **never merged**: close it after step 12.
 
+**Dependency check (added 4 December).** A high-severity advisory against `dompurify` (below 3.5.0, arriving through
+`posthog-js`) was published on 4 December and turns `dependency-security` red on any branch whose lockfile still has
+3.4.x. The fix (lockfile only, 3.5.1) is on #251 and #254. The pull requests between them (#243 to #253) were green
+before the advisory and will go red if their checks run again. After #251 or #254 is in `main`, press **Update
+branch** on the next pull request to bring the fix in; or merge #251 first (it is based on `main`) so every later
+pull request picks it up when retargeted.
+
 **What changes for people on the day #254 is deployed**
 - Every composite index value moves for every organisation (ten domains now count that fed no index before).
   The dashboard says so; earlier values are not comparable.
