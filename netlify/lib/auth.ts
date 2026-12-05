@@ -16,9 +16,10 @@
 // ============================================================================
 
 import { getUser } from '@netlify/identity'
-import { and, eq, inArray } from 'drizzle-orm'
+import { and, eq, inArray, or } from 'drizzle-orm'
 import { db } from '../../db/index.js'
-import { accessGrants, organizations, userMfa, users } from '../../db/schema.js'
+import { accessGrants, organizations, userMfa, users, wsOrgMembers, wsOrganizations } from '../../db/schema.js'
+import { fieldLookupHashes } from './crypto.js'
 import { grantAllows, SPECIALIZED_READONLY_ROLES } from './access-policy.js'
 import { MFA_COOKIE, mfaSessionKey, mfaUserKey, readCookie, verifyMfaSession } from './mfa.js'
 
@@ -121,11 +122,21 @@ export async function canAccessOrg(caller: Caller, orgId: string, access: 'read'
 }
 
 // Legacy endpoints apply the same rule as workspace-api: a user who turned on multi-factor sign-in
-// needs a current MFA session. Returns the 401 to send, or null when the caller may continue.
+// needs a current MFA session, and a member of an organisation that requires multi-factor sign-in must have turned
+// it on. Returns the 401 or 403 to send, or null when the caller may continue.
 export async function mfaRequired(req: Request, caller: Caller): Promise<Response | null> {
   const [row] = await db.select({ enabled: userMfa.enabled }).from(userMfa).where(eq(userMfa.userKey, mfaUserKey(caller.email)))
-  if (!row?.enabled || verifyMfaSession(readCookie(req.headers.get('cookie'), MFA_COOKIE), caller.email, Date.now(), mfaSessionKey())) return null
-  return Response.json({ error: 'mfa_required' }, { status: 401 })
+  if (row?.enabled) {
+    return verifyMfaSession(readCookie(req.headers.get('cookie'), MFA_COOKIE), caller.email, Date.now(), mfaSessionKey())
+      ? null : Response.json({ error: 'mfa_required' }, { status: 401 })
+  }
+  // Not turned on: refused while any organisation the person belongs to requires it (the same membership rule that
+  // stops them switching it off in workspace-api).
+  const hashes = fieldLookupHashes(caller.email)
+  const isMember = hashes.length ? or(inArray(wsOrgMembers.userIdHash, hashes), eq(wsOrgMembers.userId, caller.email))! : eq(wsOrgMembers.userId, caller.email)
+  const [org] = await db.select({ id: wsOrganizations.id }).from(wsOrgMembers)
+    .innerJoin(wsOrganizations, eq(wsOrganizations.id, wsOrgMembers.orgId)).where(and(isMember, eq(wsOrganizations.requireMfa, true))).limit(1)
+  return org ? Response.json({ error: 'mfa_enrollment_required' }, { status: 403 }) : null
 }
 
 export const unauthorized = () => Response.json({ error: 'Unauthorized' }, { status: 401 })

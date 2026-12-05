@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { IFC_PS_KEY, emptyIfc, type IfcAssessment } from '../lib/ifcPs'
 import { FileText, Download, Printer, Scale, ShieldCheck } from 'lucide-react'
 import { useWorkspace, useScoresCtx, useCIPCtx, useEntityProfileCtx } from '../lib/context'
 import { useLegacyAssessment } from '../lib/legacy-assessment'
@@ -82,6 +83,7 @@ export function NarrativeReportPage() {
   }, [savedDma])
   const ndcContribution = useMemo(() => ndcSettings.types.length ? assessContribution(ndcSettings.country, ndcSettings, checkTarget(targetFromSaved(savedTarget))) : null, [ndcSettings, savedTarget])
   const [esgScores] = useLegacyAssessment<Record<string, number>>('esg:scores', {})
+  const [ifc] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
   const [esgEvidence] = useLegacyAssessment<Record<string, number>>('esg:evidence', {})
 
   const [selectedJurisdictions, setSelectedJurisdictions] = useState<JurisdictionId[]>(
@@ -105,7 +107,7 @@ export function NarrativeReportPage() {
   const esgGaps = useMemo(() => identifyGaps(esgScores), [esgScores])
 
   const [moduleProfile] = useModuleProfile()
-  const cipPlan = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores), [orgScores, timeline, moduleProfile, esgScores])
+  const cipPlan = useMemo(() => planTimeline(orgScores, moduleProfile, timeline, 2, esgScores, ifc), [orgScores, timeline, moduleProfile, esgScores, ifc])
   const cipFindings = cipPlan.actions
   const planMonths = Math.max(1, cipPlan.planMonths)
 

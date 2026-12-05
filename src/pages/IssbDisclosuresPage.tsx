@@ -7,6 +7,8 @@ import {
   Card, CardContent, Badge, Input, Select, Tabs,
 } from '../components/ui'
 import { cn } from '../lib/utils'
+import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { LegacySaveStatus } from '../lib/legacy-state'
 import {
   DISCLOSURE_PILLARS, CLIMATE_SCENARIOS, netScenarioImpact,
   MATERIALITY_LABEL, MaterialityLens, HIGH_IMPACT_SECTORS,
@@ -21,10 +23,10 @@ import { EsgKpiPanel } from '../components/EsgKpiPanel'
 // 4 TCFD-aligned pillars with a climate-scenario visualizer and Scope 1/2/3
 // tracker (with the mandatory Scope 3 red-flag for high-impact sectors).
 export function IssbDisclosuresPage() {
-  const [lens, setLens] = useState<MaterialityLens>('double')
+  const [lens, setLens, lensStatus] = useLegacyAssessment<MaterialityLens>('issb:lens', 'double')
   const [tab, setTab] = useState('pillars')
-  const [sector, setSector] = useState<string>('Oil & Gas')
-  const [emissions, setEmissions] = useState<ScopeEmissions>({
+  const [sector, setSector, sectorStatus] = useLegacyAssessment<string>('issb:sector', 'Oil & Gas')
+  const [emissions, setEmissions, emissionsStatus] = useLegacyAssessment<ScopeEmissions>('issb:emissions', {
     scope1: undefined, scope2: undefined, scope3State: 'not_tracked', scope3: undefined,
   })
 
@@ -55,6 +57,7 @@ export function IssbDisclosuresPage() {
           Structured around the four pillars — Governance, Strategy, Risk Management and Metrics &amp; Targets —
           accommodating both the ISSB single-materiality lens and the EU CSRD double-materiality lens.
         </p>
+        <LegacySaveStatus status={[lensStatus, sectorStatus, emissionsStatus]} />
       </header>
 
       {/* Materiality lens toggle */}

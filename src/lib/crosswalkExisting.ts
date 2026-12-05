@@ -25,7 +25,7 @@ export const CORE_DOMAIN_REFS = table({
   'Governance & Leadership': 'ifc-cgdf:BOARD ifc-cgdf:COMMIT nccg-2018:BOARD coso-ic:CE mck-ohi:LEADERSHIP iso-37000:MS',
   'Legal & Regulatory': 'nccg-2018:CONDUCT iso-37301:MS coso-ic:RA',
   'Strategy & Planning': 'mck-ohi:DIRECTION mck-7s:STRATEGY star-model:STRATEGY bsc:CASCADE coso-erm:SO pefa:IV',
-  'Human Resources': 'mck-7s:STAFF star-model:PEOPLE mck-ohi:CAPABILITIES iso-45001:MS iso-30414:MS afdb-iss:OS2',
+  'Human Resources': 'mck-7s:STAFF star-model:PEOPLE mck-ohi:CAPABILITIES iso-45001:MS iso-30414:MS afdb-iss:OS2 ifc-ps:PS2',
   'Sustainability & Financing': 'bsc:FINANCIAL coso-erm:SO',
   'Financial Management': 'coso-ic:CA coso-ic:IC pefa:I pefa:VI ifc-cgdf:DISCLOSURE',
   'Procurement & Supply Chain': 'coso-ic:CA iso-37001:MS iso-20400:MS',
@@ -35,7 +35,7 @@ export const CORE_DOMAIN_REFS = table({
   'Grant Management': 'coso-ic:CA coso-ic:MA gf-pr:TOOL',
   'Program & Project Mgmt': 'bsc:PROCESS mck-7s:SYSTEMS iso-9001:MS',
   'Monitoring, Evaluation & Learning': 'bsc:LEARNING mck-ohi:INNOVATION iso-9001:MS',
-  'Partnerships & Stakeholders': 'mck-ohi:EXTERNAL ifc-cgdf:STAKEHOLDERS afdb-iss:OS10',
+  'Partnerships & Stakeholders': 'mck-ohi:EXTERNAL ifc-cgdf:STAKEHOLDERS afdb-iss:OS10 ifc-ps:PS1',
   'USG Compliance': 'coso-ic:CE coso-ic:CA coso-ic:MA iso-37301:MS',
   'International Donor Compliance': 'coso-ic:CE coso-ic:CA coso-ic:MA iso-37301:MS gf-pr:TOOL',
   'Digital Systems & Cyber': 'iso-27001:MS iso-27701:MS nist-csf-2:GV nist-csf-2:ID nist-csf-2:PR nist-csf-2:DE nist-csf-2:RS nist-csf-2:RC',
@@ -49,7 +49,7 @@ export const CORE_DOMAIN_REFS = table({
   'Business Continuity & Resilience': 'iso-22301:MS iso-22395:MS nist-csf-2:RC',
   'Funding Modalities & Disbursement Readiness': 'coso-ic:CA coso-ic:IC pefa:I pefa:VI gf-pr:TOOL',
   'Climate Governance': 'ifrs-s2:GOV ifrs-s2:STRAT ifrs-s2:RISK',
-  'Env. & Social Safeguards': 'afdb-iss:OS1 afdb-iss:OS2 afdb-iss:OS4 afdb-iss:OS10 iso-14001:MS tnfd:RIM',
+  'Env. & Social Safeguards': 'afdb-iss:OS1 ifc-ps:PS1 afdb-iss:OS2 ifc-ps:PS2 afdb-iss:OS4 ifc-ps:PS4 afdb-iss:OS10 iso-14001:MS tnfd:RIM',
   'Climate Finance Access': 'ifrs-s2:STRAT ifrs-s1:STRAT',
   'MRV & Article 6': 'ifrs-s2:METRICS iso-14064-1:MS',
 })
@@ -65,9 +65,9 @@ export const LADDER_DOMAIN_REFS = table({
   'Receivables & Payment Cycle': 'bsc:FINANCIAL coso-ic:CA',
   'Operational & Crisis Continuity': 'iso-22301:MS',
   'Leadership Succession Planning': 'mck-7s:STAFF ifc-cgdf:BOARD',
-  'Environmental & Resource Performance': 'iso-14001:MS iso-50001:MS afdb-iss:OS3',
-  'Social Value & Human Capital': 'afdb-iss:OS2 iso-30414:MS',
-  'Community Legitimacy': 'afdb-iss:OS4 afdb-iss:OS10 iso-10002:MS',
+  'Environmental & Resource Performance': 'iso-14001:MS iso-50001:MS afdb-iss:OS3 ifc-ps:PS3',
+  'Social Value & Human Capital': 'afdb-iss:OS2 ifc-ps:PS2 iso-30414:MS',
+  'Community Legitimacy': 'afdb-iss:OS4 ifc-ps:PS4 afdb-iss:OS10 ifc-ps:PS1 iso-10002:MS',
   'Investment Case & Revenue Model': 'bsc:FINANCIAL gfa:TOOL',
   'Cash-Flow Visibility & Bankability': 'bsc:FINANCIAL gfa:TOOL',
   'Investor Protections & Regulatory Certainty': 'ifc-cgdf:SHAREHOLDERS nccg-2018:SHAREHOLDERS',
@@ -77,7 +77,7 @@ export const LADDER_DOMAIN_REFS = table({
   'Institutional Depth & Systems': 'mck-7s:SYSTEMS star-model:PROCESSES',
   'Data & Controls Maturity': 'coso-ic:IC iso-27001:MS',
   'Replicability & Partnerships': 'mck-ohi:EXTERNAL',
-  'Development Finance / DFI Readiness': 'ifc-cgdf:COMMIT afdb-iss:OS1',
+  'Development Finance / DFI Readiness': 'ifc-cgdf:COMMIT afdb-iss:OS1 ifc-ps:PS1',
   'Capital Markets & Credit Readiness': 'ifc-cgdf:DISCLOSURE nccg-2018:TRANSPARENCY',
   'Sustainability-Linked / Green Finance Readiness': 'ifrs-s1:METRICS ifrs-s2:METRICS',
 })
@@ -105,8 +105,8 @@ export const MODULE_DIMENSION_REFS = table({
 })
 
 export const ESG_PILLAR_REFS = table({
-  Environmental: 'ifrs-s2:METRICS iso-14001:MS afdb-iss:OS3',
-  Social: 'afdb-iss:OS2 afdb-iss:OS4 iso-26000:MS',
+  Environmental: 'ifrs-s2:METRICS iso-14001:MS afdb-iss:OS3 ifc-ps:PS3',
+  Social: 'afdb-iss:OS2 ifc-ps:PS2 afdb-iss:OS4 ifc-ps:PS4 iso-26000:MS',
   Governance: 'ifc-cgdf:BOARD ifrs-s1:GOV nccg-2018:BOARD',
 })
 

@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions'
 import { and, eq } from 'drizzle-orm'
 import { db } from '../../db/index.js'
 import { assessmentLinks, awards, ccaAssessments } from '../../db/schema.js'
-import { canAccessOrg, forbidden, resolveCaller, unauthorized } from '../lib/auth.js'
+import { canAccessOrg, forbidden, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 import { assessmentWithCraftOrg } from '../lib/nphi.js'
 
@@ -16,6 +16,8 @@ const handleRequest = async (req: Request) => {
   try {
     const caller = await resolveCaller()
     if (!caller) return unauthorized()
+    const mfaBlock = await mfaRequired(req, caller)
+    if (mfaBlock) return mfaBlock
     if (req.method === 'GET') {
       const orgId = new URL(req.url).searchParams.get('orgId') ?? ''
       if (!(await canAccessOrg(caller, orgId, 'read'))) return forbidden()

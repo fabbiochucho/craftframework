@@ -34,6 +34,7 @@ export type FrameworkId =
   | 'craft-safeguards'
   | 'craft-onc'
   | 'craft-network'
+  | 'ifc-ps'
 
 // Visual theme per framework - financial/compliance work stays in the DiBadili
 // emerald palette; AI ethics switches to indigo to separate "tech ethics" from
@@ -54,6 +55,8 @@ export interface FrameworkMeta {
   icon: string
   /** Shown only to the Super Admin (content awaiting founder sign-off). */
   preview?: boolean
+  /** Works only with the demo's sample data: hidden from real organisations until it stores their own figures. */
+  demoOnly?: boolean
 }
 
 export const FRAMEWORKS: FrameworkMeta[] = [
@@ -81,6 +84,7 @@ export const FRAMEWORKS: FrameworkMeta[] = [
   },
   {
     id: 'gf-pr-fcr',
+    demoOnly: true,
     name: 'Global Fund PR - Financial Compliance Reporting (FCR)',
     short: 'GF PR FCR',
     authority: 'The Global Fund · PR Reporting Handbook',
@@ -236,6 +240,16 @@ export const FRAMEWORKS: FrameworkMeta[] = [
     theme: 'emerald',
     blurb: "For a network's secretariat or coordinating body at any level: 24 indicators on mandate, member services, coordination, representation, sustainability and accountability to members.",
     icon: 'Network',
+  },
+  {
+    id: 'ifc-ps',
+    name: 'IFC Performance Standards readiness',
+    short: 'IFC Performance Standards',
+    authority: 'IFC · Performance Standards on Environmental and Social Sustainability (2012)',
+    scale: 'fiduciary-0-5',
+    theme: 'emerald',
+    blurb: 'A readiness check against the eight IFC Performance Standards that development finance institutions and banks apply: say which apply, record the evidence for each requirement, and download the gaps as an action plan.',
+    icon: 'ShieldHalf',
   },
 ]
 

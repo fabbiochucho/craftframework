@@ -25,7 +25,8 @@ import { awardReadiness, dashboard, effectiveNotAssessed, READINESS_LABEL, type 
 //   PUT    measures/:mid { lift: true }    organisation or the award's funder: lift it
 //   POST   issues { orgId, awardId?, source, type, title, … } organisation, or the award's funder for its own award
 //   PUT    issues/:iid { status?, orgResponse?, verified?, fixHeld?, dueDate? }
-//          orgResponse: organisation only. verified: organisation (write) or the award's funder.
+//          orgResponse: organisation only. verified: organisation (write) or the award's funder; only the funder
+//          can remove a verification it recorded.
 //   PUT    shares { orgId, viewerEmail, level }  / DELETE shares { orgId, viewerEmail }   organisation (write)
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
@@ -179,6 +180,9 @@ const handleRequest = async (req: Request) => {
       const funder = isFunderOf(caller, award)
       if (!member && !funder) return forbid()
       if (p.data.orgResponse !== undefined && !member) return json({ error: 'Only the organisation can write its response.' }, 403)
+      if (p.data.verified === false && row.verified && !funder && !!award?.funderEmail && row.verifiedBy?.toLowerCase() === award.funderEmail.toLowerCase()) {
+        return json({ error: 'The funder verified this issue, so only the funder can remove the verification.' }, 403)
+      }
       const set: Partial<typeof orgIssues.$inferInsert> = {}
       if (p.data.status) { set.status = p.data.status; set.closedAt = p.data.status === 'closed' ? (row.closedAt ?? new Date()) : null }
       if (p.data.orgResponse !== undefined) set.orgResponse = p.data.orgResponse

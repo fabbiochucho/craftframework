@@ -5,7 +5,7 @@ import { awards, firmMembers, firms, funderProgrammes, grantBeneficiaries, organ
 import { publicBaseUrl } from '../lib/public-validation.js'
 import { sendReminderEmail } from '../lib/reminder-email.js'
 import { cleanSupportTypes } from '../../src/lib/supportTypes.js'
-import { forbidden, resolveCaller, unauthorized } from '../lib/auth.js'
+import { forbidden, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
 // /api/funder-programmes — a funding partner's grants, report types and funding streams, entered by its own staff
@@ -67,6 +67,8 @@ const handleRequest = async (req: Request) => {
   try {
     const caller = await resolveCaller()
     if (!caller) return unauthorized()
+    const mfaBlock = await mfaRequired(req, caller)
+    if (mfaBlock) return mfaBlock
     if (req.method === 'GET') {
       const qs = new URL(req.url).searchParams
       if (qs.get('offered')) return Response.json({ offered: await offeredTo(caller) })

@@ -38,6 +38,7 @@ describe('awards, measures, issues and consented sharing', () => {
     const iss = (await call(FUNDER, 'POST', '/issues', { orgId: 'org_a', awardId: aw, source: 'funder_visit', type: 'financial', title: 'Advances not retired' })).body.id
     assert.equal((await call(OTHER, 'POST', '/issues', { orgId: 'org_a', awardId: aw, source: 'audit', type: 'financial', title: 'x x x' })).status, 403)
     assert.equal((await call(FUNDER, 'PUT', `/issues/${iss}`, { verified: true })).status, 200)
+    assert.equal((await call(ALICE, 'PUT', `/issues/${iss}`, { verified: false })).status, 403, 'the organisation cannot remove its funder\'s verification')
     assert.equal((await call(FUNDER, 'PUT', `/issues/${iss}`, { orgResponse: 'not theirs to write' })).status, 403, 'only the organisation writes its response')
     assert.equal((await call(ALICE, 'PUT', `/issues/${iss}`, { orgResponse: 'Ageing report introduced; 9 advances retired.' })).status, 200)
     // An unverified allegation on the other award.

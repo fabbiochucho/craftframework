@@ -7,6 +7,8 @@ import {
   Card, CardContent, Badge, Input, Select,
 } from '../components/ui'
 import { cn } from '../lib/utils'
+import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { LegacySaveStatus } from '../lib/legacy-state'
 import {
   REGULATORY_PILLARS, JurisdictionId, SectorArchetype, SECTOR_LABEL,
   resolveRegulatoryContext, evaluatePrudential, PrudentialInputs, PrudentialFinding,
@@ -37,10 +39,10 @@ const prudentialTone: Record<PrudentialFinding['severity'], { badge: string; row
 }
 
 export function RegulatoryCompliancePage() {
-  const [selected, setSelected] = useState<JurisdictionId[]>(['NG'])
-  const [sector, setSector] = useState<SectorArchetype>('bank_dfi')
-  const [standard, setStandard] = useState<AccountingStandard>('ifrs_full')
-  const [prudential, setPrudential] = useState<PrudentialInputs>({})
+  const [selected, setSelected, selectedStatus] = useLegacyAssessment<JurisdictionId[]>('regulatory:jurisdictions', ['NG'])
+  const [sector, setSector, sectorStatus] = useLegacyAssessment<SectorArchetype>('regulatory:sector', 'bank_dfi')
+  const [standard, setStandard, standardStatus] = useLegacyAssessment<AccountingStandard>('regulatory:standard', 'ifrs_full')
+  const [prudential, setPrudential, prudentialStatus] = useLegacyAssessment<PrudentialInputs>('regulatory:prudential', {})
   const [expanded, setExpanded] = useState<Record<JurisdictionId, boolean>>({} as Record<JurisdictionId, boolean>)
 
   const ctx = useMemo(() => resolveRegulatoryContext(selected, sector), [selected, sector])
@@ -76,6 +78,7 @@ export function RegulatoryCompliancePage() {
           CRAFT acts as a Regulatory Translator — dynamically injecting the exact statutory checklists,
           prudential thresholds and disclosure requirements that apply.
         </p>
+        <LegacySaveStatus status={[selectedStatus, sectorStatus, standardStatus, prudentialStatus]} />
       </header>
 
       {/* Jurisdiction multi-select + sector */}

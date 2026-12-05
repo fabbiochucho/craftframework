@@ -9,6 +9,7 @@ import { ArrowLeft, AlertTriangle, Loader2 } from 'lucide-react'
 // actually visited - otherwise every visitor to any single framework would
 // download all ten panels (and every recharts variant they use) up front.
 const OmtRubricRenderer = lazy(() => import('./OmtRubricRenderer').then(m => ({ default: m.OmtRubricRenderer })))
+const IfcPsPanel = lazy(() => import('../components/IfcPsPanel').then(m => ({ default: m.IfcPsPanel })))
 const GfFcrEngine = lazy(() => import('./GfFcrEngine').then(m => ({ default: m.GfFcrEngine })))
 const G7AiEngine = lazy(() => import('./G7AiEngine').then(m => ({ default: m.G7AiEngine })))
 const OecdAiWizard = lazy(() => import('./OecdAiWizard').then(m => ({ default: m.OecdAiWizard })))
@@ -82,6 +83,8 @@ function renderEngine(id: string) {
       return <OecdAiWizard />
     case 'gfa-diagnostic':
       return <GfaDiagnosticPanel />
+    case 'ifc-ps':
+      return <IfcPsPanel />
     case 'esg-self-assessment':
       return <EsgAssessmentPanel />
     case 'capital-readiness-ladder':

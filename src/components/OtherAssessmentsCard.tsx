@@ -7,6 +7,8 @@ import { Card, CardHeader, CardTitle, CardContent } from './ui'
 import { useAuthCtx, useScoresCtx, useWorkspace } from '../lib/context'
 import { answeredCount } from '../lib/data'
 import { dashboard, effectiveNotAssessed, type CcaModule, type NotAssessed, type Responses } from '../lib/cca/engine'
+import { useLegacyAssessment } from '../lib/legacy-assessment'
+import { IFC_PS_KEY, emptyIfc, ifcResult, ifcStarted, type IfcAssessment } from '../lib/ifcPs'
 
 type Nphi = {
   orgs: { id: number; name: string; type: string; typeVerification: string; workspaceId: number | null }[]
@@ -89,13 +91,16 @@ export function OtherAssessmentsCard({ orgId, signedIn }: { orgId: string; signe
     return () => { live = false }
   }, [orgId, signedIn])
 
+  const [ifcSaved] = useLegacyAssessment<IfcAssessment>(IFC_PS_KEY, emptyIfc)
+  const ifcAnswers: IfcAssessment = { ...emptyIfc(), ...(ifcSaved && typeof ifcSaved === 'object' ? ifcSaved : {}) }
+  const ifc = ifcStarted(ifcAnswers) ? ifcResult(ifcAnswers) : null
   const self = onc(scores[orgId])
   const indep = onc(assessorScores[orgId])
   const capacity = (cca?.assessments ?? []).flatMap((a) => {
     const m = cca!.modules.find((x) => x.id === a.module)
     return m ? [{ a, m, d: dashboard(m, a.responses, effectiveNotAssessed(m, a.notAssessed, a.domainIds)) }] : []
   }).sort((x, y) => y.a.year - x.a.year)
-  if (!self && !indep && !capacity.length && !wizardAnswered && !steps.length && !institute && !unlinked.length) return null
+  if (!self && !indep && !ifc && !capacity.length && !wizardAnswered && !steps.length && !institute && !unlinked.length) return null
   const pctOf = (v: number | null) => (v === null ? '—' : `${v}%`)
   const ws = nphi?.orgs.find((o) => o.workspaceId)?.workspaceId ?? null
 
@@ -163,6 +168,19 @@ export function OtherAssessmentsCard({ orgId, signedIn }: { orgId: string; signe
             <Link to="/capacity" className="text-emerald-700 underline">Open</Link>
           </div>
         ))}
+        {ifc && (
+          <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-slate-100 pt-3">
+            <div>
+              <p className="font-semibold text-slate-800">IFC Performance Standards readiness</p>
+              <p className="text-slate-600">
+                {ifc.complete ? 'All answered' : 'In progress'} · {ifc.answered} of {ifc.total} requirements answered · {ifc.score}%{' '}
+                <span className="ml-1 rounded bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">{ifc.band}</span>
+                {ifc.gaps.length > 0 && ` · ${ifc.gaps.length} gap${ifc.gaps.length === 1 ? '' : 's'}`}
+              </p>
+            </div>
+            <Link to="/assessment/$frameworkId" params={{ frameworkId: 'ifc-ps' }} className="text-emerald-700 underline">Open</Link>
+          </div>
+        )}
         {steps.length > 0 && (
           <div className="border-t border-slate-100 pt-3">
             <p className="font-semibold text-slate-800">Your steps ({steps.filter((s) => s.done).length} of {steps.length} done)</p>

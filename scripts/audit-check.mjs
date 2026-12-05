@@ -7,8 +7,8 @@ import assert from 'node:assert/strict'
 // Each exemption: why it is safe to ship for now, and the date it must be looked at again.
 export const EXEMPT = {
   'GHSA-fc5q-39xc-vjpf': {
-    until: '2026-12-31',
-    why: 'picomatch <= 4.0.7 ReDoS with crafted extglobs; no patched release exists (4.0.7 is the latest). It arrives only via build tooling (vite, @tanstack router generator/plugin) matching file patterns written by developers; no visitor input reaches it. Remove as soon as a fixed picomatch ships.',
+    until: '2027-02-28',
+    why: 'picomatch <= 4.0.7 ReDoS with crafted extglobs; no patched release exists (4.0.7 is still the latest, checked 2 December 2026). It arrives only via build tooling (vite, @tanstack router generator/plugin) matching file patterns written by developers; no visitor input reaches it. Remove as soon as a fixed picomatch ships.',
   },
 }
 
@@ -36,7 +36,7 @@ export function problems(report, today = new Date().toISOString().slice(0, 10), 
 if (process.argv.includes('--self-test')) {
   const report = (sev, id) => ({ vulnerabilities: { x: { via: [{ severity: sev, url: `https://github.com/advisories/${id}`, name: 'x', range: '*', title: 't' }, 'y'] } } })
   assert.deepEqual(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2026-11-18'), [], 'listed and in date: passes')
-  assert.equal(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2027-01-01').length, 1, 'expired: fails')
+  assert.equal(problems(report('high', 'GHSA-fc5q-39xc-vjpf'), '2099-01-01').length, 1, 'expired: fails')
   assert.equal(problems(report('critical', 'GHSA-new'), '2026-11-18').length, 1, 'anything else high or critical: fails')
   assert.deepEqual(problems(report('moderate', 'GHSA-new'), '2026-11-18'), [], 'below the level: passes')
   console.log('audit-check: self-test passed')

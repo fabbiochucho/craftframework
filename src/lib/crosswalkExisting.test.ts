@@ -26,6 +26,7 @@ const has = (rows: Record<string, { framework: string; ref: string }[]>, k: stri
 assert.ok(!has(CORE_DOMAIN_REFS, 'Sustainability & Financing', 'ifrs-s1', 'STRAT'), 'resource mobilisation is not sustainability disclosure')
 assert.ok(!has(CORE_DOMAIN_REFS, 'Grant Management', 'pefa', 'V'), 'donor grants are not government budget execution')
 assert.ok(has(CORE_DOMAIN_REFS, 'USG Compliance', 'coso-ic', 'CE') && has(CORE_DOMAIN_REFS, 'International Donor Compliance', 'gf-pr', 'TOOL'))
+assert.ok(has(CORE_DOMAIN_REFS, 'Env. & Social Safeguards', 'ifc-ps', 'PS1'), 'safeguards cite the IFC Performance Standards')
 assert.ok(!has(LADDER_DOMAIN_REFS, 'Legal Structure & Registration', 'ifc-cgdf', 'COMMIT'), 'legal constitution is not commitment to governance')
 // Strengthened links: the cascade, not one perspective, at domain level; perspectives on the questions that name them
 const entry = (id: string) => INDICATOR_CATALOGUE.find((e) => e.id === id)!

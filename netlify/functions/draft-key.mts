@@ -1,6 +1,6 @@
 import type { Config } from '@netlify/functions'
 import { hkdfSync } from 'node:crypto'
-import { resolveCaller, unauthorized } from '../lib/auth.js'
+import { mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
 // /api/draft-key — the key a signed-in person's browser uses to encrypt answers it is still holding for them
@@ -25,6 +25,8 @@ const handleRequest = async (req: Request) => {
     if (req.method !== 'GET') return Response.json({ error: 'Method not allowed' }, { status: 405 })
     const caller = await resolveCaller()
     if (!caller) return unauthorized()
+    const mfaBlock = await mfaRequired(req, caller)
+    if (mfaBlock) return mfaBlock
     return Response.json({ key: draftKeyFor(caller.email) }, { headers: { 'Cache-Control': 'private, no-store' } })
   } catch (error) {
     logger.error('draft-key', 'request failed', error)

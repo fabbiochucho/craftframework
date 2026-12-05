@@ -40,6 +40,9 @@ const OBLIGATION_TABS = [
 // calendar are now two tabs of one route rather than two separate screens.
 export function ObligationsPage() {
   const [tab, setTab] = useState('register')
+  const { isDemo } = useAuthCtx()
+  // The reporting-cycle calendar only has the demo's sample cycles, so real organisations get the register alone.
+  if (!isDemo) return <div className="space-y-6"><ObligationsRegisterSection /></div>
   return (
     <div className="space-y-6">
       <Tabs tabs={OBLIGATION_TABS} active={tab} onChange={setTab} />

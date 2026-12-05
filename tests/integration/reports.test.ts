@@ -42,6 +42,19 @@ describe('PDF reports', () => {
     assert.equal((await as(ASSESSOR).post(`/workspaces/${wsId}/reports/audit-trail`, {})).status, 403)
   })
 
+  it('includes the linked CRAFT organisation\'s IFC Performance Standards result, and says so when there is none', async () => {
+    const make = async () => expectStatus(await as(ASSESSOR).post(`/workspaces/${wsId}/reports/governance-scorecard`, {}), 201).body.statusSnapshot.ifc_performance_standards
+    await rows('UPDATE ws_organizations SET craft_org_id = NULL WHERE id = $1', [orgId]) // the creator's CRAFT organisation is linked by default
+    assert.match(await make(), /^Not included/)
+    await rows('UPDATE ws_organizations SET craft_org_id = $1 WHERE id = $2', ['craft-org-1', orgId])
+    assert.equal(await make(), 'Not started.')
+    await rows('INSERT INTO legacy_workspace_state (org_id, key, value) VALUES ($1, $2, $3)',
+      ['craft-org-1', 'ifc-ps:assessment', JSON.stringify({ applies: {}, answers: { 'PS1.1': { status: 'yes', evidence: 'Board minute, kept privately' } } })])
+    const ifc = await make()
+    assert.deepEqual([ifc.requirements_answered, ifc.requirements_total, ifc.score_percent_by_standard], [1, 16, { PS1: 13, PS2: 0 }])
+    assert.ok(!JSON.stringify(ifc).includes('Board minute'), 'evidence notes stay out of the report')
+  })
+
   it('enforces org access on the PDF download route and handles missing versions', async () => {
     const id = expectStatus(await as(ASSESSOR).post(`/workspaces/${wsId}/reports/cap-summary`, {}), 201).body.id
     assert.equal((await as(null).get(`/workspaces/${wsId}/reports/${id}/pdf`)).status, 401)

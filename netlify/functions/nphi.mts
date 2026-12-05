@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions'
 import { and, eq, inArray } from 'drizzle-orm'
 import { db } from '../../db/index.js'
 import { catalogueIndependence, catalogueIndependentScores, evidenceRegistry, governanceScores } from '../../db/schema.js'
-import { canAccessOrg, forbidden, resolveCaller, unauthorized, type Caller } from '../lib/auth.js'
+import { canAccessOrg, forbidden, mfaRequired, resolveCaller, unauthorized, type Caller } from '../lib/auth.js'
 import { isIndependentAssessorOf } from '../lib/independent-assessor.js'
 import { logger, monitored } from '../lib/logger.js'
 import { assessmentWithCraftOrg, linkedTo, summarise } from '../lib/nphi.js'
@@ -33,6 +33,8 @@ const handleRequest = async (req: Request) => {
   try {
     const caller = await resolveCaller()
     if (!caller) return unauthorized()
+    const mfaBlock = await mfaRequired(req, caller)
+    if (mfaBlock) return mfaBlock
     const url = new URL(req.url)
 
     if (req.method === 'GET' && url.searchParams.has('orgId')) {

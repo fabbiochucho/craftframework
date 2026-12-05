@@ -18,6 +18,7 @@ Allow: /architecture
 Allow: /acceptable-use
 Allow: /data-processing
 Allow: /subprocessors
+Allow: /benchmarks
 Allow: /security
 Allow: /accessibility
 Allow: /for/
