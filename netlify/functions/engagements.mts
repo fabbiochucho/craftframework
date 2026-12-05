@@ -3,19 +3,19 @@ import { and, eq, inArray, or } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
 import {
-  auditLogs, engagementDeclarations, engagementMembers, firmMembers, firms, organizations,
+  auditLogs, engagementDeclarations, engagementMembers, firms, organizations,
   validationEngagements, validatorProfiles, type EngagementMemberRow, type ValidationEngagementRow,
 } from '../../db/schema.js'
 import { canAccessOrg, forbidden, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { accessConflict, accreditationOf, reconcileEngagement, specialismsMissing, sweepEngagements } from '../lib/engagement-access.js'
-import { createEngagement, createSchema, myFirms, type Firms } from '../lib/engagement-create.js'
+import { createEngagement, createSchema, isActiveMember as isActiveMemberOf, myFirms, type Firms } from '../lib/engagement-create.js'
 import { inviteOrganization } from '../lib/invitations.js'
 import { parseOrgType } from '../../src/lib/orgType.js'
 import type { Caller } from '../lib/auth.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import { logger, monitored } from '../lib/logger.js'
 import {
-  engagementLabel, engagementStatusFrom, grantExpiry, mayJoinTeam, declarationFor, type EngagementScope, type EngagementType, type PartyStatus, type Side,
+  engagementLabel, engagementStatusFrom, grantExpiry, mayJoinTeam, mayManageTeam, declarationFor, type EngagementScope, type EngagementType, type PartyStatus, type Side,
 } from '../../src/lib/engagements.js'
 import { effectiveAccreditation } from '../../src/lib/validatorDirectory.js'
 
@@ -52,12 +52,6 @@ const declarationSchema = z.object({
   signedName: z.string().trim().min(1).max(200),
 })
 const cancelSchema = z.object({ reason: z.string().trim().max(1000).optional() })
-
-async function isActiveMemberOf(firmId: string, email: string): Promise<boolean> {
-  const [r] = await db.select({ e: firmMembers.email }).from(firmMembers)
-    .where(and(eq(firmMembers.firmId, firmId), eq(firmMembers.email, email), eq(firmMembers.status, 'active')))
-  return !!r
-}
 
 // Which sides of an engagement the caller acts for.
 type Standing = { org: boolean; validatorManager: boolean; validatorSide: boolean; funder: boolean; member: EngagementMemberRow | null; creator: boolean }
@@ -128,7 +122,7 @@ async function view(e: ValidationEngagementRow, members: EngagementMemberRow[], 
     declaration: { ...declaration, signed: !!mine && memberViews.find((m) => m.email === mine.email)?.declared === true, mine: !!mine },
     can: {
       respondAs: (['organization', 'validator', 'funder'] as Side[]).filter(decideSide),
-      manageTeam: ['proposed', 'active'].includes(e.status) && (s.org || s.validatorManager || s.funder),
+      manageTeam: ['proposed', 'active'].includes(e.status) && mayManageTeam(type, s),
       approveMembers: ['proposed', 'active'].includes(e.status) && s.org,
       cancel: ['proposed', 'active'].includes(e.status) && (s.org || s.validatorManager || s.funder || s.creator),
     },
@@ -234,7 +228,7 @@ const handleRequest = async (req: Request) => {
       const p = memberSchema.safeParse(await readBody())
       if (!p.success) return bad('A valid email is required')
       if (!['proposed', 'active'].includes(e.status)) return conflict('This engagement is closed')
-      if (!(s.org || s.validatorManager || s.funder)) return forbidden()
+      if (!mayManageTeam(e.type as EngagementType, s)) return forbidden()
       const result = await addMember(e, members, p.data.email, p.data.role ?? 'member', caller.email, s.org)
       if (result) return result
       await reconcileEngagement(id)
@@ -255,7 +249,7 @@ const handleRequest = async (req: Request) => {
       }
       if (req.method === 'DELETE' && !act) {
         const self = target === caller.email
-        if (!self && !(s.org || s.validatorManager || s.funder)) return forbidden()
+        if (!self && !mayManageTeam(e.type as EngagementType, s)) return forbidden()
         await db.update(engagementMembers).set({ status: self ? 'declined' : 'removed', grantId: null, grantedAt: null }).where(eq(engagementMembers.id, m.id))
         await audit(caller.email, self ? 'left the engagement team' : `removed team member ${target}`, id, e.orgId)
         await reconcileEngagement(id)
@@ -321,6 +315,7 @@ async function addMember(e: ValidationEngagementRow, members: EngagementMemberRo
     const missing = await specialismsMissing(email, e.scope as EngagementScope)
     if (missing.length) return json({ error: missingSpecialismMessage(missing) }, 403)
     if (e.validatorFirmId && !(await isActiveMemberOf(e.validatorFirmId, email))) return bad('They are not an active member of the validator firm')
+    if (e.funderFirmId && (await isActiveMemberOf(e.funderFirmId, email))) return conflict('They work for the funding partner that commissioned this validation, so they cannot be on its team')
   } else if (!e.funderFirmId || !(await isActiveMemberOf(e.funderFirmId, email))) {
     return bad('A funder review team is made of the funding partner\'s own staff')
   }

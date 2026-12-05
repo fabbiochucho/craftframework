@@ -76,4 +76,25 @@ const lvl1 = all(1, [1])
 assert.deepEqual(finalisationProblems({ ...ready, scope: { kind: 'levels', levels: [1] }, validatorScores: lvl1, negotiated: all(4, [1]), outcome: 'validated' } as any), [])
 assert.ok(finalisationProblems({ ...ready, scope: { kind: 'levels', levels: [1] }, validatorScores: lvl1, negotiated: all(4, [1]), sufficiency: Object.fromEntries(Object.keys(lvl1).map((k) => [k, 'insufficient'])), outcome: 'validated' } as any).some((p) => /Not validated/.test(p)))
 
+// Not applicable: left out of its level (never counted as the 0 it is recorded as), and agreed by a second Lead where there is one.
+{
+  const l1 = fw.indicators.filter((i) => i.level === 1).map((i) => i.id)
+  const na = new Set([l1[0]])
+  const zeroed = { ...all(4), [l1[0]]: 0 }
+  // Threshold-proof: the rest of level 1 sits exactly where one counted 0 would sink the level.
+  const tight = { ...all(4), ...Object.fromEntries(l1.slice(1).map((id) => [id, 3])), [l1[0]]: 0 }
+  assert.equal(impliedRung(fw, zeroed, whole, na), 7, 'the recorded 0 is not counted')
+  assert.equal(impliedRung(fw, tight, whole, na), impliedRung(fw, Object.fromEntries(Object.entries(tight).filter(([k]) => k !== l1[0]).concat([[l1[0], 3]])), whole), 'same as if it scored like its peers')
+  assert.equal(impliedRung(fw, all(4), whole, new Set(l1)), 0, 'a level with nothing assessed is not achieved')
+  assert.deepEqual(fw.blocking(all(2), na).includes(l1[0]), false, 'never listed as holding a rung back')
+  const checks = { [l1[0]]: { result: 'not_applicable', checks: {} } }
+  const marked = { ...ready, validatorScores: zeroed, checks: { ...Object.fromEntries(fw.indicators.map((i) => [i.id, { result: 'scored', checks: { design: 'yes', authorisation: 'yes', systemSupport: 'yes', operating: 'yes', traceability: 'yes', adequacy: 'yes', sustainability: 'yes' } }])), ...checks } }
+  const by = (markedBy: string, approvedBy: string | null, leads: string[]) => finalisationProblems({ ...marked, notApplicable: { [l1[0]]: { markedBy, approvedBy } }, leads } as any)
+  assert.deepEqual(by('solo@x', null, ['solo@x']), [], 'a sole validator: their decision stands')
+  assert.deepEqual(by('member@x', null, []), [], 'no Lead at all: it stands')
+  assert.match(by('a@x', null, ['a@x', 'b@x'])[0], /must agree every "not applicable"/)
+  assert.match(by('member@x', null, ['a@x'])[0], /must agree/)
+  assert.deepEqual(by('a@x', 'b@x', ['a@x', 'b@x']), [])
+}
+
 console.log('validationReview.test.ts ok')

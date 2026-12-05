@@ -417,44 +417,47 @@ export function indicatorsForLevel(level: number): LadderIndicator[] {
 
 const ACHIEVEMENT_THRESHOLD = 3.5 // mean indicator score needed to count a rung "achieved"
 
-export function levelScore(level: number, scores: Record<string, number>): number {
-  const inds = indicatorsForLevel(level)
+// `skip`: indicators a validator marked not applicable. They are left out of the level, never counted as 0.
+// A level with every indicator skipped is not achieved: nothing was assessed.
+export function levelScore(level: number, scores: Record<string, number>, skip?: ReadonlySet<string>): number {
+  const inds = indicatorsForLevel(level).filter(i => !skip?.has(i.id))
   const answered = inds.filter(i => scores[i.id] != null)
   if (answered.length === 0) return 0
   const sum = answered.reduce((acc, i) => acc + (scores[i.id] ?? 0), 0)
   return Math.round((sum / answered.length) * 100) / 100
 }
 
-export function levelFullyAnswered(level: number, scores: Record<string, number>): boolean {
-  return indicatorsForLevel(level).every(i => scores[i.id] != null)
+export function levelFullyAnswered(level: number, scores: Record<string, number>, skip?: ReadonlySet<string>): boolean {
+  const inds = indicatorsForLevel(level).filter(i => !skip?.has(i.id))
+  return inds.length > 0 && inds.every(i => scores[i.id] != null)
 }
 
-export function levelAchieved(level: number, scores: Record<string, number>): boolean {
-  return levelFullyAnswered(level, scores) && levelScore(level, scores) >= ACHIEVEMENT_THRESHOLD
+export function levelAchieved(level: number, scores: Record<string, number>, skip?: ReadonlySet<string>): boolean {
+  return levelFullyAnswered(level, scores, skip) && levelScore(level, scores, skip) >= ACHIEVEMENT_THRESHOLD
 }
 
 /** The highest rung for which every level up to and including it is achieved. 0 if Level 1 isn't even achieved yet. */
-export function currentRung(scores: Record<string, number>): number {
+export function currentRung(scores: Record<string, number>, skip?: ReadonlySet<string>): number {
   let rung = 0
   for (const lvl of LADDER_LEVELS) {
-    if (levelAchieved(lvl.level, scores)) rung = lvl.level
+    if (levelAchieved(lvl.level, scores, skip)) rung = lvl.level
     else break
   }
   return rung
 }
 
 /** The next rung to climb toward (currentRung + 1), or null if the top rung is already achieved. */
-export function nextRung(scores: Record<string, number>): LadderLevel | null {
-  const rung = currentRung(scores)
+export function nextRung(scores: Record<string, number>, skip?: ReadonlySet<string>): LadderLevel | null {
+  const rung = currentRung(scores, skip)
   return LADDER_LEVELS.find(l => l.level === rung + 1) ?? null
 }
 
 /** Indicators at the next rung scoring below the achievement threshold - what's actually blocking the climb. */
-export function blockingIndicators(scores: Record<string, number>): LadderIndicator[] {
-  const next = nextRung(scores)
+export function blockingIndicators(scores: Record<string, number>, skip?: ReadonlySet<string>): LadderIndicator[] {
+  const next = nextRung(scores, skip)
   if (!next) return []
   return indicatorsForLevel(next.level).filter(
-    i => scores[i.id] == null || (scores[i.id] as number) < ACHIEVEMENT_THRESHOLD,
+    i => !skip?.has(i.id) && (scores[i.id] == null || (scores[i.id] as number) < ACHIEVEMENT_THRESHOLD),
   )
 }
 

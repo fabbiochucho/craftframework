@@ -30,7 +30,7 @@ type Results = {
   heatmap: { columns: Array<{ nodeId: string; name: string; geoCode: string; n: number; shown: boolean; median: number | null }>; rows: Array<{ key: string; name: string; cells: Array<number | null> }> }
   value: { n: number; suppressed: boolean; services: Array<{ key: string; label: string; usedBy: number; usedPct: number; helpfulPct: number | null }> | null; recommend: { average: number; netScore: number } | null }
   use: Array<{ key: string; label: string; count: number; pct: number }>
-  named: Array<{ orgId: string; name: string; composite: number; band: string | null }>
+  named: Array<{ orgId: string; name: string; composite: number; band: string | null; areas: Array<{ key: string; name: string; score: number | null }> }>
 }
 
 const TONE: Record<string, string> = { rose: 'bg-rose-500', amber: 'bg-amber-400', yellow: 'bg-yellow-300', emerald: 'bg-emerald-500' }
@@ -154,9 +154,13 @@ export function CoordinatorResults({ roundId }: { roundId: string }) {
         <section className="space-y-2">
           <h3 className="text-sm font-semibold text-slate-900">Members sharing named results</h3>
           <table className="w-full text-sm">
-            <tbody>{r.named.map((x) => <tr key={x.orgId} className="border-t border-slate-100"><td className="py-1.5 pr-3 text-slate-800">{x.name}</td><td className="pr-3 tabular-nums">{x.composite.toFixed(2)}</td><td>{x.band ?? '—'}</td></tr>)}</tbody>
+            <tbody>{r.named.map((x) => <tr key={x.orgId} className="border-t border-slate-100 align-top"><td className="py-1.5 pr-3 text-slate-800">
+              <details>
+                <summary className="cursor-pointer">{x.name}</summary>
+                <ul className="mt-1 space-y-0.5 text-xs text-slate-600">{x.areas.map((a) => <li key={a.key} className="flex justify-between gap-3"><span>{a.name}</span><span className={`rounded px-1.5 tabular-nums ${cell(a.score)}`}>{a.score == null ? '—' : a.score.toFixed(2)}</span></li>)}</ul>
+              </details></td><td className="pr-3 tabular-nums">{x.composite.toFixed(2)}</td><td>{x.band ?? '—'}</td></tr>)}</tbody>
           </table>
-          <p className="text-xs text-slate-500">Other members chose totals only and are included in the figures above without being named. Viewing this list is recorded in the audit log.</p>
+          <p className="text-xs text-slate-500">Open a name to see that member's own scorecard, area by area. Other members chose totals only and are included in the figures above without being named. Viewing this list is recorded in the audit log.</p>
         </section>
       )}
       <p className="text-xs text-slate-500">These are readiness results, not certification. Use them to plan support, not to rank organisations publicly.</p>

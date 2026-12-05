@@ -44,9 +44,18 @@ export function effectiveAccreditation(v: { accreditationStatus: string; accredi
   return new Date(v.accreditedUntil).getTime() > now.getTime() ? 'accredited' : 'lapsed'
 }
 
-// Levels from the spec. Senior / Lead need validation history (later PRs).
-export function validatorLevel(v: { accreditationStatus: string; accreditedUntil?: Date | string | null }, now = new Date()): 'Associate' | 'Validator' {
-  return effectiveAccreditation(v, now) === 'accredited' ? 'Validator' : 'Associate'
+// Senior and Lead are awarded, never automatic: by the Super Admin (the CRAFT title, shown as the validator's level)
+// or by a validator firm for its own people (shown beside the firm's name, so the two are never confused).
+export const SENIORITY = ['senior', 'lead'] as const
+export type Seniority = (typeof SENIORITY)[number]
+export const SENIORITY_LABEL: Record<Seniority, string> = { senior: 'Senior', lead: 'Lead' }
+/** Untrusted input -> a title, null to clear it, or undefined when it is not a valid value. */
+export const parseSeniority = (v: unknown): Seniority | null | undefined => (v == null || v === '' ? null : (SENIORITY as readonly unknown[]).includes(v) ? (v as Seniority) : undefined)
+
+// Levels from the spec. A CRAFT title counts only while accreditation is current.
+export function validatorLevel(v: { accreditationStatus: string; accreditedUntil?: Date | string | null; seniority?: string | null }, now = new Date()): 'Associate' | 'Validator' | 'Senior Validator' | 'Lead Validator' {
+  if (effectiveAccreditation(v, now) !== 'accredited') return 'Associate'
+  return v.seniority === 'lead' ? 'Lead Validator' : v.seniority === 'senior' ? 'Senior Validator' : 'Validator'
 }
 
 export function credentialLabel(c: { verifiedAt: Date | string | null }): 'verified' | 'self-declared' {

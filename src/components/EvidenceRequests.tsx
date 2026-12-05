@@ -145,6 +145,7 @@ export function EvidenceRequests({ engagementId }: { engagementId: string }) {
       </CardHeader>
       <CardContent className="space-y-4">
         {data.side === 'reviewer' && active && <NewRequest onDone={load} send={(f) => call('/api/evidence-requests', { method: 'POST', json: { engagementId, ...f } })} />}
+        {data.side === 'reviewer' && active && engagementId && <FromScope engagementId={engagementId} onDone={load} />}
         {!active && <p className="text-sm text-slate-500">This engagement is not active, so requests cannot change.</p>}
         {!open.length && <p className="text-sm text-slate-500">No evidence requested yet.</p>}
         <ul className="space-y-3">
@@ -155,6 +156,29 @@ export function EvidenceRequests({ engagementId }: { engagementId: string }) {
         {msg && <p role={msg.ok ? 'status' : 'alert'} className={msg.ok ? 'text-sm text-emerald-700' : 'text-sm text-rose-700'}>{msg.text}</p>}
       </CardContent>
     </Card>
+  )
+}
+
+// Starts the list from the engagement's scope: one request per indicator in scope that has none yet.
+function FromScope({ engagementId, onDone }: { engagementId: string; onDone: () => void }) {
+  const [dueOn, setDueOn] = useState(inDays(14))
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
+  const [busy, setBusy] = useState(false)
+  return (
+    <form className="flex flex-wrap items-end gap-2 rounded-lg border border-slate-200 p-3" onSubmit={async (e) => {
+      e.preventDefault()
+      if (!window.confirm('Ask for evidence on every indicator in scope that has no request yet? The organisation gets one email covering all of them. You can withdraw any you do not need.')) return
+      setBusy(true); setMsg(null)
+      try {
+        const r = await call('/api/evidence-requests', { method: 'POST', json: { engagementId, fromScope: true, dueOn } }) as { created: number; alreadyAsked: number; leftOut: number }
+        setMsg({ ok: true, text: `${r.created} request(s) created${r.alreadyAsked ? `; ${r.alreadyAsked} indicator(s) already had one` : ''}${r.leftOut ? `; ${r.leftOut} left out (an engagement can have at most 100 requests)` : ''}.` }); onDone()
+      } catch (err) { setMsg({ ok: false, text: (err as Error).message }) } finally { setBusy(false) }
+    }}>
+      <p className="w-full text-sm font-medium text-slate-700">Start the list from the engagement's scope</p>
+      <div className="w-44"><Input label="Due date" type="date" min={inDays(0)} max={inDays(365)} value={dueOn} onChange={(e) => setDueOn(e.target.value)} /></div>
+      <Button type="submit" size="sm" variant="outline" disabled={busy || !dueOn}>Request evidence for every indicator in scope</Button>
+      {msg && <p role="status" className={`w-full text-xs ${msg.ok ? 'text-emerald-700' : 'text-rose-700'}`}>{msg.text}</p>}
+    </form>
   )
 }
 

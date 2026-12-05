@@ -15,7 +15,7 @@ import { OtherAssessmentsCard } from '../components/OtherAssessmentsCard'
 import { FunderDashboardCard } from '../components/FunderDashboardCard'
 import { coreSummary } from '../lib/plainSummary'
 import {
-  computeOrgScore, computeTierScore, computeCompositeIndices,
+  computeOrgScore, computeTierScore, computeCompositeIndices, COMPOSITE_INDEX_VERSION,
   getAccreditation, severityStyle, PAPER_COMPLIANCE_THRESHOLD,
   TIER_NAMES, answeredCount, CLIMATE_QUESTIONS, lensQuestionCount,
 } from '../lib/data'
@@ -190,6 +190,7 @@ export function DashboardPage() {
                 <Tooltip />
               </RadarChart>
             </ResponsiveContainer>
+            <p className="mt-2 text-xs text-slate-500">Index method {COMPOSITE_INDEX_VERSION}: every index except USG Compliance now also counts domains that were scored but fed no index before: the six universal domains, strategy, procurement, ethics and partnerships. Values from before this method are not comparable.</p>
           </CardContent>
         </Card>
 

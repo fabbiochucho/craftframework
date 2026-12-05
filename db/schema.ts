@@ -517,6 +517,8 @@ export const firmMembers = pgTable(
     role: text('role').notNull().default('consultant'),
     // 'active' | 'invited' | 'revoked'
     status: text('status').notNull().default('active'),
+    // 'senior' | 'lead': a validator firm's own title for this person, set by the firm's moderator.
+    seniority: text('seniority'),
     createdAt: timestamp('created_at', { withTimezone: true }).defaultNow(),
   },
   (t) => [
@@ -548,6 +550,8 @@ export const validatorProfiles = pgTable('validator_profiles', {
   // Training and accreditation (PR 4): set ONLY server-side, by passing the programme
   // (now + 1 year) or by annual renewal. Null = never accredited. Past = lapsed.
   accreditedUntil: timestamp('accredited_until', { withTimezone: true }),
+  // 'senior' | 'lead', awarded by the Super Admin (never automatic). Shown only while accreditation is current.
+  seniority: text('seniority'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
 })
@@ -579,6 +583,15 @@ export const validatorSpecialisms = pgTable('validator_specialisms', {
   grantedBy: text('granted_by').notNull(),
   attemptId: text('attempt_id'),
 }, (t) => [primaryKey({ columns: [t.email, t.specialism] })])
+
+// A validation rule change (src/lib/ruleChanges.ts) a validator was told about, and when they confirmed it
+// (read it and passed its short check). Unconfirmed rows hold up starting and finalising independent validations.
+export const validatorRuleAcks = pgTable('validator_rule_acks', {
+  email: text('email').notNull(),
+  changeId: text('change_id').notNull(),
+  toldAt: timestamp('told_at', { withTimezone: true }).notNull(),
+  confirmedAt: timestamp('confirmed_at', { withTimezone: true }),
+}, (t) => [primaryKey({ columns: [t.email, t.changeId] })])
 
 // An organisation's opt-in directory listing (off by default). Name, country
 // and sector come from `organizations`; never scores, evidence or comments.
@@ -613,6 +626,7 @@ export const validationEngagements = pgTable(
     validatorFirmId: text('validator_firm_id').references(() => firms.id, { onDelete: 'set null' }),
     // Lead validator when engaged as an individual rather than through a firm.
     validatorEmail: text('validator_email'),
+    // The reviewing funder (funder_review), or the funder that commissioned an independent validation (created_by_side 'funder').
     funderFirmId: text('funder_firm_id').references(() => firms.id, { onDelete: 'set null' }),
     // Each: 'pending' | 'accepted' | 'declined' | 'not_required'
     orgStatus: text('org_status').notNull().default('pending'),
@@ -756,8 +770,16 @@ export const validationScores = pgTable(
     // The seven control checks behind the score (src/lib/controlChecks.ts): design, authorisation, systemSupport,
     // operating, traceability, adequacy, sustainability → 'yes' | 'no' | 'not_tested'. They cap the score.
     checks: jsonb('checks').$type<Record<string, string>>().notNull().default({}),
-    // 'scored' | 'not_evidenced' (recorded as 0; never confirms a level; listed as an evidence limitation).
+    // 'scored' | 'not_evidenced' (recorded as 0; never confirms a level; listed as an evidence limitation)
+    // | 'not_applicable' (recorded as 0 but left out of every calculation; `comment` holds the reason).
     result: text('result').notNull().default('scored'),
+    // The Lead who agreed a 'not_applicable' (never the person who marked it). Cleared whenever the row is saved again.
+    naApprovedBy: text('na_approved_by'),
+    naApprovedAt: timestamp('na_approved_at', { withTimezone: true }),
+    // The validator's class for a finding (src/lib/controlChecks.ts): 'deficiency' | 'significant_deficiency' | 'material_weakness'. Null = none.
+    deficiency: text('deficiency'),
+    // The sample tested for this indicator, when one was (src/lib/controlChecks.ts Sampling). Null = no sample recorded.
+    sampling: jsonb('sampling').$type<{ population: number; sample: number; method: string; exceptions: number }>(),
   },
   (t) => [primaryKey({ columns: [t.reviewId, t.indicatorId] })],
 )

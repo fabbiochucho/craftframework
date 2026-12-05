@@ -1,5 +1,5 @@
 import type { Config } from '@netlify/functions'
-import { and, desc, eq, inArray, ne, or } from 'drizzle-orm'
+import { and, desc, eq, inArray, ne, or, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
 import {
@@ -9,6 +9,9 @@ import {
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import { canAccessOrg, resolveCaller, forbidden, tenantOrgId, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
+
+// An email address, in a form both Postgres and JavaScript read the same way.
+const EMAIL_RE = '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}'
 
 const orgFieldsSchema = z.object({
   id: z.string().trim().max(200).optional(),
@@ -148,14 +151,25 @@ const handleRequest = async (req: Request) => {
       await db.delete(assessmentRevisions).where(and(eq(assessmentRevisions.orgId, id), ne(assessmentRevisions.source, 'workspace')))
       await db.delete(capacityActions).where(eq(capacityActions.orgId, id))
       await db.delete(complianceItems).where(eq(complianceItems.orgId, id))
-      await db.delete(auditLogs).where(eq(auditLogs.orgId, id))
+      // The audit trail outlives the institution, without its people: entries about it, or made by its people, stay,
+      // with those people shown as "removed person", every email address in the text removed, and the recorded
+      // before/after values dropped. Other actors (CRAFT admins, validators) keep their names: their accounts remain.
+      // Must run before the users are deleted. ponytail: redacts emails only; names typed into free text stay.
+      const [contact] = await db.select({ email: organizations.email }).from(organizations).where(eq(organizations.id, id))
+      const people = [...(await db.select({ email: users.email }).from(users).where(eq(users.orgId, id))).map((u) => u.email), contact?.email].filter((e): e is string => !!e)
+      const theirs = people.length ? inArray(auditLogs.actor, people) : sql`false`
+      const noEmail = (col: typeof auditLogs.action | typeof auditLogs.target | typeof auditLogs.orgId) => sql<string>`regexp_replace(${col}, ${EMAIL_RE}, '[removed]', 'g')`
+      await db.update(auditLogs).set({
+        actor: sql<string>`CASE WHEN ${theirs} THEN 'removed person' ELSE ${auditLogs.actor} END`,
+        action: noEmail(auditLogs.action), target: noEmail(auditLogs.target), orgId: noEmail(auditLogs.orgId), before: null, after: null,
+      }).where(or(eq(auditLogs.orgId, id), theirs))
       await db.delete(accessGrants).where(eq(accessGrants.orgId, id))
       await db.delete(users).where(eq(users.orgId, id))
       // Also the workspace state and network memberships kept under this institution's id.
       await db.delete(legacyWorkspaceState).where(eq(legacyWorkspaceState.orgId, id))
       await db.delete(networkMembers).where(eq(networkMembers.orgId, id))
       await db.delete(organizations).where(eq(organizations.id, id))
-      await db.insert(auditLogs).values({ actor: caller.email, action: 'Deleted institution', target: id, category: 'Config' })
+      await db.insert(auditLogs).values({ actor: caller.email, action: 'Deleted institution', target: id.replace(new RegExp(EMAIL_RE, 'g'), '[removed]'), category: 'Config' })
       return Response.json({ ok: true })
     }
 

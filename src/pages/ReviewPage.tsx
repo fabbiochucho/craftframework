@@ -3,7 +3,7 @@ import { Link } from '@tanstack/react-router'
 import { ClipboardCheck } from 'lucide-react'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '../components/ui'
 import { METHOD_LABEL, METHODS, OUTCOME_LABEL, OUTCOMES, SUFFICIENCY, type Method, type Outcome } from '../lib/validationReview'
-import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, isComplete, scoreCap, scoreProblem, type CheckValue, type ControlChecks, type ScoreResult } from '../lib/controlChecks'
+import { CHECK_LABEL, CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, DEFICIENCY_LABEL, parseSampling, samplingText, type Sampling, isComplete, isFinding, riskBand, scoreCap, scoreProblem, suggestedDeficiency, type CheckValue, type ControlChecks, type DeficiencyClass, type ScoreResult } from '../lib/controlChecks'
 import { FOLLOW_UP_LABEL, FOLLOW_UP_MODES } from '../lib/validationLifecycle'
 import { methodologyById, methodologyConclusion, reportFindings } from '../lib/methodologies'
 import { scopeText, type EngagementScope } from '../lib/engagements'
@@ -16,7 +16,8 @@ type Row = {
   id: string; framework?: string; level: number; domain: string; question: string; self: number | null; validator: number | null; delta: number | null; optimismBias: number | null
   sufficiency?: string | null; comment?: string; evidenceRef?: string; orgResponse?: string; negotiated?: number | null; updatedAt?: string | null
   paperCap?: { negotiated: number; capped: number; message: string } | null; final?: number | null; evidence?: LinkedEvidence[]
-  result?: ScoreResult | null; checks?: ControlChecks
+  result?: ScoreResult | null; checks?: ControlChecks; deficiency?: DeficiencyClass | null
+  naApproved?: boolean; naNeedsApproval?: boolean; naMine?: boolean; sampling?: Sampling | null
 }
 type LinkedEvidence = {
   indicatorId: string; evidenceId: number; name: string; documentType: string; sha256: string | null; linkedAt: string
@@ -192,14 +193,24 @@ function Setup({ v, call }: { v: View; act: Act; call: Call }) {
   )
 }
 
-function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: string; debrief: boolean; lead: boolean; act: Act; call: Call }) {
+// The four sampling fields as the API takes them: nothing when all are blank, numbers otherwise (the server checks them).
+const samplingOf = (x: { pop: string; smp: string; how: string; exc: string }) =>
+  x.pop === '' && x.smp === '' && x.how.trim() === '' && x.exc === '' ? null : { population: Number(x.pop), sample: Number(x.smp), method: x.how, exceptions: x.exc === '' ? 0 : Number(x.exc) }
+
+const NA_REASON = 'Give the reason this indicator does not apply to the organisation.'
+
+function IndicatorRow({ r, reviewId, debrief, lead, act, call }: { r: Row; reviewId: string; debrief: boolean; lead: boolean; act: Act; call: Call }) {
   const draft = useAssessmentAutosave({
-    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks },
-    validate: x => x.score === '' ? 'Choose a score to save.' : scoreProblem(x.result, x.result === 'not_evidenced' ? 0 : Number(x.score), x.checks),
-    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'not_evidenced' ? 0 : Number(x.score), sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, ...(x.result === 'scored' ? { checks: x.checks } : {}) })(),
+    key: `review:${reviewId}:${r.id}`, initial: { score: r.validator == null ? '' : String(r.validator), suff: r.sufficiency ?? 'sufficient', comment: r.comment ?? '', ref: r.evidenceRef ?? '', result: (r.result ?? 'scored') as ScoreResult, checks: (r.checks ?? {}) as ControlChecks, deficiency: (r.deficiency ?? '') as DeficiencyClass | '',
+      // Sample tested: blank fields mean no sample was recorded.
+      pop: r.sampling ? String(r.sampling.population) : '', smp: r.sampling ? String(r.sampling.sample) : '', how: r.sampling?.method ?? '', exc: r.sampling ? String(r.sampling.exceptions) : '' },
+    validate: x => x.score === '' ? 'Choose a score to save.' : x.result === 'not_applicable' && !x.comment.trim() ? NA_REASON : scoreProblem(x.result, x.result === 'scored' ? Number(x.score) : 0, x.checks),
+    write: x => call(`/scores/${r.id}`, 'PUT', { score: x.result === 'scored' ? Number(x.score) : 0, sufficiency: x.suff, comment: x.comment, evidenceRef: x.ref, result: x.result, deficiency: x.deficiency || null, ...(x.result === 'scored' ? { checks: x.checks, sampling: samplingOf(x) } : {}) })(),
   })
-  const { score, suff, comment, ref, result, checks } = draft.value
-  const setScore = (score: string) => draft.setValue(x => ({ ...x, score }))
+  const { score, suff, comment, ref, result, checks, deficiency, pop, smp, how, exc } = draft.value
+  const samplingProblem = result === 'scored' ? parseSampling(samplingOf(draft.value)) : null
+  // Choosing a score proposes the class its risk band suggests; the validator can change it.
+  const setScore = (score: string) => draft.setValue(x => ({ ...x, score, deficiency: score === '' ? '' : suggestedDeficiency(Number(score)) ?? '' }))
   const setSuff = (suff: string) => draft.setValue(x => ({ ...x, suff }))
   const setComment = (comment: string) => draft.setValue(x => ({ ...x, comment }))
   const setRef = (ref: string) => draft.setValue(x => ({ ...x, ref }))
@@ -213,7 +224,7 @@ function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: 
   const setNeg = negotiated.setValue
   const scores = [0, 1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))
   const cap = isComplete(checks) ? scoreCap(checks) : null
-  const problem = score === '' ? null : scoreProblem(result, result === 'not_evidenced' ? 0 : Number(score), checks)
+  const problem = score === '' ? null : result === 'not_applicable' && !comment.trim() ? NA_REASON : scoreProblem(result, result === 'scored' ? Number(score) : 0, checks)
   return (
     <div className="space-y-2 border-b border-slate-100 pb-4 last:border-0">
       <p className="text-sm font-medium text-slate-800"><span className="font-mono text-xs text-slate-500">{r.id}</span> {r.question}</p>
@@ -223,9 +234,17 @@ function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: 
       </p>
       <EvidenceList items={r.evidence ?? []} />
       <div className="flex flex-wrap items-end gap-3">
-        <div className="w-44"><Select label="Result" options={[{ value: 'scored', label: 'Scored' }, { value: 'not_evidenced', label: 'Not evidenced' }]} value={result}
-          onChange={(v) => { setResult(v as ScoreResult); if (v === 'not_evidenced') setScore('0') }} /></div>
+        <div className="w-44"><Select label="Result" options={[{ value: 'scored', label: 'Scored' }, { value: 'not_evidenced', label: 'Not evidenced' }, { value: 'not_applicable', label: 'Not applicable' }]} value={result}
+          onChange={(v) => { if (v !== 'scored') setScore('0'); setResult(v as ScoreResult) }} /></div>
         {result === 'not_evidenced' && <p className="pb-2 text-xs text-amber-700">Recorded as 0. It cannot confirm a level and must be named in a qualification.</p>}
+        {result === 'not_applicable' && <p className="pb-2 text-xs text-amber-700">Left out of the validated level and every index band. Give the reason in the comment; it appears in the report. A Lead who did not mark it must agree, unless the team has no other Lead.</p>}
+        {r.result === 'not_applicable' && result === 'not_applicable' && (
+          r.naNeedsApproval
+            ? (lead && !r.naMine
+                ? <Button size="sm" variant="outline" onClick={() => void act(call(`/scores/${r.id}/approve-na`, 'POST'), 'Agreed as not applicable')}>Agree: not applicable</Button>
+                : <p className="pb-2 text-xs font-medium text-amber-800">Waiting for a Lead who did not mark it to agree.</p>)
+            : <p className="pb-2 text-xs text-slate-600">{r.naApproved ? 'Agreed by a second Lead.' : 'Stands on the marking Lead’s decision; the report will say it was not second-checked.'}</p>
+        )}
       </div>
       {result === 'scored' && (
         <fieldset className="rounded-lg border border-slate-200 p-3">
@@ -246,12 +265,31 @@ function IndicatorRow({ r, reviewId, debrief, lead, call }: { r: Row; reviewId: 
         </fieldset>
       )}
       <div className="grid gap-2 sm:grid-cols-[6rem_12rem_1fr_1fr_auto] sm:items-end">
-        <Select label="Your score" placeholder="–" options={result === 'not_evidenced' ? [{ value: '0', label: '0' }] : scores} value={score} onChange={setScore} />
+        <Select label="Your score" placeholder="–" options={result !== 'scored' ? [{ value: '0', label: '0' }] : scores} value={score} onChange={setScore} />
         <Select label="Evidence" options={SUFFICIENCY.map((x) => ({ value: x, label: SUFF_LABEL[x] }))} value={suff} onChange={setSuff} />
         <Input label="Comment" maxLength={4000} value={comment} onChange={(e) => setComment(e.target.value)} />
         <Input label="Evidence reference" maxLength={1000} value={ref} onChange={(e) => setRef(e.target.value)} />
-        <Button size="sm" disabled={score === '' || !!problem} onClick={() => void draft.save()}>Save</Button>
+        <Button size="sm" disabled={score === '' || !!problem || typeof samplingProblem === 'string'} onClick={() => void draft.save()}>Save</Button>
       </div>
+      {score !== '' && result !== 'not_applicable' && isFinding(Number(score)) && (
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="w-56"><Select label="Finding class" placeholder="Not classed" options={DEFICIENCY_CLASSES.map((c) => ({ value: c, label: DEFICIENCY_LABEL[c] }))} value={deficiency}
+            onChange={(v) => draft.setValue(x => ({ ...x, deficiency: v as DeficiencyClass | '' }))} /></div>
+          <p className="pb-2 text-xs text-slate-500">Risk band from the score: <b>{riskBand(Number(score))}</b>. The class is your judgement of how serious the finding is for this organisation.</p>
+        </div>
+      )}
+      {result === 'scored' && (
+        <details className="text-sm" open={!!r.sampling}>
+          <summary className="cursor-pointer text-xs font-semibold text-slate-600">Sample tested (optional)</summary>
+          <div className="mt-2 grid gap-2 sm:grid-cols-[8rem_8rem_1fr_8rem]">
+            <Input label="Population" type="number" min={1} value={pop} onChange={(e) => draft.setValue(x => ({ ...x, pop: e.target.value }))} />
+            <Input label="Sample size" type="number" min={1} value={smp} onChange={(e) => draft.setValue(x => ({ ...x, smp: e.target.value }))} />
+            <Input label="How it was picked" maxLength={300} value={how} onChange={(e) => draft.setValue(x => ({ ...x, how: e.target.value }))} placeholder="e.g. random, two per month" />
+            <Input label="Exceptions" type="number" min={0} value={exc} onChange={(e) => draft.setValue(x => ({ ...x, exc: e.target.value }))} />
+          </div>
+          {typeof samplingProblem === 'string' && <p className="mt-1 text-xs text-rose-700" role="alert">{samplingProblem}</p>}
+        </details>
+      )}
       <AutosaveStatus draft={draft} savedAt={r.updatedAt} />
       {problem && <p className="text-xs text-rose-700" role="alert">{problem}</p>}
       {debrief && (
@@ -441,13 +479,15 @@ function EngagementReport({ s }: { s: any }) {
   const m = methodologyById(scope.methodology)
   const rows = (s.indicators ?? []) as Array<{
     id: string; domain: string; final: number | null; self?: number | null; paperCap?: unknown; evidence?: unknown[]
-    sufficiency?: string | null; comment?: string; orgResponse?: string; qualifications?: string[]
+    sufficiency?: string | null; comment?: string; orgResponse?: string; qualifications?: string[]; deficiency?: DeficiencyClass | null
+    notApplicable?: { reason: string; secondChecked: boolean } | null; sampling?: Sampling | null
   }>
   // A finding: the validator wrote one, the evidence fell short, the final score is below the self-assessment, or a
   // qualification names the indicator. Each comes with the organisation's debrief response (its management response).
-  const findings = reportFindings(rows)
+  const findings = reportFindings(rows.filter((i) => !i.notApplicable))
   const result = m ? methodologyConclusion(m, rows.map((i) => ({ domain: i.domain, final: i.final }))) : null
-  const unscored = rows.filter((i) => i.final == null)
+  const notApplicable = rows.filter((i) => i.notApplicable)
+  const unscored = rows.filter((i) => i.final == null && !i.notApplicable)
   const capped = rows.filter((i) => i.paperCap)
   const linked = rows.reduce((n, i) => n + (i.evidence?.length ?? 0), 0)
   return (
@@ -466,6 +506,13 @@ function EngagementReport({ s }: { s: any }) {
         <div><p className="font-medium text-slate-900">Limitations</p>
           <ul className="list-disc pl-5">
             <li>{unscored.length ? `${unscored.length} indicator(s) in scope have no final score: ${unscored.map((i) => i.id).join(', ')}.` : 'Every indicator in scope has a final score.'}</li>
+            {notApplicable.length > 0 && (
+              <li>{notApplicable.length} indicator(s) were judged not applicable to this organisation and left out of the result:
+                <ul className="ml-4 list-disc">{notApplicable.map((i) => (
+                  <li key={i.id}><span className="font-mono">{i.id}</span> {i.domain}: {i.notApplicable!.reason} ({i.notApplicable!.secondChecked ? 'agreed by a second Lead' : 'not second-checked: the team had no other Lead'})</li>
+                ))}</ul>
+              </li>
+            )}
             <li>{capped.length ? `${capped.length} score(s) were capped for insufficient evidence.` : 'No score was capped for insufficient evidence.'}</li>
             {result && result.missingDomains.length > 0 && <li>Methodology domains not covered by this scope: {result.missingDomains.join(', ')}.</li>}
             {s.qualifications.length > 0 && <li>{s.qualifications.length} qualification(s) form part of the conclusion (below).</li>}
@@ -473,13 +520,14 @@ function EngagementReport({ s }: { s: any }) {
         <div><p className="font-medium text-slate-900">Findings and management response</p>
           {findings.length === 0 ? <p>No findings: every indicator in scope met the self-assessed score with sufficient evidence.</p> : (
             <table className="mt-1 w-full text-left text-xs">
-              <thead><tr className="text-slate-500"><th className="py-1 pr-2">Indicator</th><th className="pr-2">Self → final</th><th className="pr-2">Evidence</th><th className="pr-2">Finding</th><th>Management response</th></tr></thead>
+              <thead><tr className="text-slate-500"><th className="py-1 pr-2">Indicator</th><th className="pr-2">Self → final</th><th className="pr-2">Evidence</th><th className="pr-2">Class</th><th className="pr-2">Finding</th><th>Management response</th></tr></thead>
               <tbody>{findings.map((i) => (
                 <tr key={i.id} className="border-t border-slate-100 align-top">
                   <td className="py-1 pr-2"><span className="font-mono">{i.id}</span> {i.domain}</td>
                   <td className="pr-2 tabular-nums">{i.self ?? '—'} → {i.final ?? '—'}</td>
                   <td className="pr-2">{i.sufficiency ? SUFF_LABEL[i.sufficiency] ?? i.sufficiency : '—'}</td>
-                  <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}</td>
+                  <td className="pr-2">{i.deficiency ? DEFICIENCY_LABEL[i.deficiency] : '—'}{i.final != null && isFinding(i.final) ? <span className="block text-slate-500">{riskBand(i.final)} risk</span> : null}</td>
+                  <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}{i.sampling ? <span className="block text-slate-500">Sample: {samplingText(i.sampling)}</span> : null}</td>
                   <td>{i.orgResponse || <span className="text-slate-400">No response recorded</span>}</td>
                 </tr>
               ))}</tbody>

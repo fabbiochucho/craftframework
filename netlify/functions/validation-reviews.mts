@@ -23,8 +23,9 @@ import { ensureStatement } from '../lib/public-validation.js'
 import { loadModuleProfile, loadScopeSelfScores } from '../lib/validator-quality.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import type { ModuleProfile } from '../../src/lib/foundationModules.js'
-import { CHECK_VALUES, CONTROL_CHECKS, RESULTS, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
+import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, naNeedsApproval, parseSampling, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
 import { recordStatusHistory, sendDebriefNotice, syncCheckpoints } from '../lib/validation-lifecycle.js'
+import { ruleChangeBlock } from '../lib/rule-changes.js'
 import {
   allInScope, canonicalJson, isPrimaryFramework, cappedNegotiated, cleanScores, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indexResults, indicatorsInScope, levelConfirmations, levelsAchieved,
   METHODS, scopeIndices, OUTCOMES, paperCaps, SUFFICIENCY, supportsRung, trustDeltaWithCaps, type Outcome, type PaperCap, type Sufficiency,
@@ -66,6 +67,8 @@ const scoreSchema = z.object({
   comment: z.string().max(4000).optional(),
   evidenceRef: z.string().max(1000).optional(),
   result: z.enum(RESULTS).optional(),
+  deficiency: z.enum(DEFICIENCY_CLASSES).nullable().optional(),
+  sampling: z.unknown().optional(),
   checks: z.object(Object.fromEntries(CONTROL_CHECKS.map((c) => [c.key, z.enum(CHECK_VALUES).optional()]))).strict().optional(),
 })
 const responseSchema = z.object({ response: z.string().trim().min(1).max(4000) })
@@ -224,16 +227,21 @@ const handleRequest = async (req: Request) => {
       const checks = (p.data.checks ?? {}) as ControlChecks
       const problem = scoreProblem(result, p.data.score, checks)
       if (problem) return bad(problem)
+      const sampling = parseSampling(p.data.sampling)
+      if (typeof sampling === 'string') return bad(sampling)
+      if (result === 'not_applicable' && !p.data.comment?.trim()) return bad('Give the reason this indicator does not apply to the organisation')
       const r = await ensure()
       return await locked(r.id, async (tx, row) => {
         if (row.status === 'finalised') return conflict('This review is finalised')
         const [old] = await tx.select({ score: validationScores.score }).from(validationScores)
           .where(and(eq(validationScores.reviewId, row.id), eq(validationScores.indicatorId, who)))
-        const set = { score: p.data.score, sufficiency: p.data.sufficiency, comment: p.data.comment ?? '', evidenceRef: p.data.evidenceRef ?? '', scoredBy: caller.email, updatedAt: new Date(), result, checks: result === 'not_evidenced' ? {} : checks }
+        const set = { score: p.data.score, sufficiency: p.data.sufficiency, comment: p.data.comment ?? '', evidenceRef: p.data.evidenceRef ?? '', scoredBy: caller.email, updatedAt: new Date(), result, checks: result === 'scored' ? checks : {}, deficiency: result !== 'not_applicable' && isFinding(p.data.score) ? p.data.deficiency ?? null : null,
+          // Any change to the row needs agreeing afresh.
+          naApprovedBy: null, naApprovedAt: null, sampling: result === 'scored' ? sampling : null }
         await tx.insert(validationScores).values({ reviewId: row.id, indicatorId: who, ...set })
           .onConflictDoUpdate({ target: [validationScores.reviewId, validationScores.indicatorId], set })
         await tx.update(validationReviews).set({ updatedAt: set.updatedAt }).where(eq(validationReviews.id, row.id))
-        await tx.insert(auditLogs).values({ actor: caller.email, action: `scored ${who}: ${old ? old.score : '—'} → ${result === 'not_evidenced' ? 'not evidenced' : p.data.score} (${p.data.sufficiency})`, target: row.id, category: 'Validation', orgId: e.orgId })
+        await tx.insert(auditLogs).values({ actor: caller.email, action: `scored ${who}: ${old ? old.score : '—'} → ${result === 'not_evidenced' ? 'not evidenced' : result === 'not_applicable' ? 'not applicable' : p.data.score} (${p.data.sufficiency})`, target: row.id, category: 'Validation', orgId: e.orgId })
         await archiveAssessment(tx, { source: 'review', orgId: e.orgId, assessmentId: id, recordKey: who, period: row.fieldworkStart && row.fieldworkEnd ? `${row.fieldworkStart} to ${row.fieldworkEnd}` : null, actor: caller.email, snapshot: set, savedAt: set.updatedAt })
         return json({ ok: true, savedAt: set.updatedAt.toISOString() })
       })
@@ -242,10 +250,26 @@ const handleRequest = async (req: Request) => {
     // Lead-only controls.
     if (!ctx.lead) return forbidden()
 
+    if (req.method === 'POST' && sub === 'scores' && who && extra === 'approve-na') {
+      const r = await ensure()
+      return await locked(r.id, async (tx, row) => {
+        if (row.status === 'finalised') return conflict('This review is finalised')
+        const mine = and(eq(validationScores.reviewId, row.id), eq(validationScores.indicatorId, who))
+        const [sc] = await tx.select().from(validationScores).where(mine)
+        if (!sc || sc.result !== 'not_applicable') return bad('This indicator is not marked not applicable')
+        if (sc.scoredBy === caller.email) return conflict('A Lead who did not mark it must agree a "not applicable"')
+        await tx.update(validationScores).set({ naApprovedBy: caller.email, naApprovedAt: new Date() }).where(mine)
+        await tx.insert(auditLogs).values({ actor: caller.email, action: `agreed not applicable: ${who}`, target: row.id, category: 'Validation', orgId: e.orgId })
+        return json({ ok: true })
+      })
+    }
+
     if (req.method === 'PUT' && sub === 'setup' && !who) {
       const p = setupSchema.safeParse(await readBody())
       if (!p.success) return bad('A method and fieldwork dates (YYYY-MM-DD) are required')
       if (p.data.fieldworkEnd < p.data.fieldworkStart) return bad('Fieldwork cannot end before it starts')
+      // A validator told of a rule change confirms it before starting or finalising another independent validation.
+      if (e.type === 'independent_validation') { const hold = await ruleChangeBlock(caller.email); if (hold) return conflict(hold) }
       const r = await ensure()
       return await locked(r.id, async (tx, row) => {
         if (row.status === 'finalised') return conflict('This review is finalised')
@@ -320,6 +344,8 @@ const handleRequest = async (req: Request) => {
     if (req.method === 'POST' && sub === 'finalise' && !who) {
       const p = finaliseSchema.safeParse(await readBody())
       if (!p.success) return bad('Choose an outcome')
+      // A validator told of a rule change confirms it before starting or finalising another independent validation.
+      if (e.type === 'independent_validation') { const hold = await ruleChangeBlock(caller.email); if (hold) return conflict(hold) }
       const r = await ensure()
       // Every validator named on the record must hold the specialisms its indices need at the moment it is frozen.
       if (e.type === 'independent_validation') {
@@ -335,13 +361,12 @@ const handleRequest = async (req: Request) => {
           tx.select().from(validationDebriefs).where(eq(validationDebriefs.reviewId, row.id)),
           tx.select().from(validationQualifications).where(eq(validationQualifications.reviewId, row.id)),
         ])
-        const validatorScores = Object.fromEntries(scoreRows.filter((s) => ids.has(s.indicatorId)).map((s) => [s.indicatorId, s.score]))
-        const negotiated = Object.fromEntries(debriefRows.filter((d) => d.negotiatedScore != null && ids.has(d.indicatorId)).map((d) => [d.indicatorId, d.negotiatedScore as number]))
+        const { na, validatorScores, negotiated } = scoresOf(scoreRows, debriefRows, ids)
         const quals = qualRows.map((q) => ({ id: q.id, text: q.text, indicatorIds: q.indicatorIds }))
         const sufficiency = sufficiencyOf(scoreRows, ids)
         const problems = finalisationProblems({
           fw, scope, validatorScores, negotiated, sufficiency, method: row.method as never, fieldworkStart: row.fieldworkStart, fieldworkEnd: row.fieldworkEnd,
-          outcome: p.data.outcome, qualifications: quals, profile: ctx.profile, checks: checksOf(scoreRows, ids),
+          outcome: p.data.outcome, qualifications: quals, profile: ctx.profile, checks: checksOf(scoreRows, ids), notApplicable: naMarks(scoreRows), leads: leadsOf(members),
         })
         if (problems.length) return bad('This review cannot be finalised yet', { problems })
 
@@ -350,14 +375,14 @@ const handleRequest = async (req: Request) => {
         const caps = paperCaps(negotiated, sufficiency)
         const final = finalScores(validatorScores, cappedNegotiated(negotiated, caps))
         // Only a scope that includes level 1 yields a rung; a partial scope records the levels it confirmed instead.
-        const rung = supportsRung(scope) ? impliedRung(fw, final, scope) : 0
+        const rung = supportsRung(scope) ? impliedRung(fw, final, scope, na) : 0
         const evidenceLinks = await tx.select().from(validationEvidenceLinks).where(eq(validationEvidenceLinks.engagementId, id))
         const choice = p.data.validityMonths != null ? { months: p.data.validityMonths, reason: p.data.validityReason ?? '' } : null
         const validityIssues = validityProblems(p.data.outcome, rung, choice)
         if (validityIssues.length) return bad('This review cannot be finalised yet', { problems: validityIssues })
-        const achieved = levelsAchieved(fw, final, scope)
+        const achieved = levelsAchieved(fw, final, scope, na)
         const now = new Date()
-        const snapshot = JSON.parse(JSON.stringify(await buildSnapshot({ profile: ctx.profile, e, members, fw, scope, row, scoreRows, debriefRows, quals, self, final, validatorScores, negotiated, caps, evidenceLinks, rung, achieved, outcome: p.data.outcome, summary: p.data.summary ?? '', finalisedAt: now, finalisedByEmail: caller.email })))
+        const snapshot = JSON.parse(JSON.stringify(await buildSnapshot({ na, profile: ctx.profile, e, members, fw, scope, row, scoreRows, debriefRows, quals, self, final, validatorScores, negotiated, caps, evidenceLinks, rung, achieved, outcome: p.data.outcome, summary: p.data.summary ?? '', finalisedAt: now, finalisedByEmail: caller.email })))
         // Hash the JSON-typed form: it is what Postgres stores, so anyone can re-hash the stored snapshot.
         const sha = createHash('sha256').update(canonicalJson(snapshot)).digest('hex')
         await tx.update(validationReviews).set({
@@ -370,7 +395,7 @@ const handleRequest = async (req: Request) => {
           // The issued validation: validity, follow-up schedule, and the indicators a follow-up re-checks
           // (the qualified ones plus those holding back the next rung). It supersedes the previous current one.
           const issued = issuedValidity(p.data.outcome, now, choice?.months)
-          const tracked = [...new Set([...quals.flatMap((q) => q.indicatorIds), ...fw.blocking(cleanScores(final, ids)), ...scopeIndices(scope).flatMap((f) => f.blocking(cleanScores(final, ids)))])]
+          const tracked = [...new Set([...quals.flatMap((q) => q.indicatorIds), ...fw.blocking(cleanScores(final, ids), na), ...scopeIndices(scope).flatMap((f) => f.blocking(cleanScores(final, ids)))])]
           issuedId = `val_${crypto.randomUUID()}`
           const previous = await tx.select({ id: validations.id }).from(validations)
             .where(and(eq(validations.orgId, e.orgId), eq(validations.framework, fw.key), eq(validations.status, 'current')))
@@ -442,8 +467,7 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
   ]) : [[], [], []]
   if (ctx.reviewer) {
     const self = await selfScores(e.orgId, fw.scoresKey, ids)
-    const validatorScores = Object.fromEntries(scoreRows.filter((s) => ids.has(s.indicatorId)).map((s) => [s.indicatorId, s.score]))
-    const negotiated = Object.fromEntries(debriefRows.filter((d) => d.negotiatedScore != null && ids.has(d.indicatorId)).map((d) => [d.indicatorId, d.negotiatedScore as number]))
+    const { na, validatorScores, negotiated } = scoresOf(scoreRows, debriefRows, ids)
     const quals = qualRows.map((q) => ({ id: q.id, text: q.text, indicatorIds: q.indicatorIds }))
     const sufficiency = sufficiencyOf(scoreRows, ids)
     const caps = paperCaps(negotiated, sufficiency)
@@ -452,26 +476,27 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
     const rows = trustDeltaWithCaps(fw, scope, self, validatorScores, negotiated, sufficiency, ctx.profile).map((t) => {
       const s = scoreRows.find((x) => x.indicatorId === t.id)
       const d = debriefRows.find((x) => x.indicatorId === t.id)
-      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {} }
+      return { ...t, updatedAt: s?.updatedAt ?? null, sufficiency: s?.sufficiency ?? null, comment: s?.comment ?? '', evidenceRef: s?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '', evidence: evidence.filter((x) => x.indicatorId === t.id), result: s?.result ?? null, checks: s?.checks ?? {}, deficiency: s?.deficiency ?? null, sampling: s?.sampling ?? null,
+        // Not applicable: whether a Lead other than the person who marked it still has to agree, and whether this caller can.
+        naApproved: !!s?.naApprovedBy, naNeedsApproval: s?.result === 'not_applicable' && naNeedsApproval(s.scoredBy, s.naApprovedBy, leadsOf(ctx.members)), naMine: s?.scoredBy === ctx.me!.email }
     })
-    const problems = finalisationProblems({ fw, scope, validatorScores, negotiated, sufficiency, method: (review?.method ?? null) as never, fieldworkStart: review?.fieldworkStart ?? null, fieldworkEnd: review?.fieldworkEnd ?? null, outcome: null, qualifications: quals, profile: ctx.profile, checks: checksOf(scoreRows, ids) })
+    const problems = finalisationProblems({ fw, scope, validatorScores, negotiated, sufficiency, method: (review?.method ?? null) as never, fieldworkStart: review?.fieldworkStart ?? null, fieldworkEnd: review?.fieldworkEnd ?? null, outcome: null, qualifications: quals, profile: ctx.profile, checks: checksOf(scoreRows, ids), notApplicable: naMarks(scoreRows), leads: leadsOf(ctx.members) })
       .filter((x) => x !== 'Choose an outcome')
     return {
       ...base, status: review?.status ?? 'draft', lead: ctx.lead, method: review?.method ?? null, fieldworkStart: review?.fieldworkStart ?? null, fieldworkEnd: review?.fieldworkEnd ?? null,
       levels: fw.levels, rows, qualifications: quals, problems,
       partialScope: !supportsRung(scope),
-      rungs: supportsRung(scope) ? { self: impliedRung(fw, self, scope), validator: impliedRung(fw, finalScores(validatorScores, cappedNegotiated(negotiated, caps)), scope) } : null,
-      confirmedLevels: supportsRung(scope) ? null : levelConfirmations(fw, finalScores(validatorScores, cappedNegotiated(negotiated, caps)), scope),
+      rungs: supportsRung(scope) ? { self: impliedRung(fw, self, scope), validator: impliedRung(fw, finalScores(validatorScores, cappedNegotiated(negotiated, caps)), scope, na) } : null,
+      confirmedLevels: supportsRung(scope) ? null : levelConfirmations(fw, finalScores(validatorScores, cappedNegotiated(negotiated, caps)), scope, na),
       // The band each index would get on the scores so far (a preview for the team; final at freeze).
       indexBands: indexResults(scope, finalScores(validatorScores, cappedNegotiated(negotiated, caps)), ctx.profile),
-      scored: Object.keys(validatorScores).length, total: ids.size,
+      scored: Object.keys(validatorScores).length + na.size, total: ids.size,
     }
   }
   // The organisation sees nothing of the validator's work until the debrief opens.
   if (review?.status === 'debrief') {
     const self = await selfScores(e.orgId, fw.scoresKey, ids)
-    const validatorScores = Object.fromEntries(scoreRows.filter((s) => ids.has(s.indicatorId)).map((s) => [s.indicatorId, s.score]))
-    const negotiated = Object.fromEntries(debriefRows.filter((d) => d.negotiatedScore != null && ids.has(d.indicatorId)).map((d) => [d.indicatorId, d.negotiatedScore as number]))
+    const { validatorScores, negotiated } = scoresOf(scoreRows, debriefRows, ids)
     const evidence = await linkedEvidence(e.id)
     return {
       ...base, status: 'debrief', method: review.method, fieldworkStart: review.fieldworkStart, fieldworkEnd: review.fieldworkEnd, levels: fw.levels,
@@ -479,13 +504,28 @@ async function view(ctx: Ctx, fw: (typeof FRAMEWORKS)[string], scope: Engagement
       rows: trustDeltaWithCaps(fw, scope, self, validatorScores, negotiated, sufficiencyOf(scoreRows, ids), ctx.profile).map((t) => {
         const s = scoreRows.find((x) => x.indicatorId === t.id)
         const d = debriefRows.find((x) => x.indicatorId === t.id)
-        return { ...t, comment: s?.comment ?? '', orgResponse: d?.orgResponse ?? '' }
+        return { ...t, comment: s?.comment ?? '', orgResponse: d?.orgResponse ?? '', deficiency: s?.deficiency ?? null, result: s?.result ?? null }
       }),
     }
   }
   // Before the debrief the organisation sees only the evidence it has linked.
   return { ...base, status: review ? 'in_progress' : 'not_started', ...(ctx.org ? { indicators: allInScope(fw, scope, ctx.profile), evidence: await linkedEvidence(e.id) } : {}) }
 }
+
+/** A review's scores as every calculation sees them: indicators marked not applicable are in neither map. */
+function scoresOf(scoreRows: Array<{ indicatorId: string; score: number; result: string }>, debriefRows: Array<{ indicatorId: string; negotiatedScore: number | null }>, ids: Set<string>) {
+  const na = new Set(scoreRows.filter((s) => ids.has(s.indicatorId) && s.result === 'not_applicable').map((s) => s.indicatorId))
+  const live = (id: string) => ids.has(id) && !na.has(id)
+  return {
+    na,
+    validatorScores: Object.fromEntries(scoreRows.filter((s) => live(s.indicatorId)).map((s) => [s.indicatorId, s.score])),
+    negotiated: Object.fromEntries(debriefRows.filter((d) => d.negotiatedScore != null && live(d.indicatorId)).map((d) => [d.indicatorId, d.negotiatedScore as number])),
+  }
+}
+/** Who marked each not-applicable indicator and which Lead agreed it. */
+const naMarks = (scoreRows: Array<{ indicatorId: string; result: string; scoredBy: string; naApprovedBy: string | null }>) =>
+  Object.fromEntries(scoreRows.filter((s) => s.result === 'not_applicable').map((s) => [s.indicatorId, { markedBy: s.scoredBy, approvedBy: s.naApprovedBy }]))
+const leadsOf = (members: EngagementMemberRow[]) => members.filter((m) => m.status === 'named' && m.role === 'lead').map((m) => m.email)
 
 const checksOf = (scoreRows: Array<{ indicatorId: string; result: string; checks: Record<string, string> }>, ids: Set<string>) =>
   Object.fromEntries(scoreRows.filter((s) => ids.has(s.indicatorId)).map((s) => [s.indicatorId, { result: s.result as ScoreResult, checks: s.checks as ControlChecks }]))
@@ -510,7 +550,7 @@ async function linkedEvidence(engagementId: string) {
 /** Evidence the caller may link: items held by workspace organisations where they are an assessor or above. */
 
 type SnapshotInput = {
-  profile: ModuleProfile
+  profile: ModuleProfile; na: Set<string>
   e: ValidationEngagementRow; members: EngagementMemberRow[]; fw: (typeof FRAMEWORKS)[string]; scope: EngagementScope; row: ValidationReviewRow
   scoreRows: Array<typeof validationScores.$inferSelect>; debriefRows: Array<typeof validationDebriefs.$inferSelect>
   quals: Array<{ id: string; text: string; indicatorIds: string[] }>
@@ -557,9 +597,9 @@ async function buildSnapshot(s: SnapshotInput) {
     method: s.row.method, fieldwork: { start: s.row.fieldworkStart, end: s.row.fieldworkEnd },
     outcome: s.outcome, outcomeSummary: s.summary, validatedRung: s.outcome === 'not_validated' || !supportsRung(s.scope) ? null : s.rung, impliedRung: s.rung,
     // A scope that skips level 1 confirms levels, never a rung: each in-scope level and whether the final scores achieve it.
-    partialScope: !supportsRung(s.scope), confirmedLevels: supportsRung(s.scope) ? null : levelConfirmations(fw, s.final, s.scope),
+    partialScope: !supportsRung(s.scope), confirmedLevels: supportsRung(s.scope) ? null : levelConfirmations(fw, s.final, s.scope, s.na),
     selfRung: impliedRung(fw, s.self, s.scope), levelsAchieved: s.achieved,
-    levelScores: levelsInScope.map((l) => ({ level: l, self: fw.levelScore(l, s.self), validator: fw.levelScore(l, s.validatorScores), final: fw.levelScore(l, s.final) })),
+    levelScores: levelsInScope.map((l) => ({ level: l, self: fw.levelScore(l, s.self), validator: fw.levelScore(l, s.validatorScores, s.na), final: fw.levelScore(l, s.final, s.na) })),
     indicators: inScope.map((i) => {
       const sc = s.scoreRows.find((x) => x.indicatorId === i.id)
       const d = s.debriefRows.find((x) => x.indicatorId === i.id)
@@ -567,7 +607,9 @@ async function buildSnapshot(s: SnapshotInput) {
         id: i.id, framework: i.framework, level: i.level, domain: i.domain, self: s.self[i.id] ?? null, validator: s.validatorScores[i.id] ?? null, negotiated: s.negotiated[i.id] ?? null, final: s.final[i.id] ?? null,
         sufficiency: sc?.sufficiency ?? null, comment: sc?.comment ?? '', evidenceRef: sc?.evidenceRef ?? '', orgResponse: d?.orgResponse ?? '',
         // The control checks behind the score, and whether it was not evidenced (frozen with the review).
-        result: sc?.result ?? null, checks: sc?.checks ?? {},
+        result: sc?.result ?? null, checks: sc?.checks ?? {}, deficiency: sc?.deficiency ?? null, sampling: sc?.sampling ?? null,
+        // Left out of every calculation. `secondChecked`: a Lead other than the person who marked it agreed.
+        notApplicable: sc?.result === 'not_applicable' ? { reason: sc.comment, secondChecked: !!sc.naApprovedBy } : null,
         // Paper-compliance cap on the negotiated score, when it applied.
         paperCap: s.caps[i.id] ? { negotiated: s.caps[i.id].negotiated, capped: s.caps[i.id].capped } : null,
         // References only (id, name, hash): never file contents.

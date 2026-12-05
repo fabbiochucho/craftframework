@@ -141,10 +141,35 @@ describe('validator engagements', () => {
     assert.equal(await readOrg(VAL2), 200)
   })
 
-  it('funder staff can only create a funder review; the funder is told of a decline, not why', async () => {
-    const bad = await eng(FUND, 'POST', '', { side: 'funder', type: 'independent_validation', funderFirmId: funderId, organizationProfileId: orgProfile })
-    assert.equal(bad.status, 403)
+  it('a funding partner commissions an independent validation; the organisation still decides and the funder sees no data', async () => {
+    const ask = { side: 'funder', type: 'independent_validation', funderFirmId: funderId, organizationProfileId: orgProfile }
+    assert.equal((await eng(FUND, 'POST', '', ask)).status, 400, 'a validator must be chosen')
+    assert.equal((await eng(FUND, 'POST', '', { ...ask, validatorId: (await rows('SELECT id FROM validator_profiles WHERE email=$1', [NOVICE]))[0].id })).status, 403, 'accredited validators only')
     assert.equal((await rows('SELECT 1 FROM validation_engagements')).length, 0)
+    const made = await eng(FUND, 'POST', '', { ...ask, validatorId: valId })
+    assert.equal(made.status, 201, made.text)
+    const id = made.body.id
+    const seen = (await eng(ALICE, 'GET', `/${id}`)).body
+    assert.deepEqual([seen.status, seen.parties.funder, seen.parties.validator, seen.parties.organization], ['proposed', 'accepted', 'pending', 'pending'])
+    assert.deepEqual(seen.can.respondAs, ['organization'])
+    // The funder chose the validator and can cancel, but does not run the team.
+    const forFunder = (await eng(FUND, 'GET', `/${id}`)).body
+    assert.deepEqual([forFunder.can.manageTeam, forFunder.can.cancel], [false, true])
+    assert.equal((await eng(FUND, 'POST', `/${id}/members`, { email: VAL2 })).status, 403)
+    // Nothing opens on the validator's acceptance alone: the organisation's answer is always needed.
+    assert.equal((await eng(VAL, 'POST', `/${id}/respond`, { side: 'validator', decision: 'accept' })).status, 200)
+    assert.equal((await sign(VAL, id)).status, 200)
+    assert.equal(await readOrg(VAL), 403)
+    const done = await eng(ALICE, 'POST', `/${id}/respond`, { side: 'organization', decision: 'accept' })
+    assert.equal(done.body.status, 'active')
+    assert.equal(done.body.label.statement, 'Validated by Valerie Okafor, engaged by Savannah Capital')
+    assert.equal(await readOrg(VAL), 200)
+    assert.equal(await readOrg(FUND), 403, 'commissioning a validation gives the funder no access to the organisation')
+    // The database keeps the shape: a funder on an independent validation only when the funder created it.
+    await assert.rejects(rows("UPDATE validation_engagements SET created_by_side='organization'"))
+  })
+
+  it('the funder is told of a decline of its review, not why', async () => {
     // A person who is not on the funder's staff cannot act for it.
     assert.equal((await eng(BOB, 'POST', '', { side: 'funder', type: 'funder_review', funderFirmId: funderId, organizationProfileId: orgProfile })).status, 403)
     const ok = await eng(FUND, 'POST', '', { side: 'funder', type: 'funder_review', funderFirmId: funderId, organizationProfileId: orgProfile, requiresRereview: true })

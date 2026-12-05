@@ -52,8 +52,9 @@ export async function sideOf(e: ValidationEngagementRow, caller: Caller): Promis
   if (firmIds.length) {
     const rows = await db.select({ firmId: firmMembers.firmId, role: firmMembers.role }).from(firmMembers)
       .where(and(inArray(firmMembers.firmId, firmIds), eq(firmMembers.email, caller.email), eq(firmMembers.status, 'active')))
-    // The validator firm's owner manages its engagements; any active member of the funding partner reviews.
-    if (rows.some((r) => (r.firmId === e.validatorFirmId && r.role === 'owner') || r.firmId === e.funderFirmId)) return 'reviewer'
+    // The validator firm's owner manages its engagements; any active member of the funding partner reviews its own
+    // funder review. A funder that commissioned an independent validation is not a reviewer of it.
+    if (rows.some((r) => (r.firmId === e.validatorFirmId && r.role === 'owner') || (r.firmId === e.funderFirmId && e.type === 'funder_review'))) return 'reviewer'
   }
   return null
 }
@@ -88,6 +89,13 @@ export async function tellOrganisation(r: EvidenceRequestRow, what: 'new' | 'mor
     accepted: `The reviewer accepted the evidence you submitted for "${r.title}".${r.reviewNote ? `\n\nTheir note: ${r.reviewNote}` : ''}\n\n${link}`,
   }[what]
   return notify(await orgContactsFor(r.orgId), subject, body, r.engagementId ? undefined : r.requestedBy)
+}
+
+/** One message for a whole list of new requests (the list started from the engagement's scope). Best effort. */
+export async function tellOrganisationOfList(e: { id: string; orgId: string }, count: number, dueOn: string, by: string) {
+  const name = await orgName(e.orgId)
+  return notify(await orgContactsFor(e.orgId), `CRAFT: ${count} evidence requests for ${name}`,
+    `${by} asked ${name} for evidence on ${count} indicators as part of an engagement on CRAFT.\n\nDue: ${dueOn}\n\nEach request names its indicator. Upload the documents to your Evidence registry (or pick ones already there), link them to the requests and submit:\n${engagementLink(e.id)}`)
 }
 
 /** Tell the requester the organisation submitted. Best effort. */

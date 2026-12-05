@@ -51,6 +51,9 @@ const ACCREDITATION_STYLE: Record<string, string> = {
 }
 const ACCREDITATION_LABEL: Record<string, string> = { accredited: 'CRAFT-accredited', lapsed: 'Accreditation lapsed', registered: 'Registered', suspended: 'Suspended' }
 
+// A firm's own title for the person is shown with the firm, never as the CRAFT level.
+const firmWithTitle = (f: { name: string; title?: string | null }) => (f.title ? `${f.name} (${f.title === 'lead' ? 'Lead' : 'Senior'} there)` : f.name)
+
 function Accreditation({ value, level, badges, specialisms }: { value: string; level?: string; badges?: Array<{ key: string; name: string }>; specialisms?: Array<{ key: string; name: string }> }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
@@ -137,7 +140,7 @@ function SearchPanel({ me }: { me: Me }) {
             <Link to="/directory/$kind/$id" params={{ kind: kindFor(type), id: r.id }} className="block h-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm hover:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
               <p className="font-semibold text-slate-800">{r.name}</p>
               <p className="mt-0.5 text-sm text-slate-500">
-                {type === 'validators' ? joined(r.firms?.map((f: any) => f.name)) || 'Independent' : type === 'organizations' ? [r.country, r.sector].filter(Boolean).join(' · ') : r.nature}
+                {type === 'validators' ? joined(r.firms?.map(firmWithTitle)) || 'Independent' : type === 'organizations' ? [r.country, r.sector].filter(Boolean).join(' · ') : r.nature}
               </p>
               {type === 'validators' && <div className="mt-2"><Accreditation value={r.accreditation} level={r.level} badges={r.badges} specialisms={r.specialisms} /></div>}
               {type === 'organizations' && r.currentRung != null && <p className="mt-2 text-sm text-slate-600">Capital Readiness rung {r.currentRung} (self-assessed)</p>}
@@ -248,7 +251,7 @@ function ValidatorForm({ me, reload }: { me: Me; reload: () => void }) {
 function FirmForm({ firm, reload }: { firm?: FirmProfile & { role: string }; reload: () => void }) {
   const [kind, setKind] = useState<FirmKind>(firm?.kind ?? 'validator_firm')
   const [f, setF] = useState({ name: firm?.name ?? '', nature: firm?.nature ?? '', summary: firm?.summary ?? '', competencies: joined(firm?.competencies), countries: joined(firm?.countries), sectors: joined(firm?.sectors), ticketSize: firm?.ticketSize ?? '' })
-  const [seats, setSeats] = useState<Array<{ email: string; role: string; status: string }>>([])
+  const [seats, setSeats] = useState<Array<{ email: string; role: string; status: string; seniority?: string | null }>>([])
   const [seat, setSeat] = useState('')
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null)
   const owner = !firm || firm.role === 'owner'
@@ -291,6 +294,12 @@ function FirmForm({ firm, reload }: { firm?: FirmProfile & { role: string }; rel
                 <li key={s.email} className="flex flex-wrap items-center gap-2">
                   {s.email} <Badge variant="outline" className="text-slate-500">{s.role === 'owner' ? 'moderator' : 'member'}</Badge>
                   {s.status !== 'active' && <Badge className="bg-amber-100 text-amber-800">{s.status}</Badge>}
+                  {!funder && (owner && s.status === 'active'
+                    ? <select aria-label={`Title for ${s.email}`} className="rounded border border-slate-300 px-1 py-0.5 text-xs" value={s.seniority ?? ''}
+                        onChange={(e) => void act(() => api('/api/firms', { method: 'PUT', json: { firmId: firm.id, email: s.email, seniority: e.target.value || null } }), 'Title saved')}>
+                        <option value="">No title</option><option value="senior">Senior</option><option value="lead">Lead</option>
+                      </select>
+                    : s.seniority && <Badge variant="outline" className="text-slate-600">{s.seniority === 'lead' ? 'Lead' : 'Senior'}</Badge>)}
                   {owner && s.role !== 'owner' && <Button size="sm" variant="ghost" onClick={() => void act(() => api(`/api/firms?firmId=${encodeURIComponent(firm.id)}&email=${encodeURIComponent(s.email)}`, { method: 'DELETE' }), 'Removed')}>Remove</Button>}
                   {owner && s.status === 'active' && <Button size="sm" variant="ghost" onClick={() => void act(() => api('/api/firms', { method: 'PUT', json: { firmId: firm.id, email: s.email, role: s.role === 'owner' ? 'consultant' : 'owner' } }), s.role === 'owner' ? 'No longer a moderator' : 'Now a moderator')}>{s.role === 'owner' ? 'Remove as moderator' : 'Make moderator'}</Button>}
                 </li>
@@ -440,7 +449,7 @@ export function DirectoryProfilePage({ kind, id }: { kind: string; id: string })
         <CardHeader>
           <h1 className="font-display text-2xl font-bold text-emerald-900">{p.name}</h1>
           <p className="text-sm text-slate-500">
-            {kind === 'validators' ? (p.firms?.length ? p.firms.map((f: any) => f.name).join(', ') : 'Independent validator')
+            {kind === 'validators' ? (p.firms?.length ? p.firms.map(firmWithTitle).join(', ') : 'Independent validator')
               : kind === 'organizations' ? [p.country, p.sector].filter(Boolean).join(' · ') : `${KIND_LABEL[p.kind as FirmKind]} · ${p.nature}`}
           </p>
           {kind === 'validators' && <div className="mt-2"><Accreditation value={p.accreditation} level={p.level} badges={p.badges} specialisms={p.specialisms} /></div>}
@@ -510,6 +519,20 @@ function AccreditationAdmin({ profile, onDone }: { profile: any; onDone: () => v
           }}>{suspended ? 'Reinstate' : 'Suspend'}</Button>
         </div>
         <Status msg={msg} />
+        <div className="border-t border-slate-200 pt-3">
+          <p className="text-sm font-medium text-slate-700">CRAFT title: {profile.level}</p>
+          <p className="text-xs text-slate-500">Senior and Lead are awarded here, never automatically, and show only while accreditation is current. Uses the reason above.</p>
+          <div className="mt-2 flex flex-wrap gap-2">
+            {([['senior', 'Award Senior'], ['lead', 'Award Lead'], [null, 'Remove title']] as const).map(([seniority, label]) => (
+              <Button key={label} size="sm" variant="outline" disabled={!reason.trim()} onClick={async () => {
+                try {
+                  await api(`/api/directory/admin/validators/${profile.id}`, { method: 'PUT', json: { seniority, reason } })
+                  setMsg({ ok: true, text: 'Title saved' }); setReason(''); onDone()
+                } catch (e: any) { setMsg({ ok: false, text: e.message }) }
+              }}>{label}</Button>
+            ))}
+          </div>
+        </div>
       </CardContent>
     </Card>
   )
