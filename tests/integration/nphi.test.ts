@@ -63,6 +63,8 @@ describe('NPHI assessments from the CRAFT organisation', () => {
     assert.equal((await score(REVIEWER, { item: 'A2', notApplicable: true })).status, 400, 'not applicable needs a reason')
     await ok(score(REVIEWER, { item: 'A1', score: 2, note: 'Act seen; no budget line' }))
     const detail = (await ok(call(nphi, REVIEWER, 'GET', `nphi?assessment=${id}`), 200))
+    // A link to an assessment that does not exist is a 404, which the review page explains (src/lib/nphiReviewError.ts).
+    assert.equal((await call(nphi, REVIEWER, 'GET', 'nphi?assessment=999999')).status, 404)
     assert.equal(detail.own.A1.score, 4)
     assert.equal(detail.independent.A1.score, 2)
     assert.equal(detail.declaration.organisation, 'Africa CDC')

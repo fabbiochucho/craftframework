@@ -139,7 +139,7 @@ function CraftWizard({ workspaceId, a, reload }: { workspaceId: string; a: any; 
   const saved = new Map<string, any>(a.scores.map((s: any) => [s.domain, s]))
   return (
     <div className="space-y-4">
-      <Tabs tabs={cat.data.pillars.map((p: any) => ({ id: p.id, label: p.name.split(',')[0] }))} active={pillar} onChange={setPillar} />
+      <Tabs tabs={cat.data.pillars.map((p: any) => ({ id: p.id, label: `${p.name.split(',')[0]} (${criteria.filter(c => c.pillarId === p.id && saved.has(c.id)).length}/${criteria.filter(c => c.pillarId === p.id).length})` }))} active={pillar} onChange={setPillar} />
       {locked && <p className="rounded bg-blue-50 p-2 text-sm text-blue-700">This assessment is locked ({a.status.replace('_', ' ')}).</p>}
       <p className="text-xs text-slate-500">{cat.data.pillars.find((p: any) => p.id === pillar)?.intendedOutcome} Scores without evidence count at most 2; not applicable needs a reason.</p>
       {criteria.map(c => {
@@ -285,7 +285,7 @@ function DomainWizard({ workspaceId, a, reload }: { workspaceId: string; a: any;
   const byKey = new Map<string, any>(a.scores.map((s: any) => [`${s.pillar}|${s.domain}`, s]))
   return (
     <div className="space-y-4">
-      <Tabs tabs={Object.keys(GOVERNANCE_DOMAINS).map(p => ({ id: p, label: p }))} active={pillar} onChange={setPillar} />
+      <Tabs tabs={Object.entries(GOVERNANCE_DOMAINS).map(([p, domains]) => ({ id: p, label: `${p} (${domains.filter(domain => byKey.has(`${p}|${domain}`)).length}/${domains.length})` }))} active={pillar} onChange={setPillar} />
       {locked && <p className="rounded bg-blue-50 p-2 text-sm text-blue-700">This assessment is locked ({a.status.replace('_', ' ')}).</p>}
       {Object.entries(GOVERNANCE_DOMAINS).flatMap(([p, domains]) => domains.map(domain => {
         const saved = byKey.get(`${p}|${domain}`)

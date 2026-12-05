@@ -28,5 +28,10 @@ for (const [name, gap, want] of gold) assert.equal(retrieve(library, gap)[0]?.ti
 
 assert.ok(!retrieve(library, { domainId: 'fin.3', domainName: 'Procurement', archetype: '', country: '' }).some((x) => x.status !== 'approved'), 'only approved templates')
 assert.ok(retrieve(library, { domainId: 'fin.3', domainName: 'Procurement planning procurement', archetype: '', country: 'NG' }).length <= 3)
+// Whole words only: a keyword inside a longer word is not a match.
+for (const q of ['How do we do staff onboarding?', 'We need a keyboard for the office', 'Cashew farming support']) {
+  assert.equal(retrieve(library, { domainId: '', domainName: q, archetype: 'Civil Society', country: 'KE' }).length, 0, q)
+}
+assert.equal(retrieve(library, { domainId: '', domainName: 'Who sits on the board?', archetype: 'Civil Society', country: 'KE' })[0]?.title, 'Board charter (CSO)')
 assert.ok(systemPrompt().includes(NOT_COVERED))
 console.log('copilot retrieval ok')

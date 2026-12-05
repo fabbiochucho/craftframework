@@ -26,6 +26,7 @@ import { LawsRegisterPanel } from '../components/admin/LawsRegisterPanel'
 import { TranslationReviewPanel } from '../components/admin/TranslationReviewPanel'
 import { SupportPanel } from '../components/admin/SupportPanel'
 import { CopilotPanel } from '../components/admin/CopilotPanel'
+import { ChannelsCard } from '../components/admin/ChannelsCard'
 import { FeaturesPanel } from '../components/admin/FeaturesPanel'
 
 const HEATMAP_DOMAINS = [
@@ -857,6 +858,7 @@ export function AdminPage() {
 
       {tab === 'config' && (
         <div className="grid gap-6 lg:grid-cols-2">
+          <ChannelsCard />
           <Card>
             <CardHeader><CardTitle className="flex items-center gap-2"><Sliders className="h-4 w-4" /> Global Domain Weights</CardTitle></CardHeader>
             <CardContent className="space-y-3">

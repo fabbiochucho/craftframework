@@ -24,9 +24,10 @@ neonConfig.fetchFunction = async (_url: string, init: { body: string }) => {
   return new Response(JSON.stringify(body.queries ? { results: body.queries.map(one) } : one()), { status: 200, headers: { 'content-type': 'application/json' } })
 }
 
-// The bug, as it happened: drizzle rc.5 with the plain Neon client fails on every query.
+// The bug, as it happened: drizzle rc.5 (and still rc.6) with the plain Neon client fails on every query.
 const broken = drizzle({ client: { http: neon(URL), pool: new Pool({ connectionString: URL }) } })
-await assert.rejects(broken.select().from(items), /tagged-template/)
+// (drizzle rc.6 wraps the driver's error, so the reason is on `cause`.)
+await assert.rejects(broken.select().from(items), (e: Error) => /tagged-template/.test(`${e.message} ${(e.cause as Error | undefined)?.message ?? ''}`))
 
 // Through the compat client: selects, raw SQL and batches all work.
 const db = drizzle({ client: { http: neonHttpCompat(neon(URL)), pool: new Pool({ connectionString: URL }) } })

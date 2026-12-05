@@ -18,8 +18,8 @@ No model is called from Telegram: answers come from approved templates or a pers
    - `TELEGRAM_BOT_TOKEN` — the token from BotFather (secret)
    - `TELEGRAM_BOT_USERNAME` — the bot's username, without `@`
    - `TELEGRAM_WEBHOOK_SECRET` — a long random string (letters, digits, `_` and `-` only), e.g. `openssl rand -hex 32`
-3. Deploy, then as the super admin call `POST /api/telegram/setup` once (from the browser console while signed in:
-   `fetch('/api/telegram/setup', { method: 'POST' }).then(r => r.json())`). It points the bot at this site.
+3. Deploy, then as the super admin open **Admin → System Configuration** and press **Connect Telegram** once
+   (`POST /api/telegram/setup`). It points the bot at this site. Press it again if the site address or secret changes.
 4. Optional: in BotFather, `/setcommands` with
    ```
    ask - Ask a question
@@ -33,4 +33,5 @@ Unset `TELEGRAM_BOT_TOKEN` to switch the channel off; nothing is sent and the Se
 **Data:** a linked chat stores the Telegram chat id and the CRAFT email (`telegram_links`); link codes are stored
 hashed and expire after 15 minutes. Messages pass through Telegram's servers, so CRAFT never sends scores, evidence or
 answers to assessments over Telegram, only notices, guidance titles and expert answers to questions the person asked
-there. Add Telegram as a processor in the privacy notice before switching it on.
+there. Telegram is named in the privacy notice and on the Sub-processors page; the Data Protection Officer must have
+approved that wording before the channel is switched on.
