@@ -4,6 +4,9 @@ import { rows, truncateAll } from './harness.ts'
 
 const features = (await import(new URL('../../netlify/functions/features.mts', import.meta.url).href)).default
 const networksApi = (await import(new URL('../../netlify/functions/networks.mts', import.meta.url).href)).default
+const legacyState = (await import(new URL('../../netlify/functions/legacy-state.mts', import.meta.url).href)).default
+const workspaceApi = (await import(new URL('../../netlify/functions/workspace-api.mts', import.meta.url).href)).default
+const auditApi = (await import(new URL('../../netlify/functions/audit.mts', import.meta.url).href)).default
 const trainingApi = (await import(new URL('../../netlify/functions/training.mts', import.meta.url).href)).default
 const { clearSwitchCache } = await import(new URL('../../netlify/lib/feature-gate.ts', import.meta.url).href)
 
@@ -43,6 +46,24 @@ describe('feature switches', () => {
     assert.equal((await set({ feature: 'networks', scope: 'global', scopeId: '', enabled: false, reason: '' })).status, 400, 'a reason is required')
   })
 
+  it('a switched-off area with no API of its own refuses saves of its answers, and the workspace API is refused', async () => {
+    const save = (email: string, key: string) => call(legacyState, email, 'PUT', '/api/legacy-state', { orgId: email === AMINA ? 'org_riverbend' : 'org_lagos', key, value: { x: 1 } })
+    assert.equal((await save(AMINA, 'issb:lens')).status, 200)
+    await set({ feature: 'issb', scope: 'org', scopeId: 'org_riverbend', enabled: false, reason: 'Not in the pilot' })
+    const refused = await save(AMINA, 'issb:lens')
+    assert.deepEqual([refused.status, refused.body.error], [403, 'feature_off'])
+    assert.equal((await save(AMINA, 'dma:assessment')).status, 403, 'double materiality sits in the same area')
+    assert.equal((await call(legacyState, AMINA, 'GET', '/api/legacy-state?orgId=org_riverbend&key=issb:lens')).status, 200, 'reading stays open for reports')
+    assert.equal((await save(AMINA, 'entity-profile')).status, 200, 'state no feature owns is unaffected')
+    assert.equal((await save(AMINA, 'roca:answers')).status, 200, 'other areas are unaffected')
+    assert.equal((await save(BEN, 'issb:lens')).status, 200, 'other organisations are unaffected')
+
+    assert.notEqual((await call(workspaceApi, AMINA, 'GET', '/api/workspaces/1/reports')).body?.error, 'feature_off')
+    await set({ feature: 'workspaces', scope: 'global', scopeId: '', enabled: false, reason: 'Maintenance' })
+    assert.equal((await call(workspaceApi, AMINA, 'GET', '/api/workspaces/1/reports')).body.error, 'feature_off')
+    assert.equal((await call(workspaceApi, AMINA, 'GET', '/api/orgs')).status, 200, 'organisation settings and team stay reachable')
+  })
+
   it('a switched-off feature is refused by the server for the people it applies to, and nobody else', async () => {
     assert.equal(await networksStatus(AMINA), 200)
     assert.equal((await set({ feature: 'networks', scope: 'country', scopeId: 'kenya', enabled: false, reason: 'Pilot not yet open in Kenya' })).status, 200)
@@ -69,6 +90,20 @@ describe('feature switches', () => {
     const audit = await rows(`SELECT action, target FROM audit_logs ORDER BY id`)
     assert.deepEqual(audit.map((a) => a.target), ['country:kenya', 'org:org_riverbend', 'global'])
     assert.match(audit[2].action, /Switched networks off \(Maintenance\)/)
+
+    // The admin audit log: paged, filtered, with before and after values; Super Admin only across organisations.
+    const log = (email: string, qs: string) => call(auditApi, email, 'GET', `/api/audit?${qs}`)
+    assert.equal((await log(AMINA, 'page=1')).status, 403)
+    const all = (await log(SUPER, 'page=1')).body
+    assert.deepEqual([all.total, all.page, all.pageSize, all.rows.length], [3, 1, 50, 3])
+    assert.deepEqual([all.rows[0].before, all.rows[0].after], [null, { enabled: false, reason: 'Maintenance', expiresAt: null }], 'newest first; a new switch has no before')
+    const org = (await log(SUPER, 'page=1&target=org_riverbend')).body
+    assert.deepEqual([org.total, org.rows[0].after.enabled], [1, true])
+    assert.equal((await log(SUPER, 'page=1&action=100%25')).body.total, 0, 'a % in a filter is text, not a wildcard')
+    assert.equal((await log(SUPER, 'page=1&actor=nobody')).body.total, 0)
+    assert.equal((await log(SUPER, 'page=2')).body.rows.length, 0)
+    assert.equal((await log(SUPER, 'page=1&from=2000-01-01&to=2000-01-02')).body.total, 0)
+    assert.ok(Array.isArray((await log(SUPER, '')).body), 'without ?page the older list answer is unchanged')
 
     // Removing the switch restores access.
     await call(features, SUPER, 'DELETE', '/api/features/admin', { feature: 'networks', scope: 'global', scopeId: '' })

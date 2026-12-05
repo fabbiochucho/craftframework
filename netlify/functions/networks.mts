@@ -241,6 +241,7 @@ const handleRequest = async (req: Request) => {
       const orgIds = [...new Set(members.filter((m) => viewScope.has(m.nodeId) && m.status === 'accepted' && m.sharing === 'full').map((m) => m.orgId))]
       const orgs = orgIds.length ? await db.select({ id: organizations.id, name: organizations.name }).from(organizations).where(inArray(organizations.id, orgIds)) : []
       const view = memberView(members, viewScope, (id) => orgs.find((o) => o.id === id)?.name ?? id)
+      if (view.named.length) await audit(caller.email, `Viewed named network members (${view.named.length})`, net.id)
       // Per-level counts so the tree can show where members are, without naming "totals only" members
       const perNode = Object.fromEntries(nodes.map((n) => [n.id, members.filter((m) => m.nodeId === n.id && m.status === 'accepted').length]))
       return json({

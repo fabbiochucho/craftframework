@@ -32,8 +32,11 @@ The registry is `FEATURES` in `src/lib/features.ts`. Each feature lists the app 
 - **App:** off features drop out of the sidebar. Their pages show "… is switched off" with the reason, and the support
   assistant hides. The app reads `GET /api/features`; signed-out visitors only see settings for everyone.
 - **Timing:** settings are cached for a minute per function instance, so a change reaches everyone within a minute.
-- **Screens only:** features with no API of their own (for example narrative report, quantified risk, ISSB) work in the
-  browser. For those, switching off hides the screens only.
+- **Saved answers:** areas with no API of their own (assessment frameworks, trust delta, quantified risk, global
+  regulatory, ISSB and double materiality, informal economy) save through `/api/legacy-state`. While such an area is
+  off, the server refuses to save its answers. Reading stays open, because the dashboard, Capacity Plan and reports
+  read the same answers.
+- **Screens only:** findings, narrative report and reports only read; switching them off hides the screens.
 - **Never switchable:** sign-in, dashboard, settings and team, privacy and data rights, the audit log, help, Admin, and
   the public verification page.
 

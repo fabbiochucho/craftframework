@@ -80,6 +80,7 @@ const handleRequest = async (req: Request) => {
       for (const e of exchanges) for (const a of e.areas) byArea[a] = (byArea[a] ?? 0) + 1
       const namedSubs = subs.filter((x) => fullSharers.has(x.orgId))
       const names = await nameOf(namedSubs.map((x) => x.orgId))
+      if (namedSubs.length) await audit(caller.email, `Viewed mentoring pairs (${namedSubs.length} named)`, round.id)
       return json({ minGroup: MIN_GROUP, plan: capacityPlan(m, cap, subs, byArea),
         pairings: pairings(m, namedSubs.map((x) => ({ ...x, name: names.find((n) => n.id === x.orgId)?.name ?? x.orgId }))) })
     }

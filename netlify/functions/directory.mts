@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { db } from '../../db/index.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import {
-  accessGrants, auditLogs, directoryProfileViews, directorySearchLog, engagementMembers, firmMembers, firms, organizations, orgDirectoryProfiles, orgListingProposals, validatorCredentials, validatorProfiles,
+  accessGrants, auditLogs, directoryProfileViews, directorySearchLog, engagementMembers, firmMembers, firms, organizations, orgDirectoryProfiles, orgListingProposals, validatorCredentials, validatorProfiles, validatorSpecialisms,
   type FirmRow, type ValidatorProfileRow, validationEngagements,
 } from '../../db/schema.js'
 import { SPECIALIZED_READONLY_ROLES } from '../lib/access-policy.js'
@@ -12,6 +12,7 @@ import { canAccessOrg, forbidden, isSuperAdmin, mfaRequired, resolveCaller, unau
 import { decryptField } from '../lib/crypto.js'
 import { logger, monitored } from '../lib/logger.js'
 import { badgesFor } from '../lib/training.js'
+import { heldSpecialisms, SPECIALISM_LABEL } from '../../src/lib/specialisms.js'
 import { reconcileValidator } from '../lib/engagement-access.js'
 import { currentRung } from '../../src/lib/capitalReadiness.js'
 import { allValidatorStats, firmRatingSummary, ratingsFor } from '../lib/validator-quality.js'
@@ -105,9 +106,18 @@ async function validatorFirmsByEmail(emails: string[]): Promise<Map<string, Arra
   return out
 }
 
+/** Specialist accreditations passed, by validator email. validatorCard shows them only while accreditation is current. */
+async function specialismsFor(emails: string[]): Promise<Map<string, string[]>> {
+  const out = new Map<string, string[]>()
+  if (!emails.length) return out
+  for (const r of await db.select().from(validatorSpecialisms).where(inArray(validatorSpecialisms.email, emails))) out.set(r.email, [...(out.get(r.email) ?? []), r.specialism])
+  return out
+}
+
 type BadgeList = Array<{ key: string; name: string }>
-function validatorCard(v: ValidatorProfileRow, firmList: Array<{ id: string; name: string }>, badges: BadgeList = []) {
+function validatorCard(v: ValidatorProfileRow, firmList: Array<{ id: string; name: string }>, badges: BadgeList = [], passed: string[] = []) {
   return {
+    specialisms: heldSpecialisms(passed.map((specialism) => ({ specialism })), effectiveAccreditation(v)).map((s) => ({ key: s, name: SPECIALISM_LABEL[s] })),
     id: v.id, name: v.name, competencies: v.competencies, countries: v.countries, firms: firmList,
     accreditation: effectiveAccreditation(v), level: validatorLevel(v), accreditedUntil: v.accreditedUntil,
     // Training badges (learning and accuracy only): Ladder Climber, Evidence Hawk, Clear Conscience, Calibrated, Riverbend Solved.
@@ -182,7 +192,7 @@ const handleRequest = async (req: Request) => {
         isFunder: memberships.some((m) => m.firm.kind === 'funding_partner'),
         canBrowseOrganizations: await mayBrowseOrganizations(caller.email, isAdmin),
         validator: validator ? {
-          ...validatorCard(validator, [], (await badgesFor([validator.email])).get(validator.email)), email: validator.email, bio: validator.bio, frameworks: validator.frameworks,
+          ...validatorCard(validator, [], (await badgesFor([validator.email])).get(validator.email), (await specialismsFor([validator.email])).get(validator.email)), email: validator.email, bio: validator.bio, frameworks: validator.frameworks,
           languages: validator.languages, accreditationReason: validator.accreditationReason,
           credentials: credentials.map((cr) => ({ id: cr.id, body: cr.body, membershipNumber: cr.membershipNumber, status: credentialLabel(cr) })),
         } : null,
@@ -343,8 +353,9 @@ const handleRequest = async (req: Request) => {
           .filter(({ v, firmList }) => inCountry(v.countries) &&
             matchesQuery([v.name, v.bio, v.competencies, v.frameworks, v.countries, v.languages, firmList.map((f) => f.name)], q))
         const badgeMap = await badgesFor(hits.map(({ v }) => v.email))
+        const specialismMap = await specialismsFor(hits.map(({ v }) => v.email))
         await logSearch(type, q, hits.length)
-        return json(hits.map(({ v, firmList }) => validatorCard(v, firmList, badgeMap.get(v.email))))
+        return json(hits.map(({ v, firmList }) => validatorCard(v, firmList, badgeMap.get(v.email), specialismMap.get(v.email))))
       }
       if (type === 'firms' || type === 'funders') {
         const all = await db.select().from(firms).where(eq(firms.kind, type === 'firms' ? 'validator_firm' : 'funding_partner'))
@@ -370,7 +381,7 @@ const handleRequest = async (req: Request) => {
       const firmList = (await validatorFirmsByEmail([v.email])).get(v.email) ?? []
       if (v.email !== caller.email) await logView('validator', v.id)
       return json({
-        ...validatorCard(v, firmList, (await badgesFor([v.email])).get(v.email)), bio: v.bio, frameworks: v.frameworks, languages: v.languages,
+        ...validatorCard(v, firmList, (await badgesFor([v.email])).get(v.email), (await specialismsFor([v.email])).get(v.email)), bio: v.bio, frameworks: v.frameworks, languages: v.languages,
         credentials: creds.map((cr) => ({ id: cr.id, body: cr.body, membershipNumber: cr.membershipNumber, status: credentialLabel(cr) })),
         // Trust and quality (PR 7): published feedback with the validator's replies, and how many validations they finished.
         quality: { reviews: (await allValidatorStats()).get(v.email)?.reviews ?? 0, ...(await ratingsFor(v.email, { includeRemoved: isAdmin })) },

@@ -1,7 +1,7 @@
 import { and, eq, inArray } from 'drizzle-orm'
 import { db, featureSwitches, networkAdmins, networkMembers, networkNodes, organizations } from '../../db/index.js'
 import { isSuperAdmin, resolveCaller, type Caller } from './auth.js'
-import { decide, FEATURES, featureForPath, type Decision, type Scope, type Switch, type Who } from '../../src/lib/features.js'
+import { decide, FEATURES, featureForPath, featureForStateKey, type Decision, type Feature, type Scope, type Switch, type Who } from '../../src/lib/features.js'
 
 // Server side of the feature switches. Every function runs through `monitored()`, which calls `featureBlock()` for
 // any API path a feature owns, so a switched-off feature is refused everywhere at once.
@@ -46,10 +46,19 @@ export async function effectiveFor(caller: Pick<Caller, 'email' | 'orgId' | 'rol
 /** A 403 when the request's API path belongs to a feature that is off for the caller; otherwise null. */
 export async function featureBlock(req: Request): Promise<Response | null> {
   const feature = featureForPath(new URL(req.url).pathname, 'api')
-  if (!feature) return null
+  return feature ? blockFor(feature, await resolveCaller) : null
+}
+
+/** A 403 when the saved-state key belongs to a feature that is off for the caller; otherwise null. Used for saves. */
+export const stateKeyBlock = (key: string, caller: Caller): Promise<Response | null> => {
+  const feature = featureForStateKey(key)
+  return feature ? blockFor(feature, async () => caller) : Promise.resolve(null)
+}
+
+async function blockFor(feature: Feature, getCaller: () => Promise<Caller | null>): Promise<Response | null> {
   const switches = await loadSwitches()
   if (!switches.some((s) => s.feature === feature.key)) return null
-  const caller = await resolveCaller()
+  const caller = await getCaller()
   // Signed-out requests are left to the endpoint, except when the feature is off for everyone.
   if (!caller) {
     const d = decide(feature.key, { email: '', orgId: '', archetype: '', country: '', networkIds: [] }, switches)

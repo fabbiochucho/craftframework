@@ -64,4 +64,14 @@ for (const s of ['IRO-1', 'IRO-2', 'Donor dependency', 'Office-based; no water-i
 assert.ok(blocks.some((b) => b.type === 'note' && /2026\/1563/.test(b.text)), 'names the ESRS version applied')
 assert.doesNotMatch(text, /\bcompliant\b/i, 'readiness, never "compliant"')
 
+{
+  const { dmaCsv, emptyAssessment: blank, ESRS_VERSION: version } = await import('./dma.ts')
+  const csv = dmaCsv({ ...blank(), stakeholders: '=cmd', matters: [
+    { id: 'E1', topic: 'E1', name: 'Climate change', source: 'esrs', financial: { kind: 'risk', trigger: 'Flooding', magnitude: 5, likelihood: 4 } },
+    { id: 'x', topic: 'entity', name: 'Local water', source: 'entity' },
+  ] })
+  assert.ok(csv.includes('Climate change,E1,,4,Yes,'), csv)
+  assert.ok(csv.includes('Local water,Entity-specific,,,Not yet assessed'))
+  assert.ok(csv.includes(`Standard,${version}`) && !/,=cmd/.test(csv), 'the version is stamped and a formula cannot run')
+}
 console.log('dma: ok')

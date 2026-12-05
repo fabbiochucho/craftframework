@@ -3,6 +3,7 @@
 // Pure maths lives in src/lib/adminAnalytics.ts; the caller (admin-analytics.mts) enforces Super Admin + MFA.
 import { and, eq, gte, inArray, isNotNull } from 'drizzle-orm'
 import { ONBOARDING_DRAFT_KEY, restoreDraft } from '../../src/lib/onboardingDraft.js'
+import { asArchetype } from '../../src/lib/data.js'
 import { isSpecialistModuleId } from '../../src/lib/specialisms.js'
 import { db } from '../../db/index.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
@@ -50,6 +51,12 @@ async function legacyState(orgIds: string[]): Promise<LegacyState> {
     } catch { /* unreadable state counts as absent */ }
   }
   return out
+}
+
+// Organisations whose saved type is not one of the three: each is asked to choose again when it next signs in.
+async function unrecognisedOrgTypes(): Promise<number> {
+  const rows = await db.select().from(legacyWorkspaceState).where(eq(legacyWorkspaceState.key, 'entity-profile'))
+  return rows.filter((r) => { try { const a = JSON.parse(decryptField(r.value))?.archetype; return !!a && !asArchetype(a) } catch { return false } }).length
 }
 
 // --- onboarding people ---------------------------------------------------------------------------------------
@@ -115,6 +122,7 @@ export async function buildAnalytics(range: RangeKey, now = new Date()) {
     reachedStep: ONBOARDING_STEPS.map((name, i) => ({ step: i + 1, name, count: started.filter((p) => p.step >= i + 1).length })),
     completed: started.filter((p) => completedSet.has(p.email)).length,
     medianHoursToComplete: median(finishTimes),
+    unrecognisedOrgTypes: await unrecognisedOrgTypes(),
     stalled: stalled.map(({ completed: _c, startedAtDate: _s, lastNudgeAtDate, orgId: _o, ...p }) => ({
       ...p, optedOut: people.find((x) => x.email === p.email)!.optedOut,
       nextNudgeAllowedAt: lastNudgeAtDate ? new Date(lastNudgeAtDate.getTime() + 7 * MS_DAY).toISOString() : null,

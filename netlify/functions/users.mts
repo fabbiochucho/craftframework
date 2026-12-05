@@ -12,6 +12,7 @@ import type { UserRow } from '../../db/schema.js'
 import { inboxMessages } from '../../db/schema.js'
 import { canAccessOrg, filterAuthorizedOrgIds, isSuperAdmin, resolveCaller, forbidden, unauthorized, mfaRequired, type Caller } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
+import { START_CHOICES } from '../../src/lib/startChoice.js'
 
 const LAST_ADMIN = 'An organisation must keep at least one Administrator (its moderator). Make someone else Administrator first.'
 
@@ -142,6 +143,7 @@ function unassignedRowFor(u: { id: string; email: string; name: string }): UserR
     invitedAt: null,
     createdAt: null,
     lastSeenAt: null,
+    navChoice: null,
   }
 }
 
@@ -213,6 +215,9 @@ const handleRequest = async (req: Request) => {
         if (email !== caller.email) return forbidden()
         const now = new Date()
         const id: string = body.id?.trim() || `usr_${crypto.randomUUID()}`
+        // navChoice is a choice just made (it replaces the saved one); navChoiceKnown is what this device remembers (it only fills a blank).
+        const choice = (v: unknown) => ((START_CHOICES as readonly string[]).includes(String(v)) ? String(v) : null)
+        const chosen = choice(body.navChoice), known = choice(body.navChoiceKnown)
         const [row] = await db
           .insert(users)
           .values({
@@ -222,11 +227,13 @@ const handleRequest = async (req: Request) => {
             role: clampRole(email, String(body.role ?? 'assessor')),
             status: 'active',
             lastSeenAt: now,
+            navChoice: chosen ?? known,
           })
           .onConflictDoUpdate({
             target: users.email,
             set: {
               lastSeenAt: now,
+              ...(chosen ? { navChoice: chosen } : known ? { navChoice: sql`coalesce(${users.navChoice}, ${known})` } : {}),
               // Only fill in a name the admin hasn't set; never clobber it.
               name: sql`case when ${users.name} = '' then ${String(body.name ?? '').trim()} else ${users.name} end`,
             },

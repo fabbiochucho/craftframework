@@ -150,6 +150,7 @@ describe('networks: levels, coordinators and consenting members', () => {
     assert.deepEqual(coord.body.members.named.map((m: any) => m.name), ['Riverbend Cooperative'])
     assert.equal(coord.body.members.totalsOnly, 1)
     assert.ok(!coord.text.includes('Kano Women Trust'), 'a totals-only member is never named to coordinators')
+    assert.equal((await rows(`SELECT 1 FROM audit_logs WHERE action LIKE $1 AND category = 'Network'`, ['Viewed named network members%'])).length >= 1, true, 'seeing named members is audit-logged')
 
     // The Lagos coordinator sees Lagos only
     const lagos = await call(LAGOS_COORD, 'GET', `/${t.id}`)

@@ -21,6 +21,7 @@ import {
   LensId,
   defaultActiveLenses,
   Archetype,
+  asArchetype,
 } from './data'
 import * as api from './api'
 import { DEFAULT_TIMELINE, normaliseTimeline, type TimelineSettings } from './cipTimeline'
@@ -361,7 +362,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }), [currentUser?.isDemo])
   const [savedEntityProfile, setEntityProfileState, profileSaveStatus] = useTenantState<Partial<EntityProfile>>(currentUser?.email, activeClientOrgId ?? currentUser?.orgId, !!currentUser?.isDemo, 'entity-profile', profileDefaults, !!activeClientOrgId)
   // Profiles saved before regulatory context was introduced lack these fields.
-  const entityProfile = useMemo<EntityProfile>(() => ({ ...profileDefaults, ...savedEntityProfile }), [profileDefaults, savedEntityProfile])
+  // The organisation type is checked once here, so no screen meets one it does not recognise.
+  const entityProfile = useMemo<EntityProfile>(() => { const p = { ...profileDefaults, ...savedEntityProfile }; return { ...p, archetype: asArchetype(p.archetype) } }, [profileDefaults, savedEntityProfile])
   // Capacity Improvement Plan timeline settings; the plan length follows from them (spec §6).
   const [savedTimeline, setTimelineState] = useTenantState<TimelineSettings>(currentUser?.email, activeClientOrgId ?? currentUser?.orgId, !!currentUser?.isDemo, 'cip:timeline', DEFAULT_TIMELINE, !!activeClientOrgId)
   useEffect(() => {

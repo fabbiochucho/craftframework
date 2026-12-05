@@ -53,6 +53,13 @@ export const ARCHETYPES: { id: Archetype; label: string; blurb: string }[] = [
   { id: 'Private', label: 'Private Sector', blurb: 'SMEs, startups & corporates seeking capital or contracts' },
 ]
 
+/** A saved organisation type -> one of the three, tolerating other spellings of the same name ('civil_society',
+ *  'Public Sector'); anything else is '' so the person is asked to choose again instead of a screen failing. */
+export function asArchetype(v: unknown): Archetype | '' {
+  const key = (s: string) => s.toLowerCase().replace(/[^a-z]/g, '')
+  return typeof v === 'string' && v ? ARCHETYPES.find((a) => key(a.id) === key(v) || key(a.label) === key(v))?.id ?? '' : ''
+}
+
 // A question is visible for a given archetype when it is universal (no archetype
 // tag) or explicitly tagged for that archetype. With no archetype selected, only
 // the universal Core bank is shown.

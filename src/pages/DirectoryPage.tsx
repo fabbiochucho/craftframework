@@ -19,7 +19,7 @@ type Me = {
   canBrowseOrganizations: boolean
   validator: null | {
     id: string; name: string; bio: string; competencies: string[]; frameworks: string[]; countries: string[]; languages: string[]
-    accreditation: string; level: string; badges?: Array<{ key: string; name: string }>; credentials: Array<{ id: string; body: string; membershipNumber: string; status: string }>
+    accreditation: string; level: string; badges?: Array<{ key: string; name: string }>; specialisms?: Array<{ key: string; name: string }>; credentials: Array<{ id: string; body: string; membershipNumber: string; status: string }>
   }
   firms: Array<FirmProfile & { role: string }>
   invitations: Array<{ id: string; name: string; kind: FirmKind }>
@@ -51,11 +51,12 @@ const ACCREDITATION_STYLE: Record<string, string> = {
 }
 const ACCREDITATION_LABEL: Record<string, string> = { accredited: 'CRAFT-accredited', lapsed: 'Accreditation lapsed', registered: 'Registered', suspended: 'Suspended' }
 
-function Accreditation({ value, level, badges }: { value: string; level?: string; badges?: Array<{ key: string; name: string }> }) {
+function Accreditation({ value, level, badges, specialisms }: { value: string; level?: string; badges?: Array<{ key: string; name: string }>; specialisms?: Array<{ key: string; name: string }> }) {
   return (
     <span className="inline-flex flex-wrap gap-1">
       <Badge className={ACCREDITATION_STYLE[value] ?? ''}>{ACCREDITATION_LABEL[value] ?? value}</Badge>
       {level && <Badge variant="outline" className="text-slate-600">{level}</Badge>}
+      {specialisms?.map((s) => <Badge key={s.key} className="bg-emerald-100 text-emerald-800">Specialist: {s.name}</Badge>)}
       {badges?.map((b) => <Badge key={b.key} className="bg-indigo-100 text-indigo-800">{b.name}</Badge>)}
     </span>
   )
@@ -138,7 +139,7 @@ function SearchPanel({ me }: { me: Me }) {
               <p className="mt-0.5 text-sm text-slate-500">
                 {type === 'validators' ? joined(r.firms?.map((f: any) => f.name)) || 'Independent' : type === 'organizations' ? [r.country, r.sector].filter(Boolean).join(' · ') : r.nature}
               </p>
-              {type === 'validators' && <div className="mt-2"><Accreditation value={r.accreditation} level={r.level} badges={r.badges} /></div>}
+              {type === 'validators' && <div className="mt-2"><Accreditation value={r.accreditation} level={r.level} badges={r.badges} specialisms={r.specialisms} /></div>}
               {type === 'organizations' && r.currentRung != null && <p className="mt-2 text-sm text-slate-600">Capital Readiness rung {r.currentRung} (self-assessed)</p>}
               {(r.competencies?.length || r.countries?.length) ? <p className="mt-2 text-xs text-slate-500">{[joined(r.competencies), joined(r.countries)].filter(Boolean).join(' · ')}</p> : null}
             </Link>
@@ -184,7 +185,7 @@ function ValidatorForm({ me, reload }: { me: Me; reload: () => void }) {
       <CardHeader>
         <CardTitle>My validator profile</CardTitle>
         <p className="text-sm text-slate-500">Anyone can register as a validator. Accreditation is earned only by completing the <Link to="/training" className="text-emerald-700 underline">training and assessment</Link>, and renewed each year. It cannot be granted by anyone.</p>
-        {v && <div className="mt-2"><Accreditation value={v.accreditation} level={v.level} badges={v.badges} /></div>}
+        {v && <div className="mt-2"><Accreditation value={v.accreditation} level={v.level} badges={v.badges} specialisms={v.specialisms} /></div>}
       </CardHeader>
       <CardContent className="space-y-3">
         <form className="grid gap-3 sm:grid-cols-2" onSubmit={(e) => {
@@ -442,7 +443,7 @@ export function DirectoryProfilePage({ kind, id }: { kind: string; id: string })
             {kind === 'validators' ? (p.firms?.length ? p.firms.map((f: any) => f.name).join(', ') : 'Independent validator')
               : kind === 'organizations' ? [p.country, p.sector].filter(Boolean).join(' · ') : `${KIND_LABEL[p.kind as FirmKind]} · ${p.nature}`}
           </p>
-          {kind === 'validators' && <div className="mt-2"><Accreditation value={p.accreditation} level={p.level} badges={p.badges} /></div>}
+          {kind === 'validators' && <div className="mt-2"><Accreditation value={p.accreditation} level={p.level} badges={p.badges} specialisms={p.specialisms} /></div>}
           {kind === 'validators' && p.accreditedUntil && p.accreditation !== 'registered' && (
             <p className="mt-1 text-xs text-slate-500">{p.accreditation === 'lapsed' ? 'Accreditation lapsed on' : 'Accredited until'} {new Date(p.accreditedUntil).toLocaleDateString()}</p>
           )}

@@ -56,6 +56,9 @@ const handleRequest = async (req: Request) => {
       const fullSharers = new Set(loaded.members.filter((m) => m.status === 'accepted' && m.sharing === 'full').map((m) => m.orgId))
       const nameIds = [...new Set(visible.flatMap((r) => r.orgIds).filter((o) => fullSharers.has(o) || myOrgs.has(o)))]
       const names = nameIds.length ? await db.select({ id: organizations.id, name: organizations.name }).from(organizations).where(inArray(organizations.id, nameIds)) : []
+      // Names of other organisations (never the caller's own) shown to a coordinator or viewer.
+      const othersNamed = new Set(visible.flatMap((r) => r.orgIds.filter((o) => view.has(r.nodeId) && fullSharers.has(o) && !myOrgs.has(o))))
+      if (othersNamed.size) await audit(caller.email, `Viewed named organisations in the exchange log (${othersNamed.size})`, loaded.net.id)
       return json({
         types: EXCHANGE_TYPES,
         exchanges: visible.sort((a, b) => b.heldOn.localeCompare(a.heldOn)).map((r) => {

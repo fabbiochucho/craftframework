@@ -8,7 +8,8 @@ import { Button } from './ui'
 import { useAuthCtx, useScoresCtx, useWorkspace } from '../lib/context'
 import type { Question } from '../lib/data'
 import { CRAFT_ONC } from '../lib/indices/craftOnc'
-import { COLS, readAnswers, SHEETS, WORKBOOK_VERSION, type ReadRow, type WorkbookMode } from '../lib/offlineWorkbook'
+import { fetchResponseDetails } from '../lib/api'
+import { changedNotes, COLS, readAnswers, SHEETS, WORKBOOK_VERSION, type ReadRow, type WorkbookMode } from '../lib/offlineWorkbook'
 
 // The library is only loaded when someone downloads or uploads a workbook (it is large).
 // ponytail: browser build of exceljs; move generation to the server if workbooks must be emailed automatically.
@@ -33,6 +34,13 @@ export function OfflineWorkbook({ questions }: { questions: Question[] }) {
 
   const label = (m: WorkbookMode) => (m === 'own' ? `${orgName}'s own answers` : 'independent assessor scores')
 
+  // The notes already saved with each answer (the organisation's own, or the independent assessor's).
+  // ponytail: the 5-tier wizard's threaded notes are private per author and stay out of the workbook; add them if people ask.
+  const savedNotes = async (m: WorkbookMode): Promise<Record<string, string>> => {
+    const details = await fetchResponseDetails(orgId)
+    return Object.fromEntries(Object.entries(details).map(([id, d]) => [id, (m === 'own' ? d.notes : d.assessorNote) ?? '']).filter(([, note]) => note))
+  }
+
   const download = async () => {
     setBusy('Preparing the workbook…'); setMsg(null)
     try {
@@ -40,6 +48,7 @@ export function OfflineWorkbook({ questions }: { questions: Question[] }) {
       const wb = new ExcelJS.Workbook()
       wb.creator = 'CRAFT (DiBadili Institute)'
       const filled = (mode === 'own' ? scores[orgId] : assessorScores[orgId]) ?? {}
+      const saved = await savedNotes(mode)
 
       const start = wb.addWorksheet(SHEETS.start, { properties: { tabColor: { argb: GREEN } } })
       start.columns = [{ width: 4 }, { width: 110 }]
@@ -103,12 +112,12 @@ export function OfflineWorkbook({ questions }: { questions: Question[] }) {
         { header: COLS.code, width: 15 }, { header: 'Area', width: 22 }, { header: 'Indicator', width: 24 }, { header: 'Question', width: 50 },
         ...[0, 1, 2, 3, 4, 5].map((n) => ({ header: `${n} means`, width: 28 })),
         { header: COLS.score, width: 11, input: true }, { header: COLS.notes, width: 45, input: true },
-      ], CRAFT_ONC.indicators.map((q) => [q.id, dims[q.dimension] ?? q.dimension, q.domain, q.question, ...[0, 1, 2, 3, 4, 5].map((n) => q.soe[n as 0]), filled[q.id] ?? null, '']))
+      ], CRAFT_ONC.indicators.map((q) => [q.id, dims[q.dimension] ?? q.dimension, q.domain, q.question, ...[0, 1, 2, 3, 4, 5].map((n) => q.soe[n as 0]), filled[q.id] ?? null, saved[q.id] ?? '']))
 
       sheet(SHEETS.wizard, [
         { header: COLS.code, width: 12 }, { header: 'Tier', width: 6 }, { header: 'Domain', width: 22 }, { header: 'Question', width: 60 },
         { header: 'Evidence to look for', width: 40 }, { header: COLS.score, width: 11, input: true }, { header: COLS.notes, width: 45, input: true },
-      ], questions.map((q) => [q.id, q.tier, q.domain, q.question, (q.evidence ?? []).join('; '), filled[q.id] ?? null, '']))
+      ], questions.map((q) => [q.id, q.tier, q.domain, q.question, (q.evidence ?? []).join('; '), filled[q.id] ?? null, saved[q.id] ?? '']))
 
       const meta = wb.addWorksheet(SHEETS.meta, { state: 'veryHidden' })
       meta.addRows([['orgId', orgId], ['orgName', orgName], ['mode', mode], ['version', WORKBOOK_VERSION], ['generatedAt', new Date().toISOString()]])
@@ -149,7 +158,10 @@ export function OfflineWorkbook({ questions }: { questions: Question[] }) {
       const parsed = readAnswers(rows, known)
       if (parsed.problems.length) { setMsg({ problems: ['Nothing was saved. Fix these rows and upload again:', ...parsed.problems.slice(0, 30)] }); return }
       if (!Object.keys(parsed.scores).length && !Object.keys(parsed.notes).length) { setMsg({ problems: ['The workbook has no scores or notes filled in yet.'] }); return }
-      setPending({ mode: fileMode, scores: parsed.scores, notes: parsed.notes })
+      // Notes that came pre-filled and were not changed are left alone, so they are not re-saved under the uploader's name.
+      const saved = await savedNotes(fileMode)
+      const notes = changedNotes(parsed.notes, saved)
+      setPending({ mode: fileMode, scores: parsed.scores, notes })
     } catch (err) {
       setMsg({ problems: [err instanceof Error ? err.message : 'The workbook could not be read.'] })
     } finally { setBusy(''); if (fileRef.current) fileRef.current.value = '' }

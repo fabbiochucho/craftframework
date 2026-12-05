@@ -1,6 +1,6 @@
 // The /onboarding wizard's server-side draft: what has been entered so far and the furthest step reached.
 // Stored through the encrypted per-tenant legacy-state store (key `onboarding-draft`); never holds image data.
-import { ARCHETYPES, type Archetype } from './data.ts'
+import { asArchetype, type Archetype } from './data.ts'
 import { ONBOARDING_STEPS } from './onboardingProgress.ts'
 
 export const ONBOARDING_DRAFT_KEY = 'onboarding-draft'
@@ -35,7 +35,7 @@ export function step1Complete(d: Pick<OnboardingDraft, 'orgName' | 'archetype'>)
 export function restoreDraft(saved: unknown): OnboardingDraft {
   if (!saved || typeof saved !== 'object') return { ...EMPTY_ONBOARDING_DRAFT, invites: [''] }
   const s = saved as Record<string, unknown>
-  const archetype = ARCHETYPES.some(a => a.id === s.archetype) ? (s.archetype as Archetype) : ''
+  const archetype = asArchetype(s.archetype)
   const invites = Array.isArray(s.invites) ? s.invites.filter((e): e is string => typeof e === 'string').slice(0, MAX_INVITES).map(e => e.slice(0, 254)) : []
   const draft: OnboardingDraft = {
     orgName: str(s.orgName), archetype, country: str(s.country, 10), sector: str(s.sector), subsector: str(s.subsector),

@@ -10,7 +10,7 @@ import { useAuthCtx, useWorkspace } from '../lib/context'
 import { readDraft as vaultRead, removeDraft, writeDraft as vaultWrite } from '../lib/draftVault'
 import { cn } from '../lib/utils'
 import {
-  availableReports, awardReadiness, cascade, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainAnswered, level1Key, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
+  availableReports, awardReadiness, cascade, ccaCsv, rollup, weakestDomains, COST_LINES, dashboard, effectiveNotAssessed, domainAnswered, level1Key, domainScore, improvementPlan, READINESS_LABEL, resolveVotes, swotSeed, resolveConsensus, planReview, previousAssessment, reassessmentsDue, unexplainedMisses,
   type CcaModule, type CostLines, type NotAssessed, type PlanEntry, type Responses, type Score, type Swot,
 } from '../lib/cca/engine'
 import { CCA_MODULES, isAwardModule, isGovernmentModule, placeLabel } from '../lib/cca/modules'
@@ -485,6 +485,7 @@ function AssessmentView({ a, mod, canWrite, history, onBack, onChanged }: { a: A
         <Button variant="ghost" size="sm" onClick={onBack}>← All assessments</Button>
         <h2 className="font-display text-lg font-bold text-emerald-900">{mod.name} · {a.year}{a.awardRef && ` · ${a.awardRef}`}{placeLabel(a) && ` · ${placeLabel(a)}`}</h2>
         <span className={cn('rounded px-2 py-0.5 text-xs font-semibold', LEVEL_STYLE[d.level])}>Overall {fmt(d)} · {d.level}</span>
+        <a className="text-sm font-semibold text-emerald-700 underline" download={`capacity-assessment-${a.year}.csv`} href={`data:text/csv;charset=utf-8,${encodeURIComponent(ccaCsv(mod, responses, plan, notAssessed))}`}>Download results (CSV)</a>
         {canReopen && <div className="ml-auto flex flex-wrap items-end gap-2"><div className="w-72"><Input aria-label="Why reopen" placeholder="Why reopen (for example: completed with nothing answered)" value={reopenReason} onChange={(e) => setReopenReason(e.target.value)} /></div><Button size="sm" variant="outline" disabled={!reopenReason.trim()} onClick={() => void reopen()}>Reopen assessment</Button></div>}
         {!locked && <div className="ml-auto flex gap-2"><Button size="sm" variant="outline" onClick={() => void save()}>Save</Button><Button size="sm" onClick={() => void complete()}>Complete assessment</Button></div>}
       </div>

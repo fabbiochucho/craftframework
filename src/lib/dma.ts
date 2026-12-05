@@ -5,8 +5,11 @@
 // concluded material or not top-down with a reason, and time horizons are optional. CRAFT shows readiness only.
 // Self-check: `node src/lib/dma.test.ts`. Stored per tenant under `dma:assessment`.
 import type { NarrativeBlock } from './narrative.ts'
+import { toCsv } from './networkExchange.ts'
 
 export const DMA_KEY = 'dma:assessment'
+/** Stamped on every saved assessment, so a later change of standard shows which version an assessment was made against. */
+export const ESRS_VERSION = 'ESRS 2026/1563'
 export const ESRS_VERSION_NOTE = 'Revised ESRS, Commission Delegated Regulation (EU) 2026/1563 (mandatory from financial years starting on or after 1 January 2027; earlier use allowed).'
 
 export type EsrsStandard = 'E1' | 'E2' | 'E3' | 'E4' | 'E5' | 'S1' | 'S2' | 'S3' | 'S4' | 'G1'
@@ -69,6 +72,8 @@ export type DmaAssessment = {
   thresholdReason: string
   stakeholders: string
   approvedBy: string
+  /** The ESRS version this assessment was last saved against (absent on assessments saved before the stamp existed). */
+  esrsVersion?: string
 }
 
 export const DEFAULT_THRESHOLDS = { impact: 3, financial: 3 }
@@ -138,6 +143,21 @@ export function suggestEsgG5(a: DmaAssessment): { level: 0 | 2 | 3 | 5; reason: 
   if (!a.stakeholders.trim()) return { level: 2, reason: 'Matters are assessed, but stakeholder input is not recorded.' }
   if (bothSides && a.approvedBy.trim()) return { level: 5, reason: 'Impact and financial materiality are assessed, with stakeholder input and approval recorded.' }
   return { level: 3, reason: 'A documented assessment with stakeholder input.' }
+}
+
+/** The matrix as a spreadsheet for the organisation's own files: one row per matter. */
+export function dmaCsv(a: DmaAssessment): string {
+  return toCsv([
+    ['Matter', 'ESRS topic', 'Impact score (1-5)', 'Financial score (1-5)', 'Material', 'Why', 'Notes'],
+    ...a.matters.map((m) => {
+      const v = isMaterial(m, a.thresholds)
+      return [m.name, m.topic === 'entity' ? 'Entity-specific' : m.topic, impactScore(m.impact) ?? '', financialScore(m.financial) ?? '',
+        v === null ? 'Not yet assessed' : v ? 'Yes' : 'No', v === null ? '' : why(m, a.thresholds), m.notes ?? '']
+    }),
+    [],
+    ['Thresholds', `Impact ${a.thresholds.impact}; financial ${a.thresholds.financial}`, a.thresholdReason],
+    ['Stakeholders engaged', a.stakeholders], ['Approved by', a.approvedBy], ['Standard', a.esrsVersion ?? ESRS_VERSION],
+  ])
 }
 
 const nameOf = (m: DmaMatter) => (m.topic === 'entity' ? `${m.name} (entity-specific)` : `${m.name} (${m.topic})`)

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from 'react'
+import { AuditLogPanel } from '../components/admin/AuditLogPanel'
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, Cell,
 } from 'recharts'
 import { useNavigate } from '@tanstack/react-router'
-import { Shield, Building2, Globe2, ShieldAlert, Sliders, Lock, Network, FolderPlus, Plus, UserCheck, Users, Trash2, Save, X, Archive, RotateCcw, Pencil, Send } from 'lucide-react'
-import { useAuthCtx, useWorkspace, useScoresCtx, useAuditCtx } from '../lib/context'
+import { Shield, Building2, Globe2, ShieldAlert, Sliders, Network, FolderPlus, Plus, UserCheck, Users, Trash2, Save, X, Archive, RotateCcw, Pencil, Send } from 'lucide-react'
+import { useAuthCtx, useWorkspace, useScoresCtx } from '../lib/context'
 import {
   computeOrgScore, computeDomainScore, getAccreditation, getImplementationEvidence,
   DOMAIN_WEIGHTS, MOCK_QUESTIONS, UNIVERSAL_RISKS, ASSIGNABLE_VIEW_LEVELS,
@@ -72,7 +73,6 @@ export function AdminPage() {
     archiveOrganization, restoreOrganization, createPortfolio, deletePortfolio, renamePortfolio,
     archivePortfolio, restorePortfolio } = useWorkspace()
   const { scores } = useScoresCtx()
-  const { auditLog } = useAuditCtx()
   const navigate = useNavigate()
   const [tab, setTab] = useState('overview')
   const [toast, setToast] = useState<string | null>(null)
@@ -819,34 +819,7 @@ export function AdminPage() {
         </Card>
       )}
 
-      {tab === 'audit' && (
-        <Card>
-          <CardHeader><CardTitle className="flex items-center gap-2"><Lock className="h-4 w-4" /> Security Audit Log</CardTitle></CardHeader>
-          <CardContent className="p-0">
-            <Table className="rounded-none border-0">
-              <Thead><tr><Th>Timestamp</Th><Th>Actor</Th><Th>Action</Th><Th>Target</Th><Th>Category</Th></tr></Thead>
-              <Tbody>
-                {auditLog.length === 0 && (
-                  <tr>
-                    <td colSpan={5} className="px-4 py-8 text-center text-sm text-slate-400">
-                      No activity recorded yet for this session.
-                    </td>
-                  </tr>
-                )}
-                {auditLog.map(e => (
-                  <tr key={e.id}>
-                    <Td><span className="font-mono text-xs text-slate-500">{e.timestamp}</span></Td>
-                    <Td className="text-xs">{e.actor}</Td>
-                    <Td className="text-sm">{e.action}</Td>
-                    <Td className="text-xs text-slate-500">{e.target}</Td>
-                    <Td><Badge className="bg-slate-100 text-slate-600">{e.category}</Badge></Td>
-                  </tr>
-                ))}
-              </Tbody>
-            </Table>
-          </CardContent>
-        </Card>
-      )}
+      {tab === 'audit' && <AuditLogPanel />}
 
       {tab === 'laws' && <LawsRegisterPanel />}
 

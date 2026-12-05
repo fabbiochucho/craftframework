@@ -125,7 +125,7 @@ export function OnboardingPage() {
     }
   }
 
-  const sectorOptions = archetype ? SECTORS_BY_ARCHETYPE[archetype] : []
+  const sectorOptions = archetype ? (SECTORS_BY_ARCHETYPE[archetype] ?? []) : []
   const subsectorOptions = subsectorsForSector(sector)
   const canContinueStep1 = step1Complete({ orgName, archetype })
 

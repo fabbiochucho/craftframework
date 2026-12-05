@@ -1,6 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Building2, Handshake, Network, ShieldCheck } from 'lucide-react'
-import { START_PATH, saveStartChoice, type StartChoice } from '../lib/startChoice'
+import { START_PATH, type StartChoice } from '../lib/startChoice'
+import { rememberStartChoice } from '../lib/api'
+import { useAuthCtx } from '../lib/context'
 
 // Right after sign-up: one question that sends people down the path that fits them. Nothing here changes what an
 // account can do later; anyone can come back and take another path.
@@ -14,8 +16,9 @@ const OPTIONS: Array<{ key: StartChoice; title: string; text: string; icon: type
 
 export function StartPage() {
   const navigate = useNavigate()
+  const { currentUser } = useAuthCtx()
   const go = (k: StartChoice) => {
-    saveStartChoice(k)
+    rememberStartChoice(currentUser?.isDemo ? undefined : currentUser?.email, k)
     const [to, query] = START_PATH[k].split('?')
     navigate({ to, search: query ? Object.fromEntries(new URLSearchParams(query)) : undefined } as never)
   }
