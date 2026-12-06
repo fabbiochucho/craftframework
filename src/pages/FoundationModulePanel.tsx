@@ -292,7 +292,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
                     </div>
                     <div className="mt-2 flex items-center gap-2">
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
-                        <div className={cn('h-full rounded-full transition-all', st.bar)} style={{ width: `${((r.score ?? 0) / 5) * 100}%` }} />
+                        <div className={cn('h-full rounded-full transition-[width]', st.bar)} style={{ width: `${((r.score ?? 0) / 5) * 100}%` }} />
                       </div>
                       <span className="font-mono text-xs text-slate-600">{r.score == null ? '—' : r.score.toFixed(1)}</span>
                     </div>
@@ -414,7 +414,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
                                   aria-pressed={active}
                                   title={`${lvl.label} - ${ind.soe[lvl.value]}`}
                                   className={cn(
-                                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 disabled:cursor-not-allowed',
+                                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1 disabled:cursor-not-allowed',
                                     active
                                       ? cn(lvl.badge, 'shadow-sm ring-2 ring-emerald-500 ring-offset-1')
                                       : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50 disabled:opacity-60',

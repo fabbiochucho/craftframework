@@ -358,7 +358,7 @@ export function AuthPage() {
                       type="button"
                       disabled={submitting}
                       onClick={() => switchMode(m)}
-                      className={`flex-1 rounded-md py-2 text-sm font-semibold capitalize transition-all ${
+                      className={`flex-1 rounded-md py-2 text-sm font-semibold capitalize transition ${
                         mode === m ? 'bg-white text-slate-900 shadow-sm' : 'text-slate-500'
                       }`}
                     >
@@ -397,7 +397,7 @@ export function AuthPage() {
                             type="button"
                             onClick={() => setRole(r.id)}
                             aria-pressed={role === r.id}
-                            className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition-all ${
+                            className={`rounded-lg border px-3 py-2 text-left text-xs font-semibold transition ${
                               role === r.id
                                 ? 'border-emerald-500 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-300'
                                 : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300'

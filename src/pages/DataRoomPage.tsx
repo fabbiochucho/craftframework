@@ -260,7 +260,7 @@ function ComplianceEngineSection() {
               <button
                 key={a.id}
                 onClick={() => setEntityProfile({ archetype: a.id })}
-                className="rounded-xl border border-slate-200 bg-white p-4 text-left transition-all hover:border-emerald-400 hover:shadow-sm"
+                className="rounded-xl border border-slate-200 bg-white p-4 text-left transition hover:border-emerald-400 hover:shadow-sm"
               >
                 <p className="text-sm font-bold text-emerald-900">{a.label}</p>
                 <p className="mt-1 text-xs text-slate-500">{a.blurb}</p>

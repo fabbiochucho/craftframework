@@ -85,7 +85,7 @@ export function LandingPage() {
             const Icon = blindspotIcons[b.icon]
             return (
               <Reveal key={b.title} delay={i * 90}>
-                <div className="group h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100/50">
+                <div className="group h-full rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100/50">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-900 text-amber-400 transition-colors group-hover:bg-emerald-600 group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
@@ -128,7 +128,7 @@ export function LandingPage() {
             const sectors = SECTORS_BY_ARCHETYPE[a.id] ?? []
             return (
               <Reveal key={a.id} delay={i * 90}>
-                <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100/50">
+                <div className="flex h-full flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100/50">
                   <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-900 text-amber-400">
                     <Icon className="h-5 w-5" />
                   </div>

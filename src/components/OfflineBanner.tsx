@@ -94,7 +94,7 @@ export function OfflineBanner() {
       ? 'Your sign-in has expired. Your answers are kept on this computer and will be sent when you sign in again.'
       : sync.failed ? 'Saved changes need review. Nothing was discarded.' : 'Sync interrupted. Changes remain saved.'
   } else {
-    tone = 'border-emerald-400/60 bg-emerald-500 text-white'
+    tone = 'border-emerald-400/60 bg-emerald-700 text-white'
     icon = <CheckCircle2 className="h-4 w-4 shrink-0" />
     label = 'All changes synced to secure vault.'
   }
@@ -104,7 +104,7 @@ export function OfflineBanner() {
     <div
       role="status"
       aria-live="polite"
-      className={`fixed bottom-4 right-4 z-[60] print:hidden flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur transition-all ${tone}`}
+      className={`fixed bottom-4 right-4 z-[60] print:hidden flex items-center gap-2.5 rounded-full border px-4 py-2.5 text-sm font-medium shadow-lg backdrop-blur transition ${tone}`}
     >
       {icon}
       <span className="font-sans">{label}</span>

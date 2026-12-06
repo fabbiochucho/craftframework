@@ -142,7 +142,7 @@ export function InstitutePage() {
             const Icon = pillarIcons[i]
             return (
               <Reveal key={p.name} delay={i * 90}>
-                <div className="h-full rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100">
+                <div className="h-full rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition hover:-translate-y-1 hover:border-emerald-300 hover:shadow-lg hover:shadow-emerald-100">
                   <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600">
                     <Icon className="h-6 w-6" />
                   </div>

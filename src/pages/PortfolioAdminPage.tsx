@@ -277,7 +277,7 @@ export function PortfolioAdminPage() {
                         )}
                       >
                         <span className="truncate">{o.name}</span>
-                        <span className={cn('ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold', checked ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-400')}>
+                        <span className={cn('ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold', checked ? 'bg-emerald-700 text-white' : 'bg-slate-100 text-slate-400')}>
                           {checked ? 'Added' : 'Add'}
                         </span>
                       </button>

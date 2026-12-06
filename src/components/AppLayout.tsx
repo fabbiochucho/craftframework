@@ -233,12 +233,12 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
         to={to}
         onClick={() => setSidebarOpen(false)}
         className={cn(
-          'flex items-center gap-3 rounded-lg border-l-2 px-3 py-2.5 text-sm font-medium transition-all',
+          'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition',
           active
             ? accent === 'admin'
-              ? 'border-amber-300 bg-amber-500 text-slate-900 shadow-sm'
-              : 'border-emerald-400 bg-emerald-500/20 text-white shadow-sm'
-            : 'border-transparent text-slate-400 hover:bg-emerald-800/40 hover:text-white',
+              ? 'bg-amber-500 text-amber-950 shadow-sm'
+              : 'bg-emerald-500/20 text-white ring-1 ring-inset ring-emerald-400/30'
+            : 'text-slate-300 hover:bg-emerald-800/40 hover:text-white',
         )}
       >
         <Icon className={cn('h-4 w-4 shrink-0', active && accent !== 'admin' ? 'text-emerald-400' : !active ? 'text-slate-400' : '')} />
@@ -352,7 +352,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
                   key={r}
                   onClick={() => setRole(r)}
                   className={cn(
-                    'flex-1 rounded-md py-1.5 text-[10px] font-semibold capitalize transition-all',
+                    'flex-1 rounded-md py-1.5 text-[10px] font-semibold capitalize transition',
                     currentUser.role === r
                       ? 'bg-emerald-600 text-white'
                       : 'bg-slate-700/70 text-slate-300 hover:bg-slate-600',
