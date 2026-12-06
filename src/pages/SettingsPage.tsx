@@ -338,7 +338,7 @@ export function SettingsPage() {
                       key={v.id}
                       onClick={() => setRole(v.id)}
                       className={cn(
-                        'rounded-xl border p-4 text-left transition-all',
+                        'rounded-xl border p-4 text-left transition',
                         active
                           ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500'
                           : 'border-slate-200 bg-white hover:border-slate-300',
@@ -704,7 +704,7 @@ export function SettingsPage() {
                       key={m}
                       type="button"
                       onClick={() => setPreviewMode(m)}
-                      className={`rounded-md px-3 py-1.5 capitalize transition-all ${previewMode === m ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}
+                      className={`rounded-md px-3 py-1.5 capitalize transition ${previewMode === m ? 'bg-white text-emerald-700 shadow-sm' : 'text-slate-500'}`}
                     >
                       {m === 'html' ? 'HTML' : 'Plain text'}
                     </button>

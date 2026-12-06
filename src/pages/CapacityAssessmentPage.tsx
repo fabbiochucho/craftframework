@@ -577,7 +577,7 @@ function AssessmentView({ a, mod, canWrite, history, onBack, onChanged }: { a: A
                       {!skipped && <ConsensusRow name={dom.name} evidenced={score} value={consensus[dom.id]} locked={locked}
                         onChange={(c) => { const { [dom.id]: _, ...rest } = consensus; setConsensus(c ? { ...consensus, [dom.id]: c } : rest) }} />}
                       {copilot?.requests.filter((r) => r.domainId === dom.id && r.status === 'answered').map((r) => (
-                        <p key={r.id} className="mt-2 rounded bg-sky-50 p-2 text-sm text-slate-700"><b>CRAFT expert:</b> {r.answer}</p>
+                        <p key={r.id} className="mt-2 rounded bg-sky-50 p-2 text-sm text-sky-900"><b>CRAFT expert:</b> {r.answer}</p>
                       ))}
                       {!skipped && canWrite && copilot?.enabled && score <= 2 && <CopilotDraft orgId={a.orgId} module={mod.id} domainId={dom.id} domainName={dom.name} />}
                     </div>

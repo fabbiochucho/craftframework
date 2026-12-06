@@ -210,7 +210,7 @@ export function OpenSourcePage() {
                   <div
                     className={
                       layer.tone === 'slate'
-                        ? 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-900'
+                        ? 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-amber-950'
                         : layer.tone === 'amber'
                           ? 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-600'
                           : 'flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-emerald-50 text-emerald-600'
@@ -229,7 +229,7 @@ export function OpenSourcePage() {
                       <span
                         className={
                           layer.tone === 'slate'
-                            ? 'rounded-full bg-amber-400 px-2.5 py-0.5 font-mono text-xs font-bold text-slate-900'
+                            ? 'rounded-full bg-amber-400 px-2.5 py-0.5 font-mono text-xs font-bold text-amber-950'
                             : 'rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-600'
                         }
                       >

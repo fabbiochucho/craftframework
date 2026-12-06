@@ -264,7 +264,7 @@ export function OnboardingPage() {
                       <button
                         key={f.id}
                         onClick={() => toggleFramework(f.id)}
-                        className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition-all ${
+                        className={`flex w-full items-center gap-3 rounded-xl border p-4 text-left transition ${
                           on ? 'border-emerald-400 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'
                         }`}
                       >
@@ -314,7 +314,7 @@ export function OnboardingPage() {
                 <div className="mt-6 grid gap-4 sm:grid-cols-2">
                   <button
                     onClick={() => setPath('web')}
-                    className={`rounded-xl border-2 p-5 text-left transition-all ${path === 'web' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}
+                    className={`rounded-xl border-2 p-5 text-left transition ${path === 'web' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}
                   >
                     <Wand2 className="h-6 w-6 text-emerald-600" />
                     <p className="mt-3 font-display text-lg font-bold text-emerald-900">Launch Web Wizard</p>
@@ -322,7 +322,7 @@ export function OnboardingPage() {
                   </button>
                   <button
                     onClick={() => setPath('excel')}
-                    className={`rounded-xl border-2 p-5 text-left transition-all ${path === 'excel' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}
+                    className={`rounded-xl border-2 p-5 text-left transition ${path === 'excel' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200 hover:border-slate-300'}`}
                   >
                     <UploadCloud className="h-6 w-6 text-amber-600" />
                     <p className="mt-3 font-display text-lg font-bold text-emerald-900">Download Secure Excel Template</p>

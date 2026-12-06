@@ -1,5 +1,17 @@
 @import "tailwindcss" source("../");
 
+/* Depth and motion tokens. Shadows are layered and tinted with the brand's deep green instead of flat grey, so every
+   card and menu that uses a shadow utility sits on the same three levels: resting (xs/sm), raised (md/lg), floating (xl/2xl). */
+@theme {
+  --shadow-xs: 0 1px 2px rgb(6 46 36 / 0.06);
+  --shadow-sm: 0 1px 2px rgb(6 46 36 / 0.05), 0 2px 6px -1px rgb(6 46 36 / 0.06);
+  --shadow-md: 0 1px 2px rgb(6 46 36 / 0.05), 0 4px 10px -2px rgb(6 46 36 / 0.08), 0 10px 22px -8px rgb(6 46 36 / 0.08);
+  --shadow-lg: 0 2px 4px rgb(6 46 36 / 0.05), 0 8px 18px -4px rgb(6 46 36 / 0.09), 0 20px 36px -12px rgb(6 46 36 / 0.12);
+  --shadow-xl: 0 2px 4px rgb(6 46 36 / 0.05), 0 12px 24px -6px rgb(6 46 36 / 0.1), 0 28px 52px -16px rgb(6 46 36 / 0.16);
+  --shadow-2xl: 0 4px 8px rgb(6 46 36 / 0.06), 0 18px 36px -8px rgb(6 46 36 / 0.12), 0 44px 80px -24px rgb(6 46 36 / 0.24);
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
 }
@@ -11,6 +23,28 @@ body {
   -moz-osx-font-smoothing: grayscale;
   background-color: #f0fdf4;
   color: #1e293b;
+  accent-color: #047857;
+  caret-color: #047857;
+}
+
+/* The parts the browser draws: selection, keyboard focus, link underlines, headings, figures in tables. */
+::selection { background: #a7f3d0; color: #022c22; }
+:where(a, button, summary, [role='button'], [role='tab'], [tabindex]):focus-visible {
+  outline: 2px solid #047857;
+  outline-offset: 2px;
+}
+:where(a) { text-underline-offset: 0.18em; }
+:where(h1, h2, h3) { text-wrap: balance; }
+:where(p, li) { text-wrap: pretty; }
+:where(table) { font-variant-numeric: tabular-nums; }
+:where(button, a, [role='button']) { touch-action: manipulation; }
+:where(html) { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { :where(html) { scroll-behavior: auto; } }
+
+/* Used by the toast and the data-room badge, which named it before it existed. */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 .font-mono, code {
@@ -28,8 +62,8 @@ body {
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.7s ease, transform 0.7s ease;
+    transform: translateY(16px);
+    transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
   }
   .reveal.is-visible {
     opacity: 1;
@@ -55,11 +89,10 @@ body {
 /* Satisfying spring when a toggle is selected */
 @keyframes craft-pop {
   0% { transform: scale(1); }
-  40% { transform: scale(1.08); }
-  70% { transform: scale(0.97); }
+  40% { transform: scale(1.05); }
   100% { transform: scale(1); }
 }
-.animate-craft-pop { animation: craft-pop 0.32s cubic-bezier(0.34, 1.56, 0.64, 1); }
+.animate-craft-pop { animation: craft-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
 
 /* Results reveal - rise + fade, Framer-style without the dependency */
 @keyframes craft-reveal {
@@ -80,11 +113,11 @@ input[type="range"]::-webkit-slider-thumb {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #10b981;
+  background: #047857;
   cursor: pointer;
   border: 3px solid white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
-  transition: transform 0.1s ease;
+  box-shadow: 0 1px 2px rgb(6 46 36 / 0.2), 0 2px 6px rgb(6 46 36 / 0.18);
+  transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 input[type="range"]::-webkit-slider-thumb:hover {
@@ -96,17 +129,19 @@ input[type="range"]::-moz-range-thumb {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: #10b981;
+  background: #047857;
   cursor: pointer;
   border: 3px solid white;
-  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  box-shadow: 0 1px 2px rgb(6 46 36 / 0.2), 0 2px 6px rgb(6 46 36 / 0.18);
 }
+input[type="range"]:focus-visible { outline: 2px solid #047857; outline-offset: 4px; border-radius: 9999px; }
 
 /* Scrollbar */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f1f5f9; }
-::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
-::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: #b6c9c0; border-radius: 9999px; border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background: #6f8f82; background-clip: content-box; }
+html { scrollbar-color: #b6c9c0 transparent; }
 
 /* Print styles */
 @media print {

@@ -148,7 +148,7 @@ const SECTIONS: PolicySection[] = [
 const CHANGED = ['Public benchmarks (opt-in)', 'Telegram', 'The drafting assistant (Gap-to-Action Copilot)']
 function WhatChanged() {
   return (
-    <aside aria-labelledby="changed-heading" className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-6 text-sm leading-relaxed text-slate-700 sm:p-8 sm:text-[15px]">
+    <aside aria-labelledby="changed-heading" className="rounded-2xl border-2 border-amber-400 bg-amber-50 p-6 text-sm leading-relaxed text-amber-900 sm:p-8 sm:text-[15px]">
       <h2 id="changed-heading" className="font-display text-lg font-bold text-slate-900">What changed on {PRIVACY_EFFECTIVE_DATE}</h2>
       <p className="mt-2">We added three optional features. Each is off unless you or your organisation chooses to use it:</p>
       <ul className="ml-5 mt-2 list-disc space-y-1">

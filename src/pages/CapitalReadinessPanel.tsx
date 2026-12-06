@@ -203,7 +203,7 @@ export function CapitalReadinessPanel() {
                                   onClick={() => select(ind.id, lvl2.value)}
                                   aria-pressed={active}
                                   className={cn(
-                                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1',
+                                    'flex items-center justify-center gap-1 rounded-lg border px-2 py-2.5 text-xs font-semibold transition focus:outline-none focus:ring-2 focus:ring-slate-500 focus:ring-offset-1',
                                     active
                                       ? cn(lvl2.badge, 'ring-2 ring-slate-500 ring-offset-1 shadow-sm')
                                       : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',

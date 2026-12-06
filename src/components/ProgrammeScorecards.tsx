@@ -28,7 +28,7 @@ type Detail = {
   results?: Array<{ nodeId: string; name: string; group: string; result: UnitResult }>
 }
 
-const BAND_STYLE: Record<Band, string> = { immediate: 'bg-rose-600 text-white', attention: 'bg-amber-400 text-slate-900', good: 'bg-emerald-600 text-white' }
+const BAND_STYLE: Record<Band, string> = { immediate: 'bg-rose-600 text-white', attention: 'bg-amber-400 text-amber-950', good: 'bg-emerald-600 text-white' }
 const BANDS_ORDER: Band[] = ['immediate', 'attention', 'good']
 
 function UnitEntry({ d, unit, onDone }: { d: Detail; unit: Detail['mine'][number]; onDone: () => void }) {

@@ -52,7 +52,7 @@ const OPTIONS: { value: Answer; label: string; icon: typeof CheckCircle2; classe
     icon: CheckCircle2,
     classes: {
       idle: 'border-slate-200 bg-white text-slate-500 hover:border-emerald-300 hover:bg-emerald-50/50 hover:text-emerald-700',
-      active: 'border-emerald-500 bg-emerald-500 text-white shadow-lg shadow-emerald-500/30',
+      active: 'border-emerald-500 bg-emerald-700 text-white shadow-lg shadow-emerald-500/30',
     },
   },
   {
@@ -173,7 +173,7 @@ export function PreAssessmentPage() {
 
           <a
             href="#quick-check"
-            className="mt-10 inline-flex items-center gap-2 rounded-xl bg-emerald-500 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-500/30 transition-transform hover:scale-[1.03] hover:bg-emerald-400"
+            className="mt-10 inline-flex items-center gap-2 rounded-xl bg-emerald-700 px-6 py-3 text-base font-semibold text-white shadow-lg shadow-emerald-500/30 transition-transform hover:scale-[1.03] hover:bg-emerald-400"
           >
             Start the Check <ArrowRight className="h-4 w-4" />
           </a>
@@ -222,7 +222,7 @@ export function PreAssessmentPage() {
                         aria-pressed={active}
                         onClick={() => select(q.id, opt.value)}
                         className={cn(
-                          'flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-semibold transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-1 active:scale-95',
+                          'flex flex-col items-center justify-center gap-1.5 rounded-xl border-2 px-2 py-3 text-sm font-semibold transition duration-150 focus:outline-none focus:ring-2 focus:ring-emerald-400 focus:ring-offset-1 active:scale-95',
                           active ? opt.classes.active : opt.classes.idle,
                           popId === q.id + ':' + opt.value && 'animate-craft-pop',
                         )}
@@ -294,7 +294,7 @@ function QuickScoreBar({
           <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
             <div
               className={cn(
-                'h-2 rounded-full transition-all duration-500',
+                'h-2 rounded-full transition-[width] duration-500',
                 complete ? 'bg-emerald-500' : 'bg-emerald-400',
               )}
               style={{ width: `${pct}%` }}

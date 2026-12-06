@@ -213,7 +213,7 @@ export function LaunchKitPage() {
                     <p className="mt-1 font-mono text-[11px] text-slate-400">{g.file.split('-').pop()}</p>
                   </div>
                   <div className="flex shrink-0 gap-1.5">
-                    <a href={`${ASSET_BASE}/${g.file}.png`} download className="rounded-md bg-emerald-500 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-600">PNG</a>
+                    <a href={`${ASSET_BASE}/${g.file}.png`} download className="rounded-md bg-emerald-700 px-2.5 py-1 text-xs font-semibold text-white hover:bg-emerald-800">PNG</a>
                     <a href={`${ASSET_BASE}/${g.file}.svg`} download className="rounded-md border border-slate-200 px-2.5 py-1 text-xs font-semibold text-slate-600 hover:border-emerald-300">SVG</a>
                   </div>
                 </div>
@@ -352,7 +352,7 @@ export function LaunchKitPage() {
               <div className="flex items-center justify-between gap-2 p-4">
                 <p className="text-sm font-semibold text-emerald-900">{l.name}</p>
                 <div className="flex gap-1.5">
-                  <a href={`${ASSET_BASE}/${l.file}.png`} download className="rounded-md bg-emerald-500 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-600">PNG</a>
+                  <a href={`${ASSET_BASE}/${l.file}.png`} download className="rounded-md bg-emerald-700 px-2 py-1 text-xs font-semibold text-white hover:bg-emerald-800">PNG</a>
                   <a href={`${ASSET_BASE}/${l.file}.svg`} download className="rounded-md border border-slate-200 px-2 py-1 text-xs font-semibold text-slate-600 hover:border-emerald-300">SVG</a>
                 </div>
               </div>

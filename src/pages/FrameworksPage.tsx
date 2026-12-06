@@ -51,7 +51,7 @@ export function FrameworksPage() {
           return (
             <Reveal key={f.id} delay={i * 60}>
               <Link to="/assessment/$frameworkId" params={{ frameworkId: f.id }} className="block h-full">
-                <Card className={`group flex h-full flex-col border-2 border-transparent p-5 transition-all hover:shadow-md ${t.ring}`}>
+                <Card className={`group flex h-full flex-col border-2 border-transparent p-5 transition hover:shadow-md ${t.ring}`}>
                   <div className="flex items-start justify-between">
                     <div className={`flex h-11 w-11 items-center justify-center rounded-xl ${t.icon}`}>
                       <Icon className="h-5 w-5" />
@@ -64,7 +64,7 @@ export function FrameworksPage() {
                   <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-slate-400">{f.authority}</p>
                   <p className="mt-2 flex-1 text-sm text-slate-600">{f.blurb}</p>
                   <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-emerald-700 group-hover:gap-2.5">
-                    Launch engine <ArrowRight className="h-4 w-4 transition-all" />
+                    Launch engine <ArrowRight className="h-4 w-4 transition" />
                   </span>
                 </Card>
               </Link>

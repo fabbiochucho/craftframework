@@ -207,7 +207,7 @@ export function OmtRubricRenderer({ frameworkId }: { frameworkId: RendererId }) 
                           onClick={() => select(q.id, lvl.value)}
                           aria-pressed={active}
                           className={cn(
-                            'flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1',
+                            'flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2.5 text-sm font-semibold transition focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1',
                             active
                               ? cn(lvl.badge, 'ring-2 ring-emerald-500 ring-offset-1 shadow-sm')
                               : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50',

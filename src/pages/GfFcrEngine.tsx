@@ -527,7 +527,7 @@ export function GfFcrEngine() {
             onClick={() => setMode('direct')}
             className={cn(
               'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-              mode === 'direct' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900',
+              mode === 'direct' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900',
             )}
           >
             Direct Entry
@@ -536,7 +536,7 @@ export function GfFcrEngine() {
             onClick={() => setMode('paste')}
             className={cn(
               'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-              mode === 'paste' ? 'bg-emerald-500 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900',
+              mode === 'paste' ? 'bg-emerald-700 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900',
             )}
           >
             Copy/Paste (Data Import Wizard)

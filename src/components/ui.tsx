@@ -47,11 +47,11 @@ export function Button({ variant = 'primary', size = 'md', children, className, 
   return (
     <button
       className={cn(
-        'inline-flex items-center gap-2 rounded-lg font-medium transition-all duration-150 focus:outline-none focus:ring-2 focus:ring-offset-1 disabled:opacity-50 disabled:cursor-not-allowed',
-        variant === 'primary' && 'bg-emerald-500 text-white shadow-lg shadow-emerald-500/30 hover:bg-emerald-600 focus:ring-emerald-500',
-        variant === 'outline' && 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 focus:ring-slate-400',
-        variant === 'ghost' && 'bg-transparent text-slate-600 hover:bg-slate-100 focus:ring-slate-400',
-        variant === 'destructive' && 'bg-rose-600 text-white hover:bg-rose-700 focus:ring-rose-500',
+        'inline-flex items-center gap-2 rounded-lg font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 active:translate-y-px disabled:translate-y-0 disabled:opacity-50 disabled:cursor-not-allowed',
+        variant === 'primary' && 'bg-emerald-700 text-white shadow-md shadow-emerald-900/20 hover:bg-emerald-800 focus-visible:ring-emerald-600',
+        variant === 'outline' && 'border border-slate-300 bg-white text-slate-700 shadow-xs hover:border-slate-400 hover:bg-slate-50 focus-visible:ring-slate-400',
+        variant === 'ghost' && 'bg-transparent text-slate-600 hover:bg-slate-100 focus-visible:ring-slate-400',
+        variant === 'destructive' && 'bg-rose-600 text-white shadow-xs hover:bg-rose-700 focus-visible:ring-rose-500',
         size === 'sm' && 'px-3 py-1.5 text-sm',
         size === 'md' && 'px-4 py-2 text-sm',
         size === 'lg' && 'px-6 py-3 text-base',
@@ -78,7 +78,7 @@ export function Input({ label, error, className, ...props }: InputProps) {
       <input
         id={id}
         className={cn(
-          'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-400 shadow-sm transition-colors focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500',
+          'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 placeholder-slate-500 shadow-xs transition-colors hover:border-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 disabled:cursor-not-allowed disabled:bg-slate-50 disabled:text-slate-500',
           error && 'border-rose-400',
           className
         )}
@@ -108,7 +108,7 @@ export function Select({ label, options, value, onChange, placeholder, className
         id={id}
         value={value}
         onChange={e => onChange(e.target.value)}
-        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-sm focus:border-emerald-500 focus:outline-none focus:ring-1 focus:ring-emerald-500"
+        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-800 shadow-xs transition-colors hover:border-slate-400 focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/25"
       >
         {placeholder && <option value="">{placeholder}</option>}
         {options.map(o => (
@@ -126,7 +126,7 @@ export function ProgressBar({ value, max = 100, className }: { value: number; ma
   return (
     <div className={cn('w-full bg-slate-100 rounded-full h-2 overflow-hidden', className)}>
       <div
-        className={cn('h-2 rounded-full transition-all duration-500', color)}
+        className={cn('h-2 rounded-full transition-[width] duration-500', color)}
         style={{ width: `${pct}%` }}
       />
     </div>
@@ -139,6 +139,8 @@ export function Accordion({ title, children }: { title: string; children: React.
   return (
     <div className="border border-slate-200 rounded-lg overflow-hidden">
       <button
+        type="button"
+        aria-expanded={open}
         onClick={() => setOpen(o => !o)}
         className="w-full flex items-center justify-between px-4 py-3 text-sm font-medium text-slate-700 bg-slate-50 hover:bg-slate-100 transition-colors"
       >
@@ -250,7 +252,7 @@ export function Toast({ message, onClose }: { message: string; onClose: () => vo
     return () => clearTimeout(t)
   }, [onClose])
   return (
-    <div className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-[fadeIn_0.2s_ease] print:hidden">
+    <div role="status" className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 animate-[fadeIn_0.2s_ease] print:hidden">
       <div className="flex items-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800 shadow-lg">
         {message}
       </div>
@@ -307,12 +309,12 @@ export function Stepper({
               <div
                 className={cn(
                   'flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold transition-colors',
-                  done && 'bg-emerald-500 text-white',
+                  done && 'bg-emerald-700 text-white',
                   active && 'bg-emerald-600 text-white ring-4 ring-emerald-100',
                   !done && !active && 'bg-slate-200 text-slate-500',
                 )}
               >
-                {done ? '✓' : i + 1}
+                {done ? <svg aria-hidden className="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" strokeLinejoin="round"><path d="M5 13l4 4L19 7" /></svg> : i + 1}
               </div>
               <span
                 className={cn(
@@ -354,8 +356,8 @@ export function Switch({
       disabled={disabled}
       onClick={() => onChange?.(!checked)}
       className={cn(
-        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-1',
-        checked ? 'bg-emerald-500' : 'bg-slate-300',
+        'relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600 focus-visible:ring-offset-2',
+        checked ? 'bg-emerald-600' : 'bg-slate-400',
         disabled ? 'cursor-not-allowed opacity-70' : 'cursor-pointer',
       )}
     >
@@ -389,8 +391,8 @@ export function Stat({  label,
   return (
     <Card className="p-5">
       <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">{label}</p>
-      <p className={cn('mt-2 text-3xl font-bold', accents[accent])}>{value}</p>
-      {hint && <p className="mt-1 text-xs text-slate-400">{hint}</p>}
+      <p className={cn('mt-2 text-3xl font-bold tabular-nums tracking-tight', accents[accent])}>{value}</p>
+      {hint && <p className="mt-1 text-xs text-slate-500">{hint}</p>}
     </Card>
   )
 }
