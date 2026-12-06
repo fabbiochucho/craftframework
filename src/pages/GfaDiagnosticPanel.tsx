@@ -271,7 +271,7 @@ export function GfaDiagnosticPanel() {
                             className={cn(
                               'flex w-full items-center gap-2.5 rounded-lg border px-3 py-2 text-left text-sm transition-colors',
                               checked
-                                ? 'border-emerald-200 bg-emerald-50 text-slate-700'
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-900'
                                 : 'border-slate-200 bg-white text-slate-600 hover:border-amber-200 hover:bg-amber-50'
                             )}
                           >

@@ -37,7 +37,7 @@ const HEATMAP_DOMAINS = [
 
 function heatColor(v: number) {
   if (v >= 70) return 'bg-emerald-700 text-white'
-  if (v >= 50) return 'bg-amber-400 text-slate-900'
+  if (v >= 50) return 'bg-amber-400 text-amber-950'
   if (v >= 35) return 'bg-orange-400 text-white'
   return 'bg-rose-500 text-white'
 }
@@ -324,7 +324,7 @@ export function AdminPage() {
   return (
     <div className="space-y-6">
       <div className="flex items-center gap-3">
-        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-slate-900">
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-400 text-amber-950">
           <Shield className="h-6 w-6" />
         </div>
         <div>

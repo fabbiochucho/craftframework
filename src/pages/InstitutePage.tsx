@@ -168,7 +168,7 @@ export function InstitutePage() {
             {PANAFRICAN_BADGES.map((b, i) => (
               <Reveal key={b} delay={i * 80}>
                 <div className="h-full rounded-2xl border border-amber-200 bg-gradient-to-br from-amber-50 to-white p-6 text-center shadow-sm">
-                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-slate-900">
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-amber-400 text-amber-950">
                     <Award className="h-6 w-6" />
                   </div>
                   <p className="mt-4 font-display text-base font-bold text-emerald-900">{b}</p>

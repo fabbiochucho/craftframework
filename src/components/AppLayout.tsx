@@ -291,7 +291,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           </div>
           {showsAccreditation(profile) && <div className="mt-2 flex items-center justify-between rounded-md bg-slate-800/70 px-2.5 py-1.5">
             <span className="text-[10px] uppercase tracking-wide text-slate-400">Accreditation</span>
-            <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-slate-900">
+            <span className="rounded bg-amber-400 px-1.5 py-0.5 text-[10px] font-bold text-amber-950">
               {accred.level}
             </span>
           </div>}
@@ -431,7 +431,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
 
         <div className="flex flex-1 flex-col overflow-y-auto print:overflow-visible">
           {currentUser.isDemo && (
-            <div className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-slate-900 print:hidden">
+            <div className="flex items-center justify-center gap-2 bg-amber-400 px-4 py-1.5 text-center text-xs font-semibold text-amber-950 print:hidden">
               <Users className="h-3.5 w-3.5" />
               Demo Mode: sample data for exploration only. Nothing here is saved to a live workspace.
             </div>
