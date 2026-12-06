@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { EmailPreferencesPage } from './EmailPreferencesPage'
 import { FinanceRolesCard } from '../components/FinanceRolesCard'
+import { CelebrationSetting } from '../components/Celebration'
 import { FunderProgrammesCard } from '../components/FunderProgrammesCard'
 import { Settings, Building2, Users, Shield, Lock, UserPlus, X, Check, Layers, Clock, Mail, Eye, Globe, Briefcase, ShieldOff } from 'lucide-react'
 import { useAuthCtx, useTeamCtx, useWorkspace, useLensCtx, useEntityProfileCtx, useAccessCtx, UserRole } from '../lib/context'
@@ -161,6 +162,7 @@ export function SettingsPage() {
         onChange={setTab}
       />
 
+      {tab === 'profile' && <CelebrationSetting />}
       {tab === 'profile' && (
         <Card>
           <CardHeader><CardTitle className="flex items-center gap-2"><Building2 className="h-4 w-4" /> Organization Profile</CardTitle></CardHeader>

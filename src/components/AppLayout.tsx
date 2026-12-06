@@ -10,6 +10,7 @@ import { useAuthCtx, useWorkspace, useScoresCtx, useQuestionsCtx, useEntityProfi
 import { Badge, Button } from './ui'
 import { Footer } from './Footer'
 import { Logo } from './Logo'
+import { CelebrationBanner, LogoBadge } from './Celebration'
 import { LanguageToggle } from './LanguageToggle'
 import { SessionTimer } from './SessionTimer'
 import { ComplianceDeadlineBadge } from './ComplianceDeadlineBadge'
@@ -266,7 +267,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
             className="flex min-w-0 flex-1 items-center gap-3 rounded-lg transition-opacity hover:opacity-80"
             aria-label={`${BRAND.product} - go to dashboard`}
           >
-            <Logo className="h-9 w-9" />
+            <span className="relative shrink-0"><Logo className="h-9 w-9" /><LogoBadge /></span>
             <div className="min-w-0 flex-1">
               <p className="font-display text-sm font-bold tracking-tight text-white">{BRAND.product}</p>
               <p className="text-[10px] text-slate-400">{BRAND.framework} · Secure Vault</p>
@@ -447,6 +448,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
               </button>
             </div>
           )}
+          <CelebrationBanner />
           <main id="main" tabIndex={-1} className="flex-1 p-6 outline-none print:p-0">{mfaNeeded === 'verify' ? <MfaPrompt />
             : mfaNeeded === 'enrol' && !pathname.startsWith('/app/security') ? <p role="alert" className="max-w-xl rounded-lg bg-amber-50 p-3 text-sm text-amber-900">An organisation you belong to requires multi-factor sign-in. <Link className="underline" to="/app/security">Turn it on in Account security</Link>, then come back.</p>
             : bankStatus === 'loading' ? <p className="p-6 text-sm text-slate-500" role="status">Loading the assessment…</p> : (
