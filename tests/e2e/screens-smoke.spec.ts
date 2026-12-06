@@ -77,3 +77,24 @@ test('the admin screens never show the error screen to the Super Admin', async (
   await signInAs(context, 'fabbiochucho@gmail.com')
   await noErrorScreen(page, ['/admin', '/admin/analytics', '/admin/portfolio', '/curation', '/training/manage', '/audit-log', '/networks', '/validations', '/directory'])
 })
+
+// Celebration days (src/lib/season.ts): `?celebrationDay=` shows any day's look.
+test('a celebration day shows its greeting, which can be hidden for the day or switched off in Settings', async ({ signedIn: page }) => {
+  await page.goto('/dashboard?celebrationDay=2026-07-15')
+  await expect(page.getByRole('heading').first()).toBeVisible()
+  await expect(page.getByText('Merry Christmas')).toHaveCount(0)
+
+  await page.goto('/dashboard?celebrationDay=2026-12-25')
+  await expect(page.getByText('Merry Christmas.')).toBeVisible()
+  await page.getByRole('button', { name: 'Hide this greeting for today' }).click()
+  await expect(page.getByText('Merry Christmas.')).toHaveCount(0)
+
+  // Another day greets again; the Settings switch then turns every day off.
+  await page.goto('/settings?celebrationDay=2026-12-26')
+  await expect(page.getByText('Happy Boxing Day.')).toBeVisible()
+  await page.getByRole('switch', { name: 'Show greetings and festive colours on celebration days' }).click()
+  await expect(page.getByText('Happy Boxing Day.')).toHaveCount(0)
+  await page.goto('/dashboard?celebrationDay=2027-01-01')
+  await expect(page.getByRole('heading').first()).toBeVisible()
+  await expect(page.getByText('Happy New Year.')).toHaveCount(0)
+})

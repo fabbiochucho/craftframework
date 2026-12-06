@@ -130,3 +130,30 @@ input[type="range"]::-moz-range-thumb {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+
+/* Celebration days (src/components/Celebration.tsx): pieces drift down once, or Santa's sleigh crosses. Only with motion allowed. */
+.celebration-piece, .celebration-sleigh { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .celebration-piece {
+    display: block;
+    opacity: 0;
+    animation: celebration-drift 3.6s linear forwards;
+  }
+  @keyframes celebration-drift {
+    0% { transform: translateY(-60px) rotate(0deg); opacity: 1; }
+    75% { opacity: 1; }
+    100% { transform: translateY(70vh) rotate(40deg); opacity: 0; }
+  }
+  .celebration-sleigh {
+    display: flex;
+    transform: translate(100vw, 0);
+    animation: celebration-sleigh 5s linear forwards;
+  }
+  @keyframes celebration-sleigh {
+    0% { transform: translate(100vw, 0); }
+    25% { transform: translate(60vw, -22px); }
+    50% { transform: translate(25vw, 0); }
+    75% { transform: translate(-10vw, -22px); }
+    100% { transform: translate(-320px, 0); }
+  }
+}
