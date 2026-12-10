@@ -101,7 +101,7 @@ export function AssessmentPage() {
         <p role="status" className="text-xs text-slate-500">
           {isIndependent
             ? `You are assessing ${currentOrg?.name ?? 'this organisation'}. Its own answers and settings cannot be changed here; your independent scores and notes are saved as you enter them.`
-            : 'Client workspace — read-only.'}
+            : 'Client workspace. Read-only.'}
         </p>
       )}
       <p className="text-xs text-slate-500">Evidence matrix entries are self-reported confidence, not verified uploads.</p>
@@ -332,7 +332,7 @@ export function AssessmentPage() {
                 </div>
               </div>
 
-              {/* Threaded, multi-author rationale — each persona explains their
+              {/* Threaded, multi-author rationale. Each persona explains their
                   score in their own voice; private to the author unless shared. */}
               <NotesThread
                 orgId={orgId}

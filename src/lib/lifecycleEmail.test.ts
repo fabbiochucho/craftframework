@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/lifecycleEmail.test.ts`.
+// Self-check. Run directly with `node src/lib/lifecycleEmail.test.ts`.
 import assert from 'node:assert/strict'
 import { LIFECYCLE_VARIANTS, progressLines, renderLifecycleEmail, renderSample, SAMPLE_PROGRESS, type LifecycleEmailInput } from './lifecycleEmail.ts'
 import { EMPTY_PROGRESS } from './lifecycle.ts'

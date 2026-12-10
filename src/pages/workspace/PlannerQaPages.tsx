@@ -27,7 +27,7 @@ export function SecPlannerPage({ workspaceId }: { workspaceId: string }) {
     <div className="space-y-6">
       <Header title="IFRS S1/S2 implementation plan" subtitle="Built on the eight minimum elements in the SEC Nigeria circular. Editable, persisted, and downloadable." back={dash(workspaceId)} />
       {meta && <Card><CardContent className="space-y-1 text-sm">
-        <p><b>{meta.publisher}</b> — {meta.version}. {meta.note}</p>
+        <p><b>{meta.publisher}</b>, {meta.version}. {meta.note}</p>
         <p>Plans are due <b>15 October 2026</b>. That deadline is separate from your first reporting year, which follows the FRCN Roadmap.</p>
         <a className="text-emerald-700 underline" href={meta.sourceUrl} target="_blank" rel="noreferrer">Read the SEC circular</a>
       </CardContent></Card>}
@@ -37,7 +37,7 @@ export function SecPlannerPage({ workspaceId }: { workspaceId: string }) {
           ['public_company', 'Public company'], ['spicmo', 'Significant public interest capital market operator'], ['sme', 'Small or medium-sized entity'], ['other', 'Other organisation / voluntary adopter'],
         ])} />
         <Select label="Current readiness" value={f.readiness} onChange={readiness => setF({ ...f, readiness })} options={opt([
-          ['early', 'Early-stage — limited systems or disclosures'], ['developing', 'Developing — some policies and data'], ['advanced', 'Advanced — established reporting and controls'],
+          ['early', 'Early-stage, limited systems or disclosures'], ['developing', 'Developing, some policies and data'], ['advanced', 'Advanced, established reporting and controls'],
         ])} />
         <Select label="Planning horizon" value={f.horizon} onChange={horizon => setF({ ...f, horizon })} options={opt([['90d', '90-day priority plan'], ['12m', '12-month roadmap'], ['24m', '24-month roadmap']])} />
         <Input label="Plan start date (default today)" type="date" value={f.startDate} onChange={e => setF({ ...f, startDate: e.target.value })} />
@@ -66,7 +66,7 @@ export function SecPlannerPage({ workspaceId }: { workspaceId: string }) {
             <Td>{r.planId
               ? <Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/esg/implementation/$requirementId" params={{ workspaceId, requirementId: String(r.requirementDbId) }}>{r.requirementText}</Link>
               : r.requirementText}</Td>
-            <Td>{r.owner ?? '—'}</Td><Td>{r.timelineStart ? `${r.timelineStart} → ${r.timelineEnd}` : '—'}</Td>
+            <Td>{r.owner ?? '–'}</Td><Td>{r.timelineStart ? `${r.timelineStart} → ${r.timelineEnd}` : '–'}</Td>
             <Td><ol className="list-decimal pl-4 text-xs">{r.milestones.map((m: any) => <li key={m.milestoneNum}>{m.description} ({m.targetDate ?? 'no date'})</li>)}</ol></Td>
             <Td><StatusPill value={r.status} /></Td>
           </tr>))}</Tbody></Table>
@@ -107,7 +107,7 @@ export function QaListPage({ workspaceId }: { workspaceId: string }) {
           <Select label="Jurisdiction" value={f.jurisdiction} onChange={jurisdiction => setF({ ...f, jurisdiction, category: cat.data?.jurisdictions?.find((j: any) => j.code === jurisdiction)?.categories?.[0]?.id ?? '' })}
             options={(cat.data?.jurisdictions ?? []).map((j: any) => ({ value: j.code, label: j.name }))} />
           <div className="md:col-span-2"><Select label="Entity category" value={f.category} onChange={category => setF({ ...f, category })}
-            options={(jur?.categories ?? []).map((c: any) => ({ value: c.id, label: `${c.label}${c.mandatoryFrom ? ` — mandatory from ${c.mandatoryFrom}` : ''}` }))} /></div>
+            options={(jur?.categories ?? []).map((c: any) => ({ value: c.id, label: `${c.label}${c.mandatoryFrom ? `; mandatory from ${c.mandatoryFrom}` : ''}` }))} /></div>
         </div>
         {jur && <p className="text-xs text-slate-600">{jur.authority}. {jur.note} <a className="text-emerald-700 underline" href={jur.sourceUrl} target="_blank" rel="noreferrer">{jur.sourceTitle}</a>
           {jur.requiresVerification && <Badge className="ml-2 bg-amber-100 text-amber-800">requires verification</Badge>}</p>}
@@ -166,10 +166,10 @@ export function QaPeriodPage({ workspaceId, periodId }: { workspaceId: string; p
   const packs = [...new Set((d.rows as any[]).map(r => r.pack))]
   return (
     <div className="space-y-6">
-      <Header title={`ESG report QA — ${d.period.label}`} subtitle={`${d.organisation} · ${d.period.periodStart} → ${d.period.periodEnd} · ${s.version}`} back={{ to: '/app/workspaces/$workspaceId/qa', params: { workspaceId }, label: 'Reporting periods' }} />
+      <Header title={`ESG report QA, ${d.period.label}`} subtitle={`${d.organisation} · ${d.period.periodStart} → ${d.period.periodEnd} · ${s.version}`} back={{ to: '/app/workspaces/$workspaceId/qa', params: { workspaceId }, label: 'Reporting periods' }} />
       <div role="status" className={`rounded-lg p-3 text-sm ${s.readyForApproval ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'}`}>
-        <b>Score {s.score}/100 — {s.band}.</b> {s.readyForApproval ? 'Ready for approval.' : `Approval blocked: ${s.blockers.join('; ')}.`}
-        {frozen && <> Finalised by {d.period.approvedBy} on {new Date(d.period.approvedAt).toLocaleDateString()} — this is a frozen snapshot.</>}
+        <b>Score {s.score}/100, {s.band}.</b> {s.readyForApproval ? 'Ready for approval.' : `Approval blocked: ${s.blockers.join('; ')}.`}
+        {frozen && <> Finalised by {d.period.approvedBy} on {new Date(d.period.approvedAt).toLocaleDateString()}. This is a frozen snapshot.</>}
       </div>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-5">
         <Tile label="Coverage" value={`${s.coverage}%`} /><Tile label="Evidence accepted" value={`${s.evidenceAcceptance}%`} />
@@ -178,9 +178,9 @@ export function QaPeriodPage({ workspaceId, periodId }: { workspaceId: string; p
       </div>
       {d.actions && <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <Tile label="Corrective actions" value={`${d.actions.open} open / ${d.actions.total}`} />
-        <Tile label="Overdue action rate" value={d.actions.overdueRate == null ? '—' : `${d.actions.overdueRate}%`} tone="text-rose-700" />
-        <Tile label="On-time completion" value={d.actions.onTimeCompletion == null ? '—' : `${d.actions.onTimeCompletion}%`} />
-        <Tile label="Effectiveness pass rate" value={d.actions.effectivenessPassRate == null ? '—' : `${d.actions.effectivenessPassRate}%`} />
+        <Tile label="Overdue action rate" value={d.actions.overdueRate == null ? '–' : `${d.actions.overdueRate}%`} tone="text-rose-700" />
+        <Tile label="On-time completion" value={d.actions.onTimeCompletion == null ? '–' : `${d.actions.onTimeCompletion}%`} />
+        <Tile label="Effectiveness pass rate" value={d.actions.effectivenessPassRate == null ? '–' : `${d.actions.effectivenessPassRate}%`} />
       </div>}
       {d.revisionOf && <p className="text-sm text-slate-600">Revised version of an earlier finalised period. Reason: {d.revisionReason}</p>}
       <Card><CardContent className="text-sm">
@@ -213,7 +213,7 @@ export function QaPeriodPage({ workspaceId, periodId }: { workspaceId: string; p
             <Td><Badge className={SEVERITY_STYLE[r.severity]}>{r.severity}</Badge><p className="text-xs text-slate-500">weight {r.weight}</p></Td>
             <Td><StatusPill value={r.status} />{r.status === 'not_applicable' && <p className="text-xs">{r.naApprovedBy ? `approved by ${r.naApprovedBy}` : 'awaiting approval'}</p>}</Td>
             <Td><StatusPill value={r.evidenceState} /></Td>
-            <Td>{r.owner ?? '—'}</Td>
+            <Td>{r.owner ?? '–'}</Td>
             <Td><Button size="sm" variant="ghost" onClick={() => { setOpen(open === r.id ? null : r.id); setDraft({ status: r.status, owner: r.owner ?? '', reviewer: r.reviewer ?? '', dueDate: r.dueDate ?? '', notes: r.notes, blocker: r.blocker, naReason: r.naReason, evidenceId: r.evidenceId ? String(r.evidenceId) : '' }) }}>{open === r.id ? 'Close' : 'Open'}</Button></Td>
           </tr>))}</Tbody></Table>
       {open && (() => {

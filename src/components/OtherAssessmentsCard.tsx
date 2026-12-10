@@ -101,7 +101,7 @@ export function OtherAssessmentsCard({ orgId, signedIn }: { orgId: string; signe
     return m ? [{ a, m, d: dashboard(m, a.responses, effectiveNotAssessed(m, a.notAssessed, a.domainIds)) }] : []
   }).sort((x, y) => y.a.year - x.a.year)
   if (!self && !indep && !ifc && !capacity.length && !wizardAnswered && !steps.length && !institute && !unlinked.length) return null
-  const pctOf = (v: number | null) => (v === null ? '—' : `${v}%`)
+  const pctOf = (v: number | null) => (v === null ? '–' : `${v}%`)
   const ws = nphi?.orgs.find((o) => o.workspaceId)?.workspaceId ?? null
 
   const pct = (avg: number) => `${Math.round((avg / 5) * 100)}%`

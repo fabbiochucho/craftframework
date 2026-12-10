@@ -19,7 +19,7 @@ import {
 } from '../../src/lib/engagements.js'
 import { effectiveAccreditation } from '../../src/lib/validatorDirectory.js'
 
-// /api/engagements — validator system PR 2 (spec: "Engagements, teams and access").
+// /api/engagements. Validator system PR 2 (spec: "Engagements, teams and access").
 // Signed-in, MFA-gated, never writable by a read-only (regulator) session.
 //
 //   GET    /                          engagements the caller is party to

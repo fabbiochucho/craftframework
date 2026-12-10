@@ -7,7 +7,7 @@ import { orgProgress } from '../lib/lifecycle.js'
 import { logger, monitored } from '../lib/logger.js'
 import { badgesFor, funnel, type ReferralLink, type ReferralStage } from '../../src/lib/ambassadors.js'
 
-// /api/referrals — organisations people brought to CRAFT by email invitation, and ambassador badges.
+// /api/referrals. Organisations people brought to CRAFT by email invitation, and ambassador badges.
 //   GET  /                     my referrals (invited → joined → started → assessed) and my badges
 //   GET  /badges?email=&email= badges of up to 50 people, for showing next to their names (badges only)
 //   GET  /overview             Super Admin: funnel, by link, and the ambassador table

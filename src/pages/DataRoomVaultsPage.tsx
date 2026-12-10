@@ -79,7 +79,7 @@ const VAULTS: VaultMeta[] = [
     authority: 'ISSB · CSRD · FRCN · CBN · SEC · Basel · SOX · Sharia',
     icon: ShieldCheck,
     accent: 'slate',
-    blurb: 'Time-bound, read-only vault for Regulators, Auditors and Institutional Investors — integrated reporting and statutory disclosures.',
+    blurb: 'Time-bound, read-only vault for Regulators, Auditors and Institutional Investors. Integrated reporting and statutory disclosures.',
   },
 ]
 
@@ -186,7 +186,7 @@ export function DataRoomVaultsPage() {
           return next
         })
       })
-      .catch(() => { /* offline / not yet provisioned — keep local state */ })
+      .catch(() => { /* offline / not yet provisioned. Keep local state */ })
     return () => { cancelled = true }
   }, [vault, orgId, isDemo])
 
@@ -203,7 +203,7 @@ export function DataRoomVaultsPage() {
           method: 'PUT',
           headers: { 'content-type': 'application/json' },
           body: JSON.stringify({ orgId, folderKey: key, status: next, updatedBy: currentUser?.email }),
-        }).catch(() => { /* offline — local state still reflects the change */ })
+        }).catch(() => { /* offline. Local state still reflects the change */ })
       }
       return { ...prev, [key]: next }
     })
@@ -262,7 +262,7 @@ export function DataRoomVaultsPage() {
       {/* Global Fund data-quality feature */}
       {vault === 'financial' && <DataQualityPanel />}
 
-      {/* Section 11 specialized RBAC — issue time-bound, read-only grants */}
+      {/* Section 11 specialized RBAC. Issue time-bound, read-only grants */}
       {vault === 'section11' && <Section11AccessPanel orgId={orgId} isDemo={isDemo} />}
 
       {/* Sub-folders */}
@@ -558,7 +558,7 @@ function EvidenceSubmission({ accent, vaultLabel }: { accent: VaultMeta['accent'
 }
 
 // ---------------------------------------------------------------------------
-// Section 11 specialized RBAC — issue time-bound, read-only ecosystem grants
+// Section 11 specialized RBAC. Issue time-bound, read-only ecosystem grants
 // ---------------------------------------------------------------------------
 const SPECIALIZED_ROLES: { value: string; label: string }[] = [
   { value: 'cbn_examiner', label: 'CBN Examiner' },
@@ -593,7 +593,7 @@ function Section11AccessPanel({ orgId, isDemo }: { orgId?: string; isDemo: boole
       if (!res.ok) {
         setResult(data?.error ?? 'Failed to issue grant.')
       } else {
-        setResult(`Read-only ${role} grant issued to ${grantee.trim()}, expires ${new Date(data.expiresAt).toLocaleDateString()}${data.identityStamped ? ' (Identity stamped)' : ' (recorded — Identity stamp pending admin token)'}.`)
+        setResult(`Read-only ${role} grant issued to ${grantee.trim()}, expires ${new Date(data.expiresAt).toLocaleDateString()}${data.identityStamped ? ' (Identity stamped)' : ' (recorded: Identity stamp pending admin token)'}.`)
         setGrantee('')
       }
     } catch {

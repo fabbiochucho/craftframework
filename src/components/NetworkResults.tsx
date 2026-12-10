@@ -101,9 +101,9 @@ export function CoordinatorResults({ roundId }: { roundId: string }) {
                 <tbody>{c.dimensions.map((d) => (
                   <tr key={d.key} className="border-t border-slate-100 tabular-nums">
                     <td className="py-1.5 pr-3 text-slate-800">{d.name}</td>
-                    <td className="pr-3"><span className={`rounded px-1.5 py-0.5 ${cell(d.stats?.median ?? null)}`}>{d.stats ? d.stats.median.toFixed(2) : '—'}</span></td>
-                    <td className="pr-3 text-slate-600">{d.stats ? `${d.stats.q1.toFixed(2)} to ${d.stats.q3.toFixed(2)}` : '—'}</td>
-                    <td className="text-slate-600">{d.stats ? `${d.stats.min} to ${d.stats.max}` : '—'}</td>
+                    <td className="pr-3"><span className={`rounded px-1.5 py-0.5 ${cell(d.stats?.median ?? null)}`}>{d.stats ? d.stats.median.toFixed(2) : '–'}</span></td>
+                    <td className="pr-3 text-slate-600">{d.stats ? `${d.stats.q1.toFixed(2)} to ${d.stats.q3.toFixed(2)}` : '–'}</td>
+                    <td className="text-slate-600">{d.stats ? `${d.stats.min} to ${d.stats.max}` : '–'}</td>
                   </tr>
                 ))}</tbody>
               </table>
@@ -118,7 +118,7 @@ export function CoordinatorResults({ roundId }: { roundId: string }) {
             <table className="text-xs">
               <thead><tr><th className="py-1 pr-3 text-left text-slate-500">Area</th>{r.heatmap.columns.map((col) => <th key={col.nodeId} className="px-2 text-slate-700">{col.name}<br /><span className="font-normal text-slate-400">{col.n} submitted</span></th>)}</tr></thead>
               <tbody>{r.heatmap.rows.map((row) => (
-                <tr key={row.key}><td className="py-1 pr-3 text-slate-800">{row.name}</td>{row.cells.map((v, i) => <td key={i} className="px-1 py-0.5"><span className={`block rounded px-2 py-1 text-center tabular-nums ${cell(v)}`}>{v == null ? '—' : v.toFixed(1)}</span></td>)}</tr>
+                <tr key={row.key}><td className="py-1 pr-3 text-slate-800">{row.name}</td>{row.cells.map((v, i) => <td key={i} className="px-1 py-0.5"><span className={`block rounded px-2 py-1 text-center tabular-nums ${cell(v)}`}>{v == null ? '–' : v.toFixed(1)}</span></td>)}</tr>
               ))}</tbody>
             </table>
           </div>
@@ -133,7 +133,7 @@ export function CoordinatorResults({ roundId }: { roundId: string }) {
             <table className="w-full text-sm">
               <thead><tr className="text-left text-xs uppercase tracking-wide text-slate-500"><th className="py-1 pr-3">Service</th><th className="pr-3">Members who used it</th><th>Found it helpful</th></tr></thead>
               <tbody>{r.value.services!.map((s) => (
-                <tr key={s.key} className="border-t border-slate-100 tabular-nums"><td className="py-1.5 pr-3 text-slate-800">{s.label}</td><td className="pr-3">{s.usedPct}%</td><td>{s.helpfulPct == null ? '—' : `${s.helpfulPct}%`}</td></tr>
+                <tr key={s.key} className="border-t border-slate-100 tabular-nums"><td className="py-1.5 pr-3 text-slate-800">{s.label}</td><td className="pr-3">{s.usedPct}%</td><td>{s.helpfulPct == null ? '–' : `${s.helpfulPct}%`}</td></tr>
               ))}</tbody>
             </table>
           </>
@@ -157,8 +157,8 @@ export function CoordinatorResults({ roundId }: { roundId: string }) {
             <tbody>{r.named.map((x) => <tr key={x.orgId} className="border-t border-slate-100 align-top"><td className="py-1.5 pr-3 text-slate-800">
               <details>
                 <summary className="cursor-pointer">{x.name}</summary>
-                <ul className="mt-1 space-y-0.5 text-xs text-slate-600">{x.areas.map((a) => <li key={a.key} className="flex justify-between gap-3"><span>{a.name}</span><span className={`rounded px-1.5 tabular-nums ${cell(a.score)}`}>{a.score == null ? '—' : a.score.toFixed(2)}</span></li>)}</ul>
-              </details></td><td className="pr-3 tabular-nums">{x.composite.toFixed(2)}</td><td>{x.band ?? '—'}</td></tr>)}</tbody>
+                <ul className="mt-1 space-y-0.5 text-xs text-slate-600">{x.areas.map((a) => <li key={a.key} className="flex justify-between gap-3"><span>{a.name}</span><span className={`rounded px-1.5 tabular-nums ${cell(a.score)}`}>{a.score == null ? '–' : a.score.toFixed(2)}</span></li>)}</ul>
+              </details></td><td className="pr-3 tabular-nums">{x.composite.toFixed(2)}</td><td>{x.band ?? '–'}</td></tr>)}</tbody>
           </table>
           <p className="text-xs text-slate-500">Open a name to see that member's own scorecard, area by area. Other members chose totals only and are included in the figures above without being named. Viewing this list is recorded in the audit log.</p>
         </section>
@@ -183,7 +183,7 @@ export function MemberBenchmark({ roundId, orgId }: { roundId: string; orgId: st
       <p className="text-xs font-medium text-slate-700">How you compare with the {mine.groupSize} members in this round (no one is named)</p>
       <table className="w-full text-xs">
         <tbody>{mine.benchmark.map((d) => (
-          <tr key={d.key} className="border-t border-slate-100"><td className="py-1 pr-2 text-slate-800">{d.name}</td><td className="pr-2 tabular-nums">{d.mine?.toFixed(2) ?? '—'}</td><td className="pr-2 tabular-nums text-slate-500">median {d.median?.toFixed(2) ?? '—'}</td><td className={d.position === 'below' ? 'text-rose-700' : d.position === 'above' ? 'text-emerald-700' : 'text-slate-600'}>{d.position ? POSITION[d.position] : ''}</td></tr>
+          <tr key={d.key} className="border-t border-slate-100"><td className="py-1 pr-2 text-slate-800">{d.name}</td><td className="pr-2 tabular-nums">{d.mine?.toFixed(2) ?? '–'}</td><td className="pr-2 tabular-nums text-slate-500">median {d.median?.toFixed(2) ?? '–'}</td><td className={d.position === 'below' ? 'text-rose-700' : d.position === 'above' ? 'text-emerald-700' : 'text-slate-600'}>{d.position ? POSITION[d.position] : ''}</td></tr>
         ))}</tbody>
       </table>
     </div>

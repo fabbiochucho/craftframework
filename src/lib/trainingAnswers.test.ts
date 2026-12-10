@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/trainingAnswers.test.ts` — the training answer key is kept out of the public repo.
+// Self-check: `node src/lib/trainingAnswers.test.ts`. The training answer key is kept out of the public repo.
 import assert from 'node:assert/strict'
 import { splitAnswers, mergeAnswers, fingerprint, withAnswers, syntheticAnswerKey } from './trainingAnswers.ts'
 import { OPEN_TRAINING_CONTENT } from './trainingContent.ts'

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/consent.test.ts`.
+// Self-check. Run directly with `node src/lib/consent.test.ts`.
 import assert from 'node:assert/strict'
 import { CONSENT_POLICY_VERSION, acceptAll, evaluate, makeRecord, parseRecord, readSignals, rejectAll } from './consent.ts'
 

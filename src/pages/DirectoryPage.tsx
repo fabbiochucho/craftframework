@@ -92,7 +92,7 @@ export function DirectoryPage() {
       <div>
         <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-500"><Search className="h-4 w-4 text-emerald-600" /> Independent validation</p>
         <h1 className="mt-1 font-display text-3xl font-bold text-emerald-900">Validator Directory</h1>
-        <p className="mt-1 text-sm text-slate-500">Find validators, validator firms and funding partners. Profiles show professional details only — never scores, evidence or contact details.</p>
+        <p className="mt-1 text-sm text-slate-500">Find validators, validator firms and funding partners. Profiles show professional details only, never scores, evidence or contact details.</p>
       </div>
       {error && <p role="alert" className="text-sm text-rose-700">{error}</p>}
       <Tabs tabs={[{ id: 'search', label: 'Search' }, { id: 'profile', label: 'My profiles' }]} active={tab} onChange={setTab} />
@@ -459,7 +459,7 @@ export function DirectoryProfilePage({ kind, id }: { kind: string; id: string })
         </CardHeader>
         <CardContent className="space-y-2">
           {(p.bio || p.summary) && <p className="whitespace-pre-line text-sm text-slate-700">{p.bio || p.summary}</p>}
-          {kind === 'organizations' && <p className="text-sm">Capital Readiness rung: {p.currentRung ?? '—'} <span className="text-slate-500">(self-assessed)</span></p>}
+          {kind === 'organizations' && <p className="text-sm">Capital Readiness rung: {p.currentRung ?? '–'} <span className="text-slate-500">(self-assessed)</span></p>}
           {tags(kind === 'validators' ? 'Competencies' : p.kind === 'funding_partner' ? 'Focus areas' : 'Competencies', p.competencies)}
           {tags('Frameworks', p.frameworks)}
           {tags('Countries', p.countries)}

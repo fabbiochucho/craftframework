@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validationReview.test.ts`.
+// Self-check. Run directly with `node src/lib/validationReview.test.ts`.
 import assert from 'node:assert/strict'
 import {
   canonicalJson, cappedNegotiated, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indicatorsInScope, levelConfirmations, levelsAchieved, paperCaps,

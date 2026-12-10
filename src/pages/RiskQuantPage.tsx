@@ -100,9 +100,9 @@ export function RiskQuantPage() {
                 if (!s) return null
                 return (
                   <tr key={g.scenarioId} className="border-t border-slate-100">
-                    <td className="py-1">{s.name}</td><td className="font-mono text-xs">{s.fix?.actionId ?? '—'}</td>
+                    <td className="py-1">{s.name}</td><td className="font-mono text-xs">{s.fix?.actionId ?? '–'}</td>
                     <td>{money(g.open.p10, s.currency)}–{money(g.open.p90, s.currency)}</td><td>{money(g.fixed.p10, s.currency)}–{money(g.fixed.p90, s.currency)}</td>
-                    <td>{money(g.reduction, s.currency)}</td><td>{money(g.cost, s.currency)}</td><td>{g.ratio ?? '—'}</td>
+                    <td>{money(g.reduction, s.currency)}</td><td>{money(g.cost, s.currency)}</td><td>{g.ratio ?? '–'}</td>
                   </tr>
                 )
               })}</tbody>

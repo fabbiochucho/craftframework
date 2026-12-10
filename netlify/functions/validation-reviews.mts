@@ -31,7 +31,7 @@ import {
   METHODS, scopeIndices, OUTCOMES, paperCaps, SUFFICIENCY, supportsRung, trustDeltaWithCaps, type Outcome, type PaperCap, type Sufficiency,
 } from '../../src/lib/validationReview.js'
 
-// /api/validation-reviews/:engagementId — validator system PR 3 (spec: "Review, outcome and freeze").
+// /api/validation-reviews/:engagementId. Validator system PR 3 (spec: "Review, outcome and freeze").
 //
 //   GET    /:id                         the review (reviewer: full; organisation: debrief view; after freeze: the snapshot)
 //   PUT    /:id/setup                   lead: method + fieldwork dates
@@ -241,7 +241,7 @@ const handleRequest = async (req: Request) => {
         await tx.insert(validationScores).values({ reviewId: row.id, indicatorId: who, ...set })
           .onConflictDoUpdate({ target: [validationScores.reviewId, validationScores.indicatorId], set })
         await tx.update(validationReviews).set({ updatedAt: set.updatedAt }).where(eq(validationReviews.id, row.id))
-        await tx.insert(auditLogs).values({ actor: caller.email, action: `scored ${who}: ${old ? old.score : '—'} → ${result === 'not_evidenced' ? 'not evidenced' : result === 'not_applicable' ? 'not applicable' : p.data.score} (${p.data.sufficiency})`, target: row.id, category: 'Validation', orgId: e.orgId })
+        await tx.insert(auditLogs).values({ actor: caller.email, action: `scored ${who}: ${old ? old.score : '–'} → ${result === 'not_evidenced' ? 'not evidenced' : result === 'not_applicable' ? 'not applicable' : p.data.score} (${p.data.sufficiency})`, target: row.id, category: 'Validation', orgId: e.orgId })
         await archiveAssessment(tx, { source: 'review', orgId: e.orgId, assessmentId: id, recordKey: who, period: row.fieldworkStart && row.fieldworkEnd ? `${row.fieldworkStart} to ${row.fieldworkEnd}` : null, actor: caller.email, snapshot: set, savedAt: set.updatedAt })
         return json({ ok: true, savedAt: set.updatedAt.toISOString() })
       })

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validationStatement.test.ts`.
+// Self-check. Run directly with `node src/lib/validationStatement.test.ts`.
 import assert from 'node:assert/strict'
 import { cleanPublicOptions, generateVerificationId, normaliseVerificationId, standardWording, VERIFICATION_ID_RE } from './validationStatement.ts'
 

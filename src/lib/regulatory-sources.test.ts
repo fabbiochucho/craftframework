@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/regulatory-sources.test.ts`.
+// Self-check. Run directly with `node src/lib/regulatory-sources.test.ts`.
 import assert from 'node:assert/strict'
 import { regulatorySources, sourceByKey, sourceStatus } from './regulatory-sources.ts'
 

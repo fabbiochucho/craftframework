@@ -70,7 +70,7 @@ export function renderNudgeEmail(input: NudgeEmailInput): { subject: string; htm
   ].join('\n')
 
   const noteBlock = note
-    ? `<tr><td style="padding:0 32px 8px"><div style="border-left:3px solid #34d399;background:#f0fdf4;padding:12px 16px;border-radius:8px;color:#334155;font-size:14px;white-space:pre-wrap">${esc(note)}<br><span style="font-size:12px;color:#64748b">— A note from the CRAFT team</span></div></td></tr>`
+    ? `<tr><td style="padding:0 32px 8px"><div style="border-left:3px solid #34d399;background:#f0fdf4;padding:12px 16px;border-radius:8px;color:#334155;font-size:14px;white-space:pre-wrap">${esc(note)}<br><span style="font-size:12px;color:#64748b">,  A note from the CRAFT team</span></div></td></tr>`
     : ''
   const html = `<!doctype html>
 <html lang="en">

@@ -8,7 +8,7 @@ import { canAccessOrg, mfaRequired, resolveCaller, unauthorized, type Caller } f
 import { logger, monitored } from '../lib/logger.js'
 import { canApprove, nextStatuses, type Milestone, type MilestoneStatus } from '../../src/lib/milestones.js'
 
-// /api/milestones — milestone register and verification packs for an award.
+// /api/milestones. Milestone register and verification packs for an award.
 //   GET    ?awardId=                  organisation members or the award's funder: milestones and evidence
 //   POST   { awardId, title, ... }    (member write) add a milestone
 //   PUT    :id { fields }             (member write) edit while planned or returned

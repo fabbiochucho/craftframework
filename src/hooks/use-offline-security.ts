@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT v4.0 — Inactivity session lock
+// CRAFT v4.0: Inactivity session lock
 // ----------------------------------------------------------------------------
 // Local storage is a temporary, highly-secured buffer for fiduciary and
 // regulatory data. This hook enforces the configured inactivity

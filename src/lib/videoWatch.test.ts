@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/videoWatch.test.ts` — the server's rules for crediting a watched training video.
+// Self-check: `node src/lib/videoWatch.test.ts`. The server's rules for crediting a watched training video.
 import assert from 'node:assert/strict'
 import { HEARTBEAT_SECONDS, WATCHED_PCT, creditProgress, newWatch, watchedPct } from './videoWatch.ts'
 

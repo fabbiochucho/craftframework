@@ -9,7 +9,7 @@
 // for a self-registrant.
 //
 // Because a self-registrant's org id is deterministic (`self_<email>`), it is
-// guessable — so the org id in a request can never be trusted on its own. These
+// guessable, so the org id in a request can never be trusted on its own. These
 // helpers turn that guessable id into something harmless: access is decided from
 // the token plus the server-side access model (own tenant, admin, an active
 // access grant, or being the org's reviewer / creator of record).
@@ -52,7 +52,7 @@ export function tenantOrgId(email: string): string {
 export type Caller = { email: string; name: string; orgId: string; role: string; readOnly?: boolean }
 
 // Resolve the verified caller from the Identity session. Returns null when there
-// is no valid session — callers should answer 401 (reads in the client helpers
+// is no valid session. Callers should answer 401 (reads in the client helpers
 // then degrade to a safe empty fallback). Org + role are read from the user
 // directory exactly as sign-in does; a self-registrant with no row falls back to
 // their isolated per-email tenant.
@@ -85,7 +85,7 @@ export async function resolveCaller(): Promise<Caller | null> {
 // ordinary Administrator) may touch: their own tenant, any org with an `active`
 // access grant to them, and any org where they are the reviewer or creator of
 // record (backward compatibility for a reviewer's own administered
-// institutions — the same rule the batch score read has always used).
+// institutions. The same rule the batch score read has always used).
 export async function filterAuthorizedOrgIds(caller: Caller, ids: string[], access: 'read' | 'write' = 'read'): Promise<string[]> {
   if (!ids.length) return []
   if (access === 'write' && (caller.readOnly || SPECIALIZED_READONLY_ROLES.has(caller.role))) return []

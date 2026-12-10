@@ -14,7 +14,7 @@ import { applyValidationOutcome, conflictCheck, type ConflictSubject } from '../
 import { effectiveAccreditation } from '../../src/lib/validatorDirectory.js'
 import { REREVIEW_DECLARATION, REREVIEW_OUTCOME_LABEL, REREVIEW_OUTCOMES, REREVIEW_REASON_LABEL, REREVIEW_REASONS, type RereviewOutcome, type RereviewReason } from '../../src/lib/validatorQuality.js'
 
-// /api/re-reviews — re-review of an issued validation (spec: "Re-review").
+// /api/re-reviews. Re-review of an issued validation (spec: "Re-review").
 //
 //   GET  /                     the re-reviews the caller may see (programme team: all; reviewer: theirs; organisation; following funder)
 //   GET  /:id                  one re-review; the reviewer and the programme team also get the frozen review

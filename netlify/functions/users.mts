@@ -67,7 +67,7 @@ async function removeFromEveryRole(email: string) {
     .where(and(eq(invitations.email, email), eq(invitations.status, 'pending')))
 }
 
-// `role` is deliberately not enum-locked here — it's shared with the
+// `role` is deliberately not enum-locked here. It's shared with the
 // specialized-ecosystem grant roles (cbn_examiner, frcn_auditor, etc.), so a
 // fixed list would either miss one or need to be kept in sync from two places.
 // `clampRole()` already prevents self-escalation to super_admin regardless of
@@ -101,12 +101,12 @@ function clampRole(email: string, requested: string): string {
 // confirm their email), but our `users` table only gains a row once they sign in
 // (see IdentityBridge.recordSignIn) or an admin assigns them. That gap means a
 // self-registrant who hasn't yet signed into the app is invisible to the Super
-// Admin — so the admin can't place them. Merging the Identity roster in closes
+// Admin, so the admin can't place them. Merging the Identity roster in closes
 // the gap: registration alone is enough to appear in the directory.
 //
 // Server-only (needs the operator token, injected by the Netlify runtime). It is
-// paginated, so we page until a short/empty page. Any failure — Identity not
-// enabled, no operator token (e.g. under `netlify dev`), transient error — is
+// paginated, so we page until a short/empty page. Any failure: Identity not
+// enabled, no operator token (e.g. under `netlify dev`), transient error. Is
 // swallowed so the directory still returns the database rows.
 async function listIdentityUsers(): Promise<Array<{ id: string; email: string; name: string }>> {
   const out: Array<{ id: string; email: string; name: string }> = []
@@ -147,7 +147,7 @@ function unassignedRowFor(u: { id: string; email: string; name: string }): UserR
   }
 }
 
-// /api/users — the user directory. This is the backend "who is who" table that
+// /api/users. The user directory. This is the backend "who is who" table that
 // maps a person (by email) to the organisation they belong to and the role
 // (view level) they hold. Sign-in consults it so that a user's org_id and role
 // are ASSIGNED here, not derived from their email address. The Super Admin
@@ -185,7 +185,7 @@ const handleRequest = async (req: Request) => {
       // database rows (which carry each admin's role/org assignments) with every
       // registered Identity account, so a person who signed up but hasn't signed
       // into the app yet still shows up as an assignable, unassigned entry. The
-      // database row always wins on a shared email — an admin's assignment is
+      // database row always wins on a shared email. An admin's assignment is
       // never masked by the Identity placeholder.
       const rows = await db.select().from(users).orderBy(asc(users.email))
       const known = new Set(rows.map(r => r.email.toLowerCase()))
@@ -196,7 +196,7 @@ const handleRequest = async (req: Request) => {
       return Response.json([...rows, ...extras])
     }
 
-    // POST — upsert one person (create or edit). Keyed on the unique email so
+    // POST. Upsert one person (create or edit). Keyed on the unique email so
     // re-inviting the same address updates the existing row rather than
     // duplicating it. Only the supplied keys are written.
     if (req.method === 'POST') {
@@ -206,7 +206,7 @@ const handleRequest = async (req: Request) => {
 
       // Sign-in "touch": every time a person authenticates the IdentityBridge
       // records it here so the Super Admin directory lists EVERYONE who has ever
-      // signed in — not only staff an admin has explicitly assigned. This must
+      // signed in, not only staff an admin has explicitly assigned. This must
       // never overwrite an admin's assignment, so on an existing row it updates
       // only last_seen_at (and backfills a blank name); a brand-new signer is
       // inserted as an unassigned, active person the admin can then place.
@@ -296,7 +296,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row, { status: 201 })
     }
 
-    // DELETE — revoke a person's directory entry (by email or id).
+    // DELETE. Revoke a person's directory entry (by email or id).
     if (req.method === 'DELETE') {
       if (!isAdmin(caller.role)) return forbidden()
       const url = new URL(req.url)

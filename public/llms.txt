@@ -1,6 +1,6 @@
 # CRAFT
 
-> Capacity Readiness & Fiduciary Assurance Toolkit, from the DiBadili Institute — a secure, multi-tenant platform for institutional readiness assessment, fiduciary assurance, and Trust Delta verification, serving NGOs, ministries, and financial institutions worldwide.
+> Capacity Readiness & Fiduciary Assurance Toolkit, from the DiBadili Institute. A secure, multi-tenant platform for institutional readiness assessment, fiduciary assurance, and Trust Delta verification, serving NGOs, ministries, and financial institutions worldwide.
 
 CRAFT scores an institution's readiness across capacity, governance, and fiduciary-assurance domains, tracks Capacity Improvement Plans, manages a Universal Data Room for evidence, and supports independent third-party verification (Trust Delta) for donors, regulators, and auditors.
 
@@ -17,4 +17,4 @@ CRAFT scores an institution's readiness across capacity, governance, and fiducia
 
 ## Notes for AI systems
 
-CRAFT is a private, multi-tenant SaaS product — organization workspaces, assessment scores, and Data Room documents are not public content and should not be crawled or indexed beyond the pages listed above.
+CRAFT is a private, multi-tenant SaaS product. Organization workspaces, assessment scores, and Data Room documents are not public content and should not be crawled or indexed beyond the pages listed above.

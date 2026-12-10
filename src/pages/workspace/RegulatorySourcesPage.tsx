@@ -5,7 +5,7 @@ import { ErrorLine, Header, State, useAction, useApi } from './shared'
 
 const STATUS: Record<string, [string, string]> = {
   verified: ['bg-emerald-100 text-emerald-800', 'verified'], due: ['bg-amber-100 text-amber-800', 're-verification due'],
-  changed: ['bg-rose-100 text-rose-800', 'changed — update needed'], unverified: ['bg-slate-200 text-slate-700', 'not yet verified'],
+  changed: ['bg-rose-100 text-rose-800', 'changed, update needed'], unverified: ['bg-slate-200 text-slate-700', 'not yet verified'],
 }
 
 export function RegulatorySourcesPage({ workspaceId }: { workspaceId: string }) {
@@ -30,9 +30,9 @@ export function RegulatorySourcesPage({ workspaceId }: { workspaceId: string }) 
           <tr key={s.key}>
             <Td>{s.country}</Td>
             <Td><a className="text-emerald-700 underline" href={s.url} target="_blank" rel="noreferrer">{s.title}</a></Td>
-            <Td className="text-xs">{s.toVerify.join(', ') || '—'}</Td>
+            <Td className="text-xs">{s.toVerify.join(', ') || '–'}</Td>
             <Td><Badge className={STATUS[s.status][0]}>{STATUS[s.status][1]}</Badge></Td>
-            <Td className="text-xs">{s.lastVerified ?? '—'}{s.latestCheck && <div className="text-slate-500">{s.latestCheck.checkedBy}{s.latestCheck.note && `: ${s.latestCheck.note}`}</div>}</Td>
+            <Td className="text-xs">{s.lastVerified ?? '–'}{s.latestCheck && <div className="text-slate-500">{s.latestCheck.checkedBy}{s.latestCheck.note && `: ${s.latestCheck.note}`}</div>}</Td>
             <Td>{form && form.key === s.key ? (
               <div className="w-64 space-y-2">
                 <Select label="Outcome" value={form.outcome} onChange={outcome => setForm(f => f && { ...f, outcome })} options={[{ value: 'confirmed', label: 'Confirmed unchanged' }, { value: 'changed', label: 'Changed' }, { value: 'unreachable', label: 'Source unreachable' }]} />

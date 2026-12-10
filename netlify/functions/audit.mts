@@ -16,7 +16,7 @@ const PAGE_SIZE = 50
 const contains = (s: string) => `%${s.replace(/[\\%_]/g, '\\$&')}%`
 const day = (s: string | null) => (s && /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(`${s}T00:00:00Z`) : null)
 
-// /api/audit — append-only workspace activity log. Reads and writes are scoped to
+// /api/audit. Append-only workspace activity log. Reads and writes are scoped to
 // the verified caller: an org-scoped request must name a tenant the caller may
 // access, and only the platform Super Admin can read the unscoped, cross-tenant
 // global log.
@@ -67,7 +67,7 @@ const handleRequest = async (req: Request) => {
       )
     }
 
-    // POST — append an entry. body: { orgId?, actor, action, target, category }
+    // POST. Append an entry. body: { orgId?, actor, action, target, category }
     // The actor is stamped from the verified caller (never the request body), and
     // an org-scoped entry must name a tenant the caller may access.
     if (req.method === 'POST') {

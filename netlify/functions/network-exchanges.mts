@@ -10,7 +10,7 @@ import { distinctAcceptedOrgs, subtree } from '../../src/lib/networks.js'
 import { instrumentById } from '../../src/lib/networkRounds.js'
 import { EXCHANGE_TYPES } from '../../src/lib/networkExchange.js'
 
-// /api/network-exchanges — the exchange log (src/lib/networkExchange.ts).
+// /api/network-exchanges. The exchange log (src/lib/networkExchange.ts).
 //   GET    ?networkId=        coordinators/viewers: exchanges at their levels; members: the ones their organisation took part in
 //   POST   { networkId, nodeId, type, title, heldOn, location, instrument, areas, orgIds, people, followUp }   coordinator
 //   POST   :id/attend { orgId }  a member adds its own organisation (so totals-only members can count themselves in)

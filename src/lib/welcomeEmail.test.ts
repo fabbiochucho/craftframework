@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/welcomeEmail.test.ts`.
+// Self-check. Run directly with `node src/lib/welcomeEmail.test.ts`.
 import assert from 'node:assert/strict'
 import { renderWelcomeEmail, WELCOME_FALLBACK_ORG } from './welcomeEmail.ts'
 import { craftReplyTo, CRAFT_REPLY_TO_DEFAULT } from './emailSignature.ts'

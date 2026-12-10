@@ -6,7 +6,7 @@ import { forbidden, mfaRequired, resolveCaller, unauthorized } from '../lib/auth
 import { decryptField } from '../lib/crypto.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/support/orgs?q=  — Super Admin support mode: find an organisation to help. Returns workspace
+// /api/support/orgs?q= : Super Admin support mode: find an organisation to help. Returns workspace
 // organisations (with their workspaces, so the Evidence registry can be opened) and CRAFT organisations
 // (with their active engagements and open evidence requests). Anything the Super Admin then adds is
 // labelled "CRAFT support", emailed to the organisation and audit-logged (netlify/lib/support.ts).

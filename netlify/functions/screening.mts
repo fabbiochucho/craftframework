@@ -10,7 +10,7 @@ import { loadLists } from '../lib/official-lists.js'
 import { providerName, providerReady, screen } from '../lib/screening-provider.js'
 import { cleanSubjects, MANUAL_LISTS, REVIEWS, screeningState, SUBJECT_TYPES, summarise, SYSTEM_REVIEWER } from '../../src/lib/screening.js'
 
-// /api/screening — exclusion, debarment and sanctions screening for an organisation, its leaders and partners.
+// /api/screening. Exclusion, debarment and sanctions screening for an organisation, its leaders and partners.
 //   GET  ?orgId=                 organisation (read): results, state, which lists are loaded and when
 //   POST { orgId, awardId?, subjects: [{ name, type, country?, birthYear?, registrationNumber? }] }   (write) up to 20 names
 //        Free official lists by default. Clear cases are settled by the automatic rules (recorded with the rule);

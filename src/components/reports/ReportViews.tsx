@@ -19,7 +19,7 @@ export function CoverageChip({ c }: { c: Coverage }) {
 }
 
 const today = () => new Date().toLocaleDateString(undefined, { day: 'numeric', month: 'long', year: 'numeric' })
-const fmt = (n: number | null) => (n === null ? '—' : n.toFixed(2))
+const fmt = (n: number | null) => (n === null ? '–' : n.toFixed(2))
 const LENS_STATUS_LABEL = { 'not-assessed': 'not assessed', 'at-risk': 'at risk', strained: 'strained', holds: 'holds' } as const
 
 function Shell({ title, subtitle, org, onPrint, footer, explainer, children }: { title: string; subtitle: string; org: string; onPrint: () => void; footer?: string; explainer: ExplainerId; children: React.ReactNode }) {
@@ -50,7 +50,7 @@ export function IndexReportView({ r, org, onPrint }: { r: IndexReport; org: stri
       <p className="text-sm text-slate-600">{r.question}</p>
       <div className="grid gap-3 sm:grid-cols-3">
         <div className="rounded-lg bg-slate-50 p-4"><p className="text-xs uppercase text-slate-500">Band</p><p className="text-xl font-bold text-emerald-900">{r.band?.band.label ?? 'Not yet assessed'}</p>{r.band?.capReason && <p className="mt-1 text-xs text-amber-700">{r.band.capReason}</p>}</div>
-        <div className="rounded-lg bg-slate-50 p-4"><p className="text-xs uppercase text-slate-500">Composite</p><p className="text-xl font-bold text-emerald-900">{r.composite === null ? '—' : `${r.composite.toFixed(2)} / 5`}</p></div>
+        <div className="rounded-lg bg-slate-50 p-4"><p className="text-xs uppercase text-slate-500">Composite</p><p className="text-xl font-bold text-emerald-900">{r.composite === null ? '–' : `${r.composite.toFixed(2)} / 5`}</p></div>
         <div className="rounded-lg bg-slate-50 p-4"><p className="text-xs uppercase text-slate-500">Plan actions created</p>{r.feedsPlan
           ? <p className="text-xl font-bold text-emerald-900">{r.actions.length}</p>
           : <p className="mt-1 text-sm text-slate-600">This index does not add actions to the Capacity Improvement Plan.</p>}</div>
@@ -96,7 +96,7 @@ export function AlignmentReportView({ r, org, onPrint }: { r: AlignmentReport; o
             <tr key={e.id} className="border-t border-slate-100">
               <td className="py-1 pr-3"><span className="font-mono text-xs">{e.id}</span> {e.label}</td>
               <td className="pr-3"><CoverageChip c={e.coverage} /></td>
-              <td className="pr-3">{e.applicable ? `${e.answered} of ${e.applicable}` : '—'}</td>
+              <td className="pr-3">{e.applicable ? `${e.answered} of ${e.applicable}` : '–'}</td>
               <td>{fmt(e.mean)}</td>
             </tr>
           ))}</tbody>

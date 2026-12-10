@@ -10,7 +10,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { OUTCOME_LABEL, scoreScreen, screenProblems, validAnswer, type QuickScreen } from '../../src/lib/cca/quickScreen.js'
 const CCA_STORE = 'cca-private' // same private store as the module content (cca.mts)
 
-// /api/cca-screen — the quick pre-award screen.
+// /api/cca-screen. The quick pre-award screen.
 //   GET    content                    signed-in: the questions (private, blob store cca-private, key screen)
 //   GET    ?orgId=                    organisation members (read): its screens
 //   POST   { orgId, awardRef }        (write) start a screen for an award (one per award)

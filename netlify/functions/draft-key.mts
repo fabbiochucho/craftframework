@@ -3,7 +3,7 @@ import { hkdfSync } from 'node:crypto'
 import { mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/draft-key — the key a signed-in person's browser uses to encrypt answers it is still holding for them
+// /api/draft-key. The key a signed-in person's browser uses to encrypt answers it is still holding for them
 // (src/lib/draftVault.ts). It is derived, never stored: the same person always gets the same key, so drafts left on
 // a shared computer stay unreadable until that person signs in again, and survive sign-out without being erased.
 // Rotating DRAFT_KEY_SECRET (or FIELD_ENCRYPTION_KEY when it is unset) makes older unsent drafts unreadable.

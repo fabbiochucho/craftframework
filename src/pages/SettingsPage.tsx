@@ -52,7 +52,7 @@ export function SettingsPage() {
   const [firmName, setFirmName] = useState('')
   const [seatEmail, setSeatEmail] = useState('')
 
-  // Firms/reviewers currently holding access to THIS institution's data — the
+  // Firms/reviewers currently holding access to THIS institution's data. The
   // client-side sovereignty view: revoke any of them at will.
   const ownGrants = accessGrants.filter(g => g.orgId === currentUser?.orgId && g.status !== 'revoked')
   const isReviewer = currentUser?.role === 'portfolio' || currentUser?.role === 'admin' || currentUser?.role === 'super_admin'
@@ -497,7 +497,7 @@ export function SettingsPage() {
             </CardHeader>
             <CardContent>
               <p className="mb-4 text-sm text-slate-500">
-                These parties have been granted access to your institution's results. You retain full ownership — revoke
+                These parties have been granted access to your institution's results. You retain full ownership. Revoke
                 any of them at any time. Revocation takes effect immediately.
               </p>
               {ownGrants.length === 0 ? (

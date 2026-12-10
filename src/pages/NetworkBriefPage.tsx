@@ -48,7 +48,7 @@ export function NetworkBriefPage({ networkId, roundId }: { networkId: string; ro
         <section>
           <h2 className="text-base font-semibold text-slate-900">Readiness by area (median, 0-5)</h2>
           <table className="mt-1 w-full text-sm">
-            <tbody>{c.dimensions.map((d: any) => <tr key={d.key} className="border-t border-slate-100"><td className="py-1 pr-3">{d.name}</td><td className="tabular-nums">{d.stats?.median.toFixed(2) ?? '—'}</td></tr>)}</tbody>
+            <tbody>{c.dimensions.map((d: any) => <tr key={d.key} className="border-t border-slate-100"><td className="py-1 pr-3">{d.name}</td><td className="tabular-nums">{d.stats?.median.toFixed(2) ?? '–'}</td></tr>)}</tbody>
           </table>
           <p className="mt-1 text-sm text-slate-700">Members by band: {c.bands.filter((b: any) => b.count).map((b: any) => `${b.label} ${b.count}`).join(', ')}.</p>
         </section>

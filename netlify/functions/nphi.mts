@@ -10,7 +10,7 @@ import { catalogueByType } from '../../src/lib/assessment-catalogues.js'
 import { activeItems } from '../../src/lib/health-security.js'
 import { archiveAssessment } from '../lib/assessment-archive.js'
 
-// /api/nphi — a public health institute's NPHI, JEE and SPAR assessments (kept in Org Workspaces), seen from its
+// /api/nphi. A public health institute's NPHI, JEE and SPAR assessments (kept in Org Workspaces), seen from its
 // CRAFT organisation (netlify/lib/nphi.ts).
 //   GET ?orgId=                 -> { orgs, assessments, canReview }   the organisation's readers, its independent assessor
 //   GET ?assessment=            -> items with the institute's levels and the independent assessor's, and the caller's declaration

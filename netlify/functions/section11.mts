@@ -5,7 +5,7 @@ import { section11Disclosures } from '../../db/schema.js'
 import { resolveCaller, canAccessOrg, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/section11 — persisted verification state for the Section 11 Vault
+// /api/section11. Persisted verification state for the Section 11 Vault
 // (Integrated Reporting & Statutory Disclosures). Replaces the previous demo-only
 // seed: sub-folder statuses now survive reloads, per organization.
 //

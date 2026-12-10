@@ -6,7 +6,7 @@ import { invitations } from '../../db/schema.js'
 import { audit } from '../lib/invitations.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/resend-webhook — Resend reports what happened to an invitation email (sent, delivered, delayed,
+// /api/resend-webhook: Resend reports what happened to an invitation email (sent, delivered, delayed,
 // bounced, complained). Signed with Svix: HMAC-SHA256 over "id.timestamp.body" with the endpoint's
 // RESEND_WEBHOOK_SECRET ("whsec_..."). Opens and clicks are deliberately not tracked.
 

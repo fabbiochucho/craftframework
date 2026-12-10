@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/evidenceGate.test.ts`.
+// Self-check. Run directly with `node src/lib/evidenceGate.test.ts`.
 import assert from 'node:assert/strict'
 import { gatedScore, isGated, statementId } from './evidenceGate.ts'
 

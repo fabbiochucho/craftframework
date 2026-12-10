@@ -5,7 +5,7 @@ import { canAccessOrg, forbidden, mfaRequired, resolveCaller, unauthorized } fro
 import { logger, monitored } from '../lib/logger.js'
 import { checkProgress, stepsFor } from '../lib/progress.js'
 
-// /api/progress — an organisation's assessment steps.
+// /api/progress. An organisation's assessment steps.
 //   GET ?orgId=                      -> { steps }  anyone who can read the organisation
 //   POST { orgId, wizardDone: true } -> the organisation says its 5-tier wizard is fully answered (its writers only);
 //                                       may send the step message (netlify/lib/progress.ts)

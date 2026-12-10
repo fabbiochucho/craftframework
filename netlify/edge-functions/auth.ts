@@ -1,7 +1,7 @@
 import type { Context, Config } from '@netlify/edge-functions'
 
 // ============================================================================
-// CRAFT v4.0 — Edge auth & multi-tenant isolation
+// CRAFT v4.0: Edge auth & multi-tenant isolation
 // ----------------------------------------------------------------------------
 // Runs at the network edge ahead of the origin for the secure workspace routes.
 // It decodes the Netlify GoTrue JWT (when present) for advisory route gating,
@@ -9,7 +9,7 @@ import type { Context, Config } from '@netlify/edge-functions'
 // and gates the independent-assurance surface (/verify/*) to assessors only.
 //
 // Design note: CRAFT is a client-rendered SPA with a public demo mode, so this
-// function NEVER hard-blocks a route simply because a JWT is absent — the client
+// function NEVER hard-blocks a route simply because a JWT is absent. The client
 // owns the sign-in redirect. It only returns 403 when a token IS present but
 // carries the wrong role for a restricted route. That keeps the live app and the
 // `?demo=` flow working while still enforcing role isolation for real sessions.
@@ -29,7 +29,7 @@ interface JwtClaims {
 }
 
 // ----------------------------------------------------------------------------
-// Specialized ecosystem RBAC (Feature 5) — time-bound, READ-ONLY roles granted
+// Specialized ecosystem RBAC (Feature 5). Time-bound, READ-ONLY roles granted
 // to Regulators, Auditors and Institutional Investors so they can inspect the
 // Section 11 Vault without ever mutating the workspace. Any of these roles is:
 //   • read-only  → non-GET/HEAD requests to workspace routes are 403'd

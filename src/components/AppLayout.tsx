@@ -137,7 +137,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return () => { cancelled = true; setOfflineSession(null) }
   }, [authReady, currentUser?.email, currentUser?.orgId, currentUser?.isDemo])
 
-  // Sovereignty Shield — wipe the on-device buffer after 15 minutes idle, drop
+  // Sovereignty Shield. Wipe the on-device buffer after 15 minutes idle, drop
   // session state, and return to the login gateway with a timeout reason. Only
   // armed for signed-in, non-demo sessions (demo data is disposable anyway).
   useOfflineSecurity({
@@ -439,7 +439,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {isViewingClient && currentOrg && (
             <div className="flex flex-wrap items-center justify-center gap-2 bg-blue-600 px-4 py-1.5 text-center text-xs font-semibold text-white print:hidden">
               <Eye className="h-3.5 w-3.5" />
-              Viewing <strong>{currentOrg.name}</strong> — read-only client workspace.
+              Viewing <strong>{currentOrg.name}</strong>. Read-only client workspace.
               <button
                 onClick={() => setActiveClient(null)}
                 className="ml-1 inline-flex items-center gap-1 rounded bg-white/20 px-2 py-0.5 font-semibold hover:bg-white/30"

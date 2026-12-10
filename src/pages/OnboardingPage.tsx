@@ -28,7 +28,7 @@ const STEP_IDS = ['workspace', 'donor_alignment', 'team_import']
 // One small, polite live region for everything the wizard saves as the person goes.
 function DraftSaveIndicator({ statuses }: { statuses: SaveStatus[] }) {
   const state = statuses.includes('error') ? 'error' : statuses.includes('saving') ? 'saving' : statuses.includes('saved') ? 'saved' : null
-  const label = { error: 'Not saved yet — we’ll retry when you’re back online', saving: 'Saving…', saved: 'Saved' }[state ?? 'saved']
+  const label = { error: 'Not saved yet. We’ll retry when you’re back online', saving: 'Saving…', saved: 'Saved' }[state ?? 'saved']
   return (
     <p role="status" aria-live="polite" className={`text-xs ${state === 'error' ? 'text-rose-700' : 'text-slate-500'}`}>
       {state ? label : ''}

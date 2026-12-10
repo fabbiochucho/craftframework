@@ -156,7 +156,7 @@ export function setOrganizationStatus(id: string, status: 'active' | 'archived')
 
 // --- User directory ---------------------------------------------------------
 // The persistent "who is who" table (backed by /api/users). A person's org and
-// role are assigned here, and sign-in reads it — see IdentityBridge.
+// role are assigned here, and sign-in reads it. See IdentityBridge.
 export interface UserDirectoryRow {
   id: string
   email: string
@@ -224,7 +224,7 @@ export function deleteUser(email: string, opts: { account?: boolean } = {}) {
 }
 
 // Record a sign-in in the user directory. Called by the IdentityBridge on every
-// authenticated session so the Super Admin can see everyone who has signed in —
+// authenticated session so the Super Admin can see everyone who has signed in
 // not only people explicitly assigned. This never overwrites an admin's role/org
 // assignment: the server only stamps last_seen_at (and backfills a blank name),
 // or inserts a fresh unassigned row for a first-time signer.
@@ -343,7 +343,7 @@ export function saveScoresBulk(orgId: string, scores: Record<string, number>): v
   }).catch((err) => console.warn('[api] saveScoresBulk failed', err))
 }
 
-// Batch score read — load every institution's scores for a Portfolio Reviewer in
+// Batch score read. Load every institution's scores for a Portfolio Reviewer in
 // a single round-trip. Server-side access grants gate which orgs are returned, so
 // `requester` (the reviewer's email) must be supplied for cross-tenant reads.
 export async function fetchScoresForOrgs(

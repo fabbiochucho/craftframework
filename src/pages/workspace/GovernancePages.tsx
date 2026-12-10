@@ -46,7 +46,7 @@ function CatalogueWizard({ workspaceId, a, reload }: { workspaceId: string; a: a
             {independent.has(i.id) && <p className="text-sm text-indigo-800">Independent assessor: {independent.get(i.id).notApplicable ? `not applicable (${independent.get(i.id).note})` : cat.levels[independent.get(i.id).score - 1]}{!independent.get(i.id).notApplicable && independent.get(i.id).note && ` · ${independent.get(i.id).note}`}</p>}
             {SPAR_LEVELS[i.id] && <p className="text-xs text-slate-500">Level summaries are CRAFT paraphrases. Confirm against WHO’s wording on p. {SPAR_LEVELS[i.id].page} of the <a className="underline" href={SPAR_SOURCE.url} target="_blank" rel="noreferrer">SPAR tool</a>. {SPAR_SOURCE.rule}</p>}
             <WorkspaceScoreEditor workspaceId={workspaceId} assessmentId={a.id} pillar={i.sectionId} domain={i.id} locked={locked} saved={s} reload={reload}
-              labels={cat.levels.map((l, n) => SPAR_LEVELS[i.id] ? `${l} — ${SPAR_LEVELS[i.id].levels[n]}` : l)} documents={usable.map(e => ({ value: String(e.id), label: e.documentName }))} />
+              labels={cat.levels.map((l, n) => SPAR_LEVELS[i.id] ? `${l}, ${SPAR_LEVELS[i.id].levels[n]}` : l)} documents={usable.map(e => ({ value: String(e.id), label: e.documentName }))} />
           </CardContent></Card>
         )
       })}
@@ -64,22 +64,22 @@ function CatalogueScorecard({ workspaceId, a }: { workspaceId: string; a: any })
       <ExportButtons path={wsPath(workspaceId, `/assessments/${a.id}/scorecard/export`)} name={`${a.assessmentType.toLowerCase()}-scorecard-v${a.version}`} />
       <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800">{d.catalogue.disclaimer}</p>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Overall</p><p className="text-3xl font-bold text-emerald-900">{d.overall === null ? '—' : `${d.overall}%`}</p><p className="text-sm">mean of section scores</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Overall</p><p className="text-3xl font-bold text-emerald-900">{d.overall === null ? '–' : `${d.overall}%`}</p><p className="text-sm">mean of section scores</p></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Completeness</p><p className="text-3xl font-bold text-emerald-900">{d.completeness}%</p></div>
-        {d.independent && <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Independent assessor</p><p className="text-3xl font-bold text-indigo-900">{d.independent.overall === null ? '—' : `${d.independent.overall}%`}</p><p className="text-sm">{d.independent.answered} items scored</p></div>}
-        {d.sdg && <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">SDG 3.d.1</p><p className="text-3xl font-bold text-emerald-900">{d.sdg.value === null ? '—' : `${d.sdg.value}%`}</p><p className="text-xs">{d.sdg.indicator}</p></div>}
+        {d.independent && <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Independent assessor</p><p className="text-3xl font-bold text-indigo-900">{d.independent.overall === null ? '–' : `${d.independent.overall}%`}</p><p className="text-sm">{d.independent.answered} items scored</p></div>}
+        {d.sdg && <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">SDG 3.d.1</p><p className="text-3xl font-bold text-emerald-900">{d.sdg.value === null ? '–' : `${d.sdg.value}%`}</p><p className="text-xs">{d.sdg.indicator}</p></div>}
       </div>
       <Card><CardContent><div className="h-80"><ResponsiveContainer width="100%" height="100%">
         <BarChart data={d.sections.map((s: any) => ({ section: s.name.length > 28 ? `${s.name.slice(0, 26)}…` : s.name, percent: s.percent ?? 0 }))}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="section" tick={{ fontSize: 9 }} interval={0} angle={-25} textAnchor="end" height={90} /><YAxis domain={[0, 100]} /><Bar dataKey="percent" fill="#10b981" /></BarChart>
       </ResponsiveContainer></div></CardContent></Card>
-      {d.critical.length > 0 && <p className="text-sm"><b>Critical items:</b> {d.critical.map((c: any) => `${c.id} ${c.effective ?? '—'}/5`).join(' · ')}</p>}
+      {d.critical.length > 0 && <p className="text-sm"><b>Critical items:</b> {d.critical.map((c: any) => `${c.id} ${c.effective ?? '–'}/5`).join(' · ')}</p>}
       <h3 className="font-semibold">Priorities (levels 1–2)</h3>
       <ErrorLine error={error} />
       {d.priorities.length ? <Table><Thead><tr><Th>Item</Th><Th>Level</Th><Th>Action</Th></tr></Thead>
         <Tbody>{d.priorities.map((p: any) => <tr key={p.id}><Td><b>{p.id}</b> {p.name}</Td><Td>{p.effective}/5</Td>
           <Td><Button size="sm" variant="ghost" onClick={() => run(() => api(wsPath(workspaceId, '/cap'), { method: 'POST', body: { sourceType: 'manual', findingDescription: `${d.catalogue.id}${a.reportingPeriod ? ` ${a.reportingPeriod}` : ''} · ${p.id} ${p.name}: level ${p.effective}/5`, severity: p.effective === 1 ? 'high' : 'medium', correctiveAction: `Raise ${p.name} to at least level 3` } }))}>Raise CAP</Button></Td></tr>)}</Tbody></Table>
         : <p className="text-sm text-slate-600">No items at level 1 or 2.</p>}
-      <p className="text-sm text-slate-600">Open findings — {Object.entries(d.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+      <p className="text-sm text-slate-600">Open findings, {Object.entries(d.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
     </div>
   )
 }
@@ -116,14 +116,14 @@ export function AssessmentsListPage({ workspaceId }: { workspaceId: string }) {
         <Tbody>{list.data?.map(a => (
           <tr key={a.id}>
             <Td><Link className="font-semibold text-emerald-700 underline" to="/app/workspaces/$workspaceId/governance/assessments/$assessmentId" params={{ workspaceId, assessmentId: String(a.id) }}>{a.assessmentType}</Link></Td>
-            <Td>v{a.version}{a.innovationSupport && <Badge className="ml-1 bg-indigo-100 text-indigo-700">innovation support</Badge>}</Td><Td>{a.reportingPeriod || '—'}</Td><Td><StatusPill value={a.status} /></Td><Td>{a.findingsCount}</Td><Td>{new Date(a.startedAt).toLocaleDateString()}</Td>
+            <Td>v{a.version}{a.innovationSupport && <Badge className="ml-1 bg-indigo-100 text-indigo-700">innovation support</Badge>}</Td><Td>{a.reportingPeriod || '–'}</Td><Td><StatusPill value={a.status} /></Td><Td>{a.findingsCount}</Td><Td>{new Date(a.startedAt).toLocaleDateString()}</Td>
           </tr>))}</Tbody>
       </Table>
     </div>
   )
 }
 
-const RUBRIC = ['1 — Absent', '2 — Initial', '3 — Defined', '4 — Implemented', '5 — Embedded and reviewed']
+const RUBRIC = ['1: Absent', '2: Initial', '3: Defined', '4: Implemented', '5: Embedded and reviewed']
 
 function useCraftCatalogue(workspaceId: string, a: any) {
   const cat = useApi<any>(a.assessmentType === 'CRAFT' ? wsPath(workspaceId, '/craft-scorecard/catalogue') : null)
@@ -171,11 +171,11 @@ function IndependentValidation({ workspaceId, a, d, reload }: { workspaceId: str
         <Tbody>{d.validations.map((x: any) => (
           <tr key={x.id}><Td>{x.validatorName}{x.validatorOrganisation && <p className="text-xs text-slate-500">{x.validatorOrganisation}</p>}</Td><Td>{x.method.replace(/_/g, ' ')}</Td>
             <Td><Badge className={OUTCOME_STYLE[x.outcome]}>{OUTCOME_LABEL[x.outcome]}</Badge>{x.notes && <p className="text-xs text-slate-500">{x.notes}</p>}</Td>
-            <Td>{x.selfOverall ?? '—'}</Td><Td>{x.validatedOverall ?? '—'}{x.validatedRating && <p className="text-xs">{x.validatedRating}</p>}</Td>
-            <Td className={x.delta < 0 ? 'text-rose-700' : ''}>{x.delta == null ? '—' : x.delta > 0 ? `+${x.delta}` : x.delta}</Td><Td>{new Date(x.createdAt).toLocaleDateString()}</Td></tr>))}</Tbody></Table>
+            <Td>{x.selfOverall ?? '–'}</Td><Td>{x.validatedOverall ?? '–'}{x.validatedRating && <p className="text-xs">{x.validatedRating}</p>}</Td>
+            <Td className={x.delta < 0 ? 'text-rose-700' : ''}>{x.delta == null ? '–' : x.delta > 0 ? `+${x.delta}` : x.delta}</Td><Td>{new Date(x.createdAt).toLocaleDateString()}</Td></tr>))}</Tbody></Table>
         : <p className="text-sm text-slate-500">Not yet independently validated.</p>}
       {d.validations?.flatMap((x: any) => x.adjustments.map((j: any) => ({ ...j, by: x.validatorName }))).length > 0 && <ul className="list-disc pl-5 text-xs text-slate-600">
-        {d.validations.flatMap((x: any) => x.adjustments.map((j: any) => <li key={`${x.id}-${j.criterionId}`}>{j.criterionId}: self {j.selfScore ?? '—'} → validator {j.validatorScore}{j.validatorEvidence ? '' : ' (no evidence)'} — {x.validatorName}{j.comment ? `: ${j.comment}` : ''}</li>))}
+        {d.validations.flatMap((x: any) => x.adjustments.map((j: any) => <li key={`${x.id}-${j.criterionId}`}>{j.criterionId}: self {j.selfScore ?? '–'} → validator {j.validatorScore}{j.validatorEvidence ? '' : ' (no evidence)'}, {x.validatorName}{j.comment ? `: ${j.comment}` : ''}</li>))}
       </ul>}
       {a.status !== 'approved' ? <p className="text-sm text-slate-500">Independent validation opens once the assessment is approved.</p>
         : draft.data?.recorded ? <p role="status" className="text-sm text-emerald-700">Independent validation recorded.</p>
@@ -243,9 +243,9 @@ function CraftScorecard({ workspaceId, a }: { workspaceId: string; a: any }) {
   return (
     <div className="space-y-4">
       <ExportButtons path={wsPath(workspaceId, `/assessments/${a.id}/scorecard/export`)} name={`craft-scorecard-v${a.version}`} />
-      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800"><b>{d.methodology.version}{d.methodology.isProvisional ? ' — provisional' : ` — approved ${d.methodology.approvedOn}`}.</b> {d.methodology.assumptions.join(' ')}</p>
+      <p className="rounded-lg bg-amber-50 p-3 text-sm text-amber-800"><b>{d.methodology.version}{d.methodology.isProvisional ? ', provisional' : `, approved ${d.methodology.approvedOn}`}.</b> {d.methodology.assumptions.join(' ')}</p>
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Overall</p><p className="text-3xl font-bold text-emerald-900">{d.overall ?? '—'}</p><p className="text-sm">{d.rating?.level ?? (d.errors.length ? d.errors.join('; ') : 'Not scored')}</p></div>
+        <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Overall</p><p className="text-3xl font-bold text-emerald-900">{d.overall ?? '–'}</p><p className="text-sm">{d.rating?.level ?? (d.errors.length ? d.errors.join('; ') : 'Not scored')}</p></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Completeness</p><p className="text-3xl font-bold text-emerald-900">{d.completeness}%</p><p className="text-sm">{d.complete ? 'All applicable criteria scored' : `${d.missingResponses.length} unanswered`}</p></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Without evidence</p><p className="text-3xl font-bold text-amber-700">{d.unevidenced.length}</p><p className="text-sm">capped at 2</p></div>
         <div className="rounded-xl border border-slate-200 bg-white p-4"><p className="text-xs font-semibold uppercase text-slate-500">Not applicable</p><p className="text-3xl font-bold text-slate-700">{d.notApplicable.length}</p><p className="text-sm">excluded with reasons</p></div>
@@ -259,13 +259,13 @@ function CraftScorecard({ workspaceId, a }: { workspaceId: string; a: any }) {
         <Tbody>{d.recommendations.map((r: any) => (
           <tr key={r.criterionId}><Td><b>{r.criterionId}</b> {r.criterion}</Td><Td><Badge className={SEVERITY_STYLE[r.priority]}>{r.effectiveScore} · {r.priority}</Badge></Td><Td>{r.action}</Td><Td className="text-xs">{r.evidence.join('; ')}</Td>
             <Td><Button size="sm" variant="ghost" onClick={() => run(() => api(wsPath(workspaceId, '/cap'), { method: 'POST', body: { sourceType: 'manual', findingDescription: `${a.reportingPeriod ? `${a.reportingPeriod} · ` : ''}${r.criterionId} ${r.criterion}: effective score ${r.effectiveScore}/5`, severity: r.priority, correctiveAction: r.action } }))}>Raise CAP</Button></Td></tr>))}</Tbody></Table>
-      <p className="text-sm text-slate-600">Open findings — {Object.entries(d.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+      <p className="text-sm text-slate-600">Open findings, {Object.entries(d.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
       <IndependentValidation workspaceId={workspaceId} a={a} d={d} reload={sc.reload} />
       {hist.data && hist.data.length > 1 && <>
         <h3 className="font-semibold">History across reporting periods</h3>
         <Table><Thead><tr><Th>Version</Th><Th>Period</Th><Th>Status</Th><Th>Overall</Th><Th>Rating</Th><Th>Completeness</Th><Th>Independent validation</Th></tr></Thead>
-          <Tbody>{hist.data.map(h => <tr key={h.id}><Td>v{h.version}</Td><Td>{h.reportingPeriod || '—'}</Td><Td><StatusPill value={h.status} /></Td><Td>{h.overall ?? '—'}</Td><Td>{h.rating ?? '—'}</Td><Td>{h.completeness}%</Td>
-            <Td>{h.validation ? <Badge className={OUTCOME_STYLE[h.validation.outcome]}>{OUTCOME_LABEL[h.validation.outcome]}</Badge> : '—'}</Td></tr>)}</Tbody></Table>
+          <Tbody>{hist.data.map(h => <tr key={h.id}><Td>v{h.version}</Td><Td>{h.reportingPeriod || '–'}</Td><Td><StatusPill value={h.status} /></Td><Td>{h.overall ?? '–'}</Td><Td>{h.rating ?? '–'}</Td><Td>{h.completeness}%</Td>
+            <Td>{h.validation ? <Badge className={OUTCOME_STYLE[h.validation.outcome]}>{OUTCOME_LABEL[h.validation.outcome]}</Badge> : '–'}</Td></tr>)}</Tbody></Table>
         <p className="text-xs text-slate-500">Compare periods only where scope, criteria and methodology version are the same.</p>
       </>}
     </div>
@@ -363,7 +363,7 @@ function FindingsTab({ workspaceId, a, reload }: { workspaceId: string; a: any; 
         <Tbody>{a.findings.map((x: any) => (
           <tr key={x.id}>
             <Td>{x.domain}</Td><Td><Badge className={SEVERITY_STYLE[x.severity]}>{x.severity}</Badge></Td><Td>{x.description}</Td>
-            <Td>{x.ownerAssignment ?? '—'}</Td><Td>{x.dueDate ?? '—'}</Td>
+            <Td>{x.ownerAssignment ?? '–'}</Td><Td>{x.dueDate ?? '–'}</Td>
             <Td>
               <select aria-label="Finding status" disabled={locked} value={x.status} className="rounded border border-slate-300 text-xs"
                 onChange={e => run(() => api(wsPath(workspaceId, `/assessments/${a.id}/findings/${x.id}`), { method: 'PUT', body: { status: e.target.value } }))}>
@@ -401,7 +401,7 @@ function ScorecardTab({ workspaceId, assessmentId }: { workspaceId: string; asse
           <BarChart data={bars}><CartesianGrid strokeDasharray="3 3" /><XAxis dataKey="pillar" tick={{ fontSize: 11 }} /><YAxis domain={[0, 5]} /><Bar dataKey="tier" fill="#10b981" /></BarChart>
         </ResponsiveContainer></div></CardContent></Card>
       </div>
-      <p className="text-sm text-slate-600">Open findings — {Object.entries(sc.data.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+      <p className="text-sm text-slate-600">Open findings, {Object.entries(sc.data.findingsBySeverity).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
     </div>
   )
 }
@@ -425,15 +425,15 @@ export function AssessmentDetailPage({ workspaceId, assessmentId, review = false
   })
   return (
     <AssessmentAutosaveContext.Provider value={register}><fieldset disabled={busy} className="space-y-6">
-      <Header title={d.assessmentType === 'CRAFT' ? `CRAFT Governance Scorecard v${d.version}${d.reportingPeriod ? ` — ${d.reportingPeriod}` : ''}` : `${RESTRICTED_LABELS[d.assessmentType] ?? `${d.assessmentType} assessment`} v${d.version}${d.reportingPeriod ? ` — ${d.reportingPeriod}` : ''}`}
-        subtitle={d.assessmentType === 'CRAFT' ? 'Ten-pillar CRAFT methodology (CRAFT-GS 1.0). Not a certification, credit rating, assurance opinion or official score of any governance code.' : catalogueByType(d.assessmentType)?.disclaimer ?? (d.assessmentType === 'AAR' || d.assessmentType === 'SIMEX' ? 'IHR Monitoring and Evaluation Framework: findings by JEE technical area.' : 'Shared governance-domain scoring — not a specialized ISO/COSO rubric or certification.')} back={{ to: '/app/workspaces/$workspaceId/governance/assessments', params: { workspaceId }, label: 'Assessments' }} />
+      <Header title={d.assessmentType === 'CRAFT' ? `CRAFT Governance Scorecard v${d.version}${d.reportingPeriod ? `, ${d.reportingPeriod}` : ''}` : `${RESTRICTED_LABELS[d.assessmentType] ?? `${d.assessmentType} assessment`} v${d.version}${d.reportingPeriod ? `, ${d.reportingPeriod}` : ''}`}
+        subtitle={d.assessmentType === 'CRAFT' ? 'Ten-pillar CRAFT methodology (CRAFT-GS 1.0). Not a certification, credit rating, assurance opinion or official score of any governance code.' : catalogueByType(d.assessmentType)?.disclaimer ?? (d.assessmentType === 'AAR' || d.assessmentType === 'SIMEX' ? 'IHR Monitoring and Evaluation Framework: findings by JEE technical area.' : 'Shared governance-domain scoring, not a specialized ISO/COSO rubric or certification.')} back={{ to: '/app/workspaces/$workspaceId/governance/assessments', params: { workspaceId }, label: 'Assessments' }} />
       <p className="text-xs text-slate-500">Complete inputs save automatically, with a server timestamp. <Link to="/assessment-archive" className="underline">My saved revisions</Link></p>
       <Tabs tabs={tabs} active={tab} onChange={setTab} />
       <ErrorLine error={error} />
       {tab === 'overview' && (
         <Card><CardContent className="space-y-2 text-sm">
           <p>Status: <StatusPill value={d.status} /></p><p>Created by {d.createdBy}</p><p>Started {new Date(d.startedAt).toLocaleString()}</p>
-          <p>Completed {d.completedAt ? new Date(d.completedAt).toLocaleString() : '—'}</p><p>{d.findingsCount} finding(s) · {d.scores.length} {d.assessmentType === 'CRAFT' ? 'criteria' : `/${ALL_DOMAINS.length} domains`} scored</p>
+          <p>Completed {d.completedAt ? new Date(d.completedAt).toLocaleString() : '–'}</p><p>{d.findingsCount} finding(s) · {d.scores.length} {d.assessmentType === 'CRAFT' ? 'criteria' : `/${ALL_DOMAINS.length} domains`} scored</p>
           {d.status === 'draft' && <Button onClick={() => act('submit')}>Submit for review</Button>}
           <p><Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/governance/assessments/$assessmentId/review" params={{ workspaceId, assessmentId }}>Admin review mode</Link></p>
         </CardContent></Card>

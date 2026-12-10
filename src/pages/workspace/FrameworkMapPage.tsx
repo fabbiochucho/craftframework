@@ -13,7 +13,7 @@ export function FrameworkMapPage({ workspaceId }: { workspaceId: string }) {
         back={{ to: '/app/workspaces/$workspaceId/dashboard', params: { workspaceId }, label: 'Dashboard' }} />
       <div className="flex flex-wrap gap-3">
         <div className="w-72"><Select label="Framework" placeholder="All frameworks" value={framework} onChange={setFramework} options={Object.entries(FRAMEWORKS).map(([value, label]) => ({ value, label }))} /></div>
-        <div className="w-80"><Select label="SDG goal" placeholder="All SDGs" value={sdg} onChange={setSdg} options={Object.entries(SDG_GOALS).map(([value, label]) => ({ value, label: `SDG ${value} — ${label}` }))} /></div>
+        <div className="w-80"><Select label="SDG goal" placeholder="All SDGs" value={sdg} onChange={setSdg} options={Object.entries(SDG_GOALS).map(([value, label]) => ({ value, label: `SDG ${value}, ${label}` }))} /></div>
       </div>
       <p className="text-sm text-slate-600">{rows.length} element(s)</p>
       <Table><Thead><tr><Th>Framework</Th><Th>Element</Th><Th>SDG targets</Th><Th>Agenda 2063</Th><Th>APRM</Th></tr></Thead>

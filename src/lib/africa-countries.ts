@@ -34,15 +34,15 @@ export interface AfricaCountry {
 }
 
 export const COUNTRY_SOURCES = {
-  ifrs: { title: 'IFRS Foundation — ISSB Standards use by jurisdiction (updated 24 Sep 2026)', url: 'https://www.ifrs.org/ifrs-sustainability-disclosure-standards-around-the-world/use-by-jurisdiction/', checked: '2026-10-14' },
+  ifrs: { title: 'IFRS Foundation: ISSB Standards use by jurisdiction (updated 24 Sep 2026)', url: 'https://www.ifrs.org/ifrs-sustainability-disclosure-standards-around-the-world/use-by-jurisdiction/', checked: '2026-10-14' },
   aprm: { title: 'APRM Member States (45)', url: 'https://aprm.au.int/en/about/states', checked: '2026-10-14' },
   exchanges: { title: 'ASEA members; list of African stock exchanges', url: 'https://african-exchanges.org/our-members/', checked: '2026-10-14' },
-  bvmac: { title: 'BVMAC — six CEMAC states, regulated by COSUMAF', url: 'https://www.bvm-ac.org/?p=1834', checked: '2026-10-14' },
-  rccEast: { title: 'Africa CDC Eastern Africa RCC — 14 Member States (Jul 2025)', url: 'https://allafrica.com/stories/202507230016.html', checked: '2026-10-14' },
-  rccSouth: { title: 'US CDC field update — Southern Africa RCC member states', url: 'https://www.cdc.gov/globalhealth/healthprotection/fieldupdates/spring-2019/regional-health-security.html', checked: '2026-10-14' },
+  bvmac: { title: 'BVMAC. Six CEMAC states, regulated by COSUMAF', url: 'https://www.bvm-ac.org/?p=1834', checked: '2026-10-14' },
+  rccEast: { title: 'Africa CDC Eastern Africa RCC, 14 Member States (Jul 2025)', url: 'https://allafrica.com/stories/202507230016.html', checked: '2026-10-14' },
+  rccSouth: { title: 'US CDC field update: Southern Africa RCC member states', url: 'https://www.cdc.gov/globalhealth/healthprotection/fieldupdates/spring-2019/regional-health-security.html', checked: '2026-10-14' },
   nphiRegistry: { title: 'NPHI names and domains confirmed on each institute’s own website (CRAFT NPHI registry)', url: 'https://africacdc.org/download/national-public-health-institutes-in-africa-development-framework-2-0/', checked: '2026-10-14' },
-  ecma: { title: 'Ethiopian Capital Market Authority — official website', url: 'https://ecma.gov.et/', checked: '2026-10-15' },
-  nphiFramework: { title: 'Africa CDC — NPHI Development Framework 2.0 (Apr 2024)', url: 'https://africacdc.org/download/national-public-health-institutes-in-africa-development-framework-2-0/', checked: '2026-10-14' },
+  ecma: { title: 'Ethiopian Capital Market Authority. Official website', url: 'https://ecma.gov.et/', checked: '2026-10-15' },
+  nphiFramework: { title: 'Africa CDC: NPHI Development Framework 2.0 (Apr 2024)', url: 'https://africacdc.org/download/national-public-health-institutes-in-africa-development-framework-2-0/', checked: '2026-10-14' },
 } as const
 
 const BRVM = 'BRVM (Bourse Régionale des Valeurs Mobilières, Abidjan)'

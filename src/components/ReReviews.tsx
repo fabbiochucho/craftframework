@@ -16,7 +16,7 @@ async function api<T = any>(path: string, init?: { method?: string; json?: unkno
   if (!res.ok) throw new Error(body?.error === 'mfa_required' ? 'Multi-factor sign-in required' : body?.error || `Request failed (${res.status})`)
   return body as T
 }
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 type Row = {
   id: string; validationId: string; verificationId: string | null; validatedRung: number | null; organization: string; reasonLabel: string; note: string
@@ -122,7 +122,7 @@ function FrozenReview({ d }: { d: Detail }) {
   if (!s) return <p className="text-sm text-slate-500">The frozen review is not available.</p>
   return (
     <div className="space-y-2 text-sm text-slate-700">
-      <p>Validator’s outcome: <strong>{s.outcome.replace(/_/g, ' ')}</strong> · rung {s.validatedRung ?? '—'} (self-assessed {s.selfRung ?? '—'})</p>
+      <p>Validator’s outcome: <strong>{s.outcome.replace(/_/g, ' ')}</strong> · rung {s.validatedRung ?? '–'} (self-assessed {s.selfRung ?? '–'})</p>
       {s.outcomeSummary && <p className="text-slate-600">{s.outcomeSummary}</p>}
       {s.qualifications.length > 0 && <ul className="list-disc pl-5 text-slate-600">{s.qualifications.map((q, i) => <li key={i}>{q.text}</li>)}</ul>}
       <div className="overflow-x-auto">
@@ -131,8 +131,8 @@ function FrozenReview({ d }: { d: Detail }) {
           <tbody>
             {s.indicators.map((i) => (
               <tr key={i.id} className="border-t border-slate-100 align-top">
-                <td className="py-1 pr-2 font-mono">{i.id}</td><td className="pr-2">{i.self ?? '—'}</td><td className="pr-2">{i.validator ?? '—'}</td><td className="pr-2 font-semibold">{i.final ?? '—'}</td>
-                <td className="pr-2">{i.sufficiency ?? '—'}{i.evidence.length ? ` · ${i.evidence.map((e) => e.name).join(', ')}` : ''}</td><td className="text-slate-600">{i.comment}</td>
+                <td className="py-1 pr-2 font-mono">{i.id}</td><td className="pr-2">{i.self ?? '–'}</td><td className="pr-2">{i.validator ?? '–'}</td><td className="pr-2 font-semibold">{i.final ?? '–'}</td>
+                <td className="pr-2">{i.sufficiency ?? '–'}{i.evidence.length ? ` · ${i.evidence.map((e) => e.name).join(', ')}` : ''}</td><td className="text-slate-600">{i.comment}</td>
               </tr>
             ))}
           </tbody>

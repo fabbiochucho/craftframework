@@ -23,7 +23,7 @@ test('the organisation rates its validator; the rating and the validator’s rep
   await page.getByRole('radio', { name: '4', exact: true }).check()
   await page.getByLabel(/^Comment \(optional/).fill('Clear and well explained.')
   await submit.click()
-  await expect(page.getByText('Thank you — your rating is published')).toBeVisible()
+  await expect(page.getByText('Thank you. Your rating is published')).toBeVisible()
   // Once only: the form is replaced by the published rating.
   await expect(page.getByRole('button', { name: 'Submit rating' })).toHaveCount(0)
 
@@ -35,7 +35,7 @@ test('the organisation rates its validator; the rating and the validator’s rep
   const reply = await request.put(`${API}/api/validator-quality/ratings/${ratings[0].id}/reply`, { headers: { cookie: `nf_jwt=${token}` }, data: { reply: 'Thank you, glad it helped.' } })
   expect(reply.ok()).toBeTruthy()
 
-  // The profile shows the count, the stars, the comment, the reply, the party and country — not who.
+  // The profile shows the count, the stars, the comment, the reply, the party and country, not who.
   await page.getByRole('link', { name: 'Validator Directory' }).first().click()
   await page.getByRole('link', { name: /Valerie Okafor/ }).first().click()
   await expect(page.getByRole('heading', { name: 'Feedback' })).toBeVisible()

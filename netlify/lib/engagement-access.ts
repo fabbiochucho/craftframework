@@ -1,5 +1,5 @@
 // ============================================================================
-// Validator engagement access — the ONLY place craft_validator grants are made.
+// Validator engagement access. The ONLY place craft_validator grants are made.
 // ----------------------------------------------------------------------------
 // A person sees an organisation's data only if the organisation accepted the
 // engagement, they are a named team member the organisation approved, they

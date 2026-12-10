@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/cca/quickScreen.test.ts`.
+// Self-check. Run directly with `node src/lib/cca/quickScreen.test.ts`.
 import assert from 'node:assert/strict'
 import { outcomeFor, scoreScreen, screenProblems, validAnswer, type QuickScreen } from './quickScreen.ts'
 

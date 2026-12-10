@@ -20,7 +20,7 @@ export interface RegulatorySource {
 
 export function regulatorySources(): RegulatorySource[] {
   const packs = JURISDICTIONS.filter((j) => j.code !== 'OTHER').map((j): RegulatorySource => ({
-    key: `jur:${j.code}`, kind: 'jurisdiction_pack', country: j.name, title: `IFRS S1/S2 adoption — ${j.sourceTitle}`, url: j.sourceUrl,
+    key: `jur:${j.code}`, kind: 'jurisdiction_pack', country: j.name, title: `IFRS S1/S2 adoption, ${j.sourceTitle}`, url: j.sourceUrl,
     catalogueVerified: j.lastVerified, toVerify: j.requiresVerification ? ['adoption status and dates'] : [],
   }))
   const profiles = AFRICA_COUNTRIES.map((c): RegulatorySource => ({

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/cap-tools.test.ts`.
+// Self-check. Run directly with `node netlify/lib/cap-tools.test.ts`.
 import assert from 'node:assert/strict'
 import { escalationFor, findDuplicateGroups, maxSeverity, similarity, type CapLike } from './cap-tools.ts'
 

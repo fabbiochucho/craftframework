@@ -9,7 +9,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { TRAINING_KEY_STORE, isProgrammeTeam } from '../lib/training.js'
 import { askQuestions, learnerView, scoreAttempt, summarise, type BaselineBank, type BaselineKind } from '../../src/lib/trainingBaseline.js'
 
-// /api/training-baseline — pre- and post-tests for the explainer training videos. Practice only: separate from the
+// /api/training-baseline. Pre- and post-tests for the explainer training videos. Practice only: separate from the
 // certification exam, never counted towards accreditation. Signed-in only. The bank (questions with answers) is
 // private: built in craft-internal/training and uploaded to the training-private blob store as `baseline-bank`.
 //   GET                          my results per module (first pre-test, latest post-test)

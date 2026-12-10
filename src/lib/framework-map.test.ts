@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/framework-map.test.ts`.
+// Self-check. Run directly with `node src/lib/framework-map.test.ts`.
 import assert from 'node:assert/strict'
 import { A2063_GOALS, APRM_AREAS, FRAMEWORK_MAP, rowsForSdg, SDG_GOALS, SDG_TARGETS } from './framework-map.ts'
 import { GOVERNANCE_PILLARS } from './craft-governance.ts'

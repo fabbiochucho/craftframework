@@ -96,10 +96,10 @@ export function analysePlan(tasks: PlanTask[]): PlanAnalysis {
     const completed = ts.filter((t) => t.status === 'completed').length
     const est = sum(ts.map((t) => t.budgetEstimate)), act = sum(ts.map((t) => t.budgetActual))
     return { name, tasks: ts.length, completed, percent: Math.round((completed / ts.length) * 100), budgetEstimate: est, budgetActual: act, variance: Math.round((act - est) * 100) / 100,
-      currencies: [...new Set(ts.filter((t) => t.budgetEstimate !== null || t.budgetActual !== null).map((t) => t.budgetCurrency || '—'))] }
+      currencies: [...new Set(ts.filter((t) => t.budgetEstimate !== null || t.budgetActual !== null).map((t) => t.budgetCurrency || '–'))] }
   }).sort((a, b) => a.name.localeCompare(b.name))
   const cur = new Map<string, PlanTask[]>()
-  for (const t of tasks.filter((x) => x.budgetEstimate !== null || x.budgetActual !== null)) cur.set(t.budgetCurrency || '—', [...(cur.get(t.budgetCurrency || '—') ?? []), t])
+  for (const t of tasks.filter((x) => x.budgetEstimate !== null || x.budgetActual !== null)) cur.set(t.budgetCurrency || '–', [...(cur.get(t.budgetCurrency || '–') ?? []), t])
   const totals = [...cur.entries()].map(([currency, ts]) => {
     const estimate = sum(ts.map((t) => t.budgetEstimate)), actual = sum(ts.map((t) => t.budgetActual))
     return { currency, estimate, actual, variance: Math.round((actual - estimate) * 100) / 100 }

@@ -94,7 +94,7 @@ export function PortfolioAdminPage() {
 
   function deleteCurrentPortfolio() {
     if (!portfolio) return
-    if (!window.confirm(`Delete portfolio “${portfolio.name}”? The institutions inside it are kept — only the grouping is removed.`)) return
+    if (!window.confirm(`Delete portfolio “${portfolio.name}”? The institutions inside it are kept, only the grouping is removed.`)) return
     deletePortfolio(portfolio.id)
     setPortfolioId('')
     setToast(`🗑️ Portfolio “${portfolio.name}” deleted.`)
@@ -309,7 +309,7 @@ export function PortfolioAdminPage() {
             <Network className="h-10 w-10 text-slate-300" />
             <p className="mt-3 font-semibold text-slate-700">No portfolios yet</p>
             <p className="mt-1 max-w-sm text-sm text-slate-500">
-              Register your institutions and create your first portfolio above to unlock cross-institution comparison,
+              Register your institutions and create your first portfolio above to see cross-institution comparison,
               the composite-index radar, and funder-lens controls.
             </p>
           </CardContent>

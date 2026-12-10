@@ -4,7 +4,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { TRANSLATION_STORE, reviewedKey, textHash } from '../lib/translation-keys.js'
 import { LANGS, MAX_LEN, MAX_TEXTS, PROMPT_VERSION, translateBatch } from '../lib/translation.js'
 
-// /api/translate — runtime UI translation for every page that isn't covered by the hand-written dictionaries in
+// /api/translate. Runtime UI translation for every page that isn't covered by the hand-written dictionaries in
 // src/lib/i18n.tsx. The translation core (glossary, model, cache, reviewed translations) lives in netlify/lib/translation.ts.
 
 const store = getStore(TRANSLATION_STORE)

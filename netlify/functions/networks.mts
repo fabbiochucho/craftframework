@@ -19,7 +19,7 @@ import { instrumentById } from '../../src/lib/networkRounds.js'
 import { capacity, networkProfile } from '../../src/lib/networkResults.js'
 import { bandFor, compositeScore, answeredIn } from '../../src/lib/foundationModules.js'
 
-// /api/networks — civil society networks: levels, coordinators and member organisations (src/lib/networks.ts).
+// /api/networks. Civil society networks: levels, coordinators and member organisations (src/lib/networks.ts).
 //   GET                                   my networks, my organisations' invitations and memberships
 //   POST   { name, description, kind, template, root } or { name, description, kind, structure }   any signed-in
 //                                         organisation: create a network (5 a day) from a template or a guided structure;

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/methodologies.test.ts`.
+// Self-check. Run directly with `node src/lib/methodologies.test.ts`.
 import assert from 'node:assert/strict'
 import { METHODOLOGIES, methodologyById, methodologyConclusion, reportFindings } from './methodologies.ts'
 import { LADDER_INDICATORS } from './capitalReadiness.ts'

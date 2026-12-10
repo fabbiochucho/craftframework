@@ -54,7 +54,7 @@ export function IssbDisclosuresPage() {
           ISSB S1/S2 &amp; CSRD Disclosures
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-600">
-          Structured around the four pillars — Governance, Strategy, Risk Management and Metrics &amp; Targets —
+          Structured around the four pillars: Governance, Strategy, Risk Management and Metrics &amp; Targets
           accommodating both the ISSB single-materiality lens and the EU CSRD double-materiality lens.
         </p>
         <LegacySaveStatus status={[lensStatus, sectorStatus, emissionsStatus]} />
@@ -196,19 +196,19 @@ export function IssbDisclosuresPage() {
                   ]}
                 />
                 <Input
-                  label="Scope 1 — Direct (tCO₂e)"
+                  label="Scope 1: Direct (tCO₂e)"
                   type="number"
                   value={emissions.scope1 ?? ''}
                   onChange={e => setEmissions(s => ({ ...s, scope1: e.target.value === '' ? undefined : Number(e.target.value) }))}
                 />
                 <Input
-                  label="Scope 2 — Indirect energy (tCO₂e)"
+                  label="Scope 2: Indirect energy (tCO₂e)"
                   type="number"
                   value={emissions.scope2 ?? ''}
                   onChange={e => setEmissions(s => ({ ...s, scope2: e.target.value === '' ? undefined : Number(e.target.value) }))}
                 />
                 <Select
-                  label="Scope 3 — Value chain"
+                  label="Scope 3: Value chain"
                   value={emissions.scope3State}
                   onChange={v => setEmissions(s => ({ ...s, scope3State: v as EmissionState }))}
                   options={[
@@ -221,7 +221,7 @@ export function IssbDisclosuresPage() {
               {emissions.scope3State === 'tracked' && (
                 <div className="mt-4 max-w-xs">
                   <Input
-                    label="Scope 3 — Value chain (tCO₂e)"
+                    label="Scope 3: Value chain (tCO₂e)"
                     type="number"
                     value={emissions.scope3 ?? ''}
                     onChange={e => setEmissions(s => ({ ...s, scope3: e.target.value === '' ? undefined : Number(e.target.value) }))}

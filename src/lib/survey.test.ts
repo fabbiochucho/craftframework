@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/survey.test.ts`.
+// Self-check. Run directly with `node src/lib/survey.test.ts`.
 import assert from 'node:assert/strict'
 import { average, npsBand, npsSummary, npsTrend, parseSurveyAnswer } from './survey.ts'
 import { badgeFileName, renderBadgeSvg, wrapName } from './memberBadge.ts'

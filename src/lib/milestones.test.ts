@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/milestones.test.ts`.
+// Self-check. Run directly with `node src/lib/milestones.test.ts`.
 import assert from 'node:assert/strict'
 import { canApprove, nextStatuses, packGaps, registerSummary, type EvidenceItem, type Milestone } from './milestones.ts'
 

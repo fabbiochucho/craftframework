@@ -1,5 +1,5 @@
 // Gap-to-Action Copilot: when a capacity domain scores low, draft a starting point (an SOP, procurement template, board
-// charter or policy) from the APPROVED template library only — the Ask-A-Question pattern:
+// charter or policy) from the APPROVED template library only. The Ask-A-Question pattern:
 //   • retrieval is from human-approved templates matched to the domain, organisation type and country; nothing else
 //   • the model must answer from those templates and cite them; if they do not cover the gap it says so, and the
 //     question goes to a human expert instead (netlify/functions/copilot.mts)

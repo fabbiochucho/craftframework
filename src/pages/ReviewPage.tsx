@@ -69,7 +69,7 @@ const EvidenceList = ({ items }: { items: LinkedEvidence[] }) => items.length ? 
   </div>
 ) : null
 const Rung = ({ label, value }: { label: string; value: number }) => (
-  <div className="rounded-lg border border-slate-200 bg-white px-4 py-2"><p className="text-xs text-slate-500">{label}</p><p className="text-2xl font-bold text-emerald-900">{value || '—'}</p></div>
+  <div className="rounded-lg border border-slate-200 bg-white px-4 py-2"><p className="text-xs text-slate-500">{label}</p><p className="text-2xl font-bold text-emerald-900">{value || '–'}</p></div>
 )
 
 export function ReviewPage({ id }: { id: string }) {
@@ -229,7 +229,7 @@ function IndicatorRow({ r, reviewId, debrief, lead, act, call }: { r: Row; revie
     <div className="space-y-2 border-b border-slate-100 pb-4 last:border-0">
       <p className="text-sm font-medium text-slate-800"><span className="font-mono text-xs text-slate-500">{r.id}</span> {r.question}</p>
       <p className="text-sm">
-        Self {r.self ?? '—'} · You {r.validator ?? '—'} · <span className={deltaStyle(r.delta)}>{r.delta == null ? 'no delta' : `delta ${r.delta > 0 ? '+' : ''}${r.delta}`}</span>
+        Self {r.self ?? '–'} · You {r.validator ?? '–'} · <span className={deltaStyle(r.delta)}>{r.delta == null ? 'no delta' : `delta ${r.delta > 0 ? '+' : ''}${r.delta}`}</span>
         {r.optimismBias != null && r.optimismBias !== 0 && <span className="text-slate-500"> ({r.optimismBias}% optimism bias)</span>}
       </p>
       <EvidenceList items={r.evidence ?? []} />
@@ -412,7 +412,7 @@ function OrgRow({ r, reviewId, call }: { r: Row; reviewId: string; act: Act; cal
   return (
     <Card><CardContent className="space-y-2 pt-6">
       <p className="text-sm font-medium text-slate-800"><span className="font-mono text-xs text-slate-500">{r.id}</span> {r.question}</p>
-      <p className="text-sm">You scored {r.self ?? '—'} · validator {r.validator ?? '—'} · <span className={deltaStyle(r.delta)}>{r.delta == null ? '' : `delta ${r.delta > 0 ? '+' : ''}${r.delta}`}</span>{r.negotiated != null && ` · negotiated ${r.negotiated}`}</p>
+      <p className="text-sm">You scored {r.self ?? '–'} · validator {r.validator ?? '–'} · <span className={deltaStyle(r.delta)}>{r.delta == null ? '' : `delta ${r.delta > 0 ? '+' : ''}${r.delta}`}</span>{r.negotiated != null && ` · negotiated ${r.negotiated}`}</p>
       {r.comment && <p className="text-sm text-slate-600">Validator comment: {r.comment}</p>}
       {r.paperCap && <CapNote cap={r.paperCap} />}
       <Input label="Your response" maxLength={4000} value={text} onChange={(e) => setText(e.target.value)} />
@@ -456,7 +456,7 @@ function Frozen({ v }: { v: View }) {
           <table className="w-full text-left text-sm">
             <thead><tr className="text-xs text-slate-500"><th className="py-1 pr-3">Indicator</th><th className="pr-3">Self</th><th className="pr-3">Validator</th><th className="pr-3">Negotiated</th><th>Final</th></tr></thead>
             <tbody>{s.indicators.map((i: any) => (
-              <tr key={i.id} className="border-t border-slate-100"><td className="py-1 pr-3"><span className="font-mono text-xs">{i.id}</span> {i.domain}</td><td className="pr-3">{i.self ?? '—'}</td><td className="pr-3">{i.validator ?? '—'}</td><td className="pr-3">{i.negotiated ?? '—'}</td><td className="font-semibold">{i.final ?? '—'}{i.paperCap && <span className="ml-1 text-xs font-normal text-rose-700">(capped from {i.paperCap.negotiated}: insufficient evidence)</span>}</td></tr>
+              <tr key={i.id} className="border-t border-slate-100"><td className="py-1 pr-3"><span className="font-mono text-xs">{i.id}</span> {i.domain}</td><td className="pr-3">{i.self ?? '–'}</td><td className="pr-3">{i.validator ?? '–'}</td><td className="pr-3">{i.negotiated ?? '–'}</td><td className="font-semibold">{i.final ?? '–'}{i.paperCap && <span className="ml-1 text-xs font-normal text-rose-700">(capped from {i.paperCap.negotiated}: insufficient evidence)</span>}</td></tr>
             ))}</tbody>
           </table>
           {s.indicators.some((i: any) => i.evidence?.length) && (
@@ -524,10 +524,10 @@ function EngagementReport({ s }: { s: any }) {
               <tbody>{findings.map((i) => (
                 <tr key={i.id} className="border-t border-slate-100 align-top">
                   <td className="py-1 pr-2"><span className="font-mono">{i.id}</span> {i.domain}</td>
-                  <td className="pr-2 tabular-nums">{i.self ?? '—'} → {i.final ?? '—'}</td>
-                  <td className="pr-2">{i.sufficiency ? SUFF_LABEL[i.sufficiency] ?? i.sufficiency : '—'}</td>
-                  <td className="pr-2">{i.deficiency ? DEFICIENCY_LABEL[i.deficiency] : '—'}{i.final != null && isFinding(i.final) ? <span className="block text-slate-500">{riskBand(i.final)} risk</span> : null}</td>
-                  <td className="pr-2">{i.comment || '—'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}{i.sampling ? <span className="block text-slate-500">Sample: {samplingText(i.sampling)}</span> : null}</td>
+                  <td className="pr-2 tabular-nums">{i.self ?? '–'} → {i.final ?? '–'}</td>
+                  <td className="pr-2">{i.sufficiency ? SUFF_LABEL[i.sufficiency] ?? i.sufficiency : '–'}</td>
+                  <td className="pr-2">{i.deficiency ? DEFICIENCY_LABEL[i.deficiency] : '–'}{i.final != null && isFinding(i.final) ? <span className="block text-slate-500">{riskBand(i.final)} risk</span> : null}</td>
+                  <td className="pr-2">{i.comment || '–'}{i.qualifications?.length ? <span className="block text-slate-500">Qualification: {i.qualifications.join('; ')}</span> : null}{i.sampling ? <span className="block text-slate-500">Sample: {samplingText(i.sampling)}</span> : null}</td>
                   <td>{i.orgResponse || <span className="text-slate-400">No response recorded</span>}</td>
                 </tr>
               ))}</tbody>

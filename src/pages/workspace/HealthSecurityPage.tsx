@@ -3,7 +3,7 @@ import { wsPath } from '../../lib/workspaceApi'
 import { Badge, Card, CardContent, Table, Tbody, Td, Th, Thead } from '../../components/ui'
 import { Header, State, StatusPill, useApi } from './shared'
 
-const pct = (v: number | null) => (v === null ? '—' : `${v}%`)
+const pct = (v: number | null) => (v === null ? '–' : `${v}%`)
 
 export function HealthSecurityPage({ workspaceId }: { workspaceId: string }) {
   const cat = useApi<any>(wsPath(workspaceId, '/health-security/catalogue'))
@@ -35,9 +35,9 @@ export function HealthSecurityPage({ workspaceId }: { workspaceId: string }) {
       <p className="text-sm text-slate-600">Latest approved (or most recent) assessment of each type. A large spread between instruments for the same capacity is worth investigating before reporting.</p>
       <Table><Thead><tr><Th>Theme</Th><Th>SPAR</Th><Th>JEE areas</Th><Th>NPHI items</Th><Th>SPAR %</Th><Th>JEE %</Th><Th>NPHI %</Th><Th>Spread</Th></tr></Thead>
         <Tbody>{(ov.data?.crosswalk ?? cat.data.crosswalk).map((r: any) => (
-          <tr key={r.theme}><Td>{r.theme}</Td><Td>{r.spar ?? '—'}</Td><Td>{r.jee.join(', ')}</Td><Td>{r.nphi.join(', ') || '—'}</Td>
+          <tr key={r.theme}><Td>{r.theme}</Td><Td>{r.spar ?? '–'}</Td><Td>{r.jee.join(', ')}</Td><Td>{r.nphi.join(', ') || '–'}</Td>
             <Td>{pct(r.sparPercent ?? null)}</Td><Td>{pct(r.jeePercent ?? null)}</Td><Td>{pct(r.nphiPercent ?? null)}</Td>
-            <Td>{r.spread == null ? '—' : <Badge className={r.spread >= 40 ? 'bg-rose-100 text-rose-700' : r.spread >= 20 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}>{r.spread}</Badge>}</Td></tr>))}</Tbody></Table>
+            <Td>{r.spread == null ? '–' : <Badge className={r.spread >= 40 ? 'bg-rose-100 text-rose-700' : r.spread >= 20 ? 'bg-amber-100 text-amber-800' : 'bg-emerald-100 text-emerald-800'}>{r.spread}</Badge>}</Td></tr>))}</Tbody></Table>
     </div>
   )
 }

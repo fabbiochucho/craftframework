@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validatorDirectory.test.ts`.
+// Self-check. Run directly with `node src/lib/validatorDirectory.test.ts`.
 import assert from 'node:assert/strict'
 import { cleanList, credentialLabel, effectiveAccreditation, matchesQuery, natureOptions, validatorLevel, FUNDER_TYPES } from './validatorDirectory.ts'
 

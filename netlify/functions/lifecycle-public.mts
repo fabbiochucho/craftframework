@@ -15,7 +15,7 @@ import { editableUntil, getResponse, notifyCallRequest, personContext, saveRespo
 import { surveyOccurrence, type LifecycleKind } from '../../src/lib/lifecycle.js'
 import { appUrl } from '../lib/onboarding-nudge.js'
 
-// /api/lifecycle/* — the person-facing side of the lifecycle emails. No sign-in: every link is an HMAC-signed token
+// /api/lifecycle/*. The person-facing side of the lifecycle emails. No sign-in: every link is an HMAC-signed token
 // made by the server (see netlify/lib/lifecycle-token.ts), so the token is the proof of who is asking.
 //   GET  go?t=                    first-party click redirect behind every email button (records the click)
 //   GET|POST unsubscribe?t=       GET asks for confirmation; POST (the button, or RFC 8058 one-click) unsubscribes

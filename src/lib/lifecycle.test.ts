@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/lifecycle.test.ts`.
+// Self-check. Run directly with `node src/lib/lifecycle.test.ts`.
 import assert from 'node:assert/strict'
 import {
   addMonthsUtc, CAP_DAYS, dueItems, emailHasSurvey, hasProgress, isActive, isDemoEmail, isMilestoneMonths, isSendDay, milestoneAsksFeedback,

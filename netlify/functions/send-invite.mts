@@ -6,7 +6,7 @@ import { resolveCaller, unauthorized, forbidden, mfaRequired, isSuperAdmin } fro
 import { logger, monitored } from '../lib/logger.js'
 import { audit, dispatchInvitationEmail } from '../lib/invitations.js'
 
-// /api/send-invite — (re)send the branded email for an invitation.
+// /api/send-invite, (re)send the branded email for an invitation.
 //
 // The request names ONLY an invitation ({ invitationId }). The recipient is
 // always the stored invitation email, and subject + HTML are rendered from the

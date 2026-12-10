@@ -154,7 +154,7 @@ export async function renderPdf(d: ExportDoc): Promise<Uint8Array> {
   }
   if (d.footer) { y -= 4; text(d.footer, font, 8, rgb(0.35, 0.35, 0.35)) }
   const pages = pdf.getPages()
-  pages.forEach((p, i) => p.drawText(safe(`${d.title} — page ${i + 1} of ${pages.length}`), { x: M, y: 16, size: 7, font, color: rgb(0.45, 0.45, 0.45) }))
+  pages.forEach((p, i) => p.drawText(safe(`${d.title}; page ${i + 1} of ${pages.length}`), { x: M, y: 16, size: 7, font, color: rgb(0.45, 0.45, 0.45) }))
   return pdf.save()
 }
 

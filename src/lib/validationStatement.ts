@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT validator system — public verification page and statement PDF (PR 6)
+// CRAFT validator system. Public verification page and statement PDF (PR 6)
 // ----------------------------------------------------------------------------
 // Pure helpers shared by /api/public/validation, the statement PDF and the
 // public page. The standard wording is the spec's, verbatim (it gets a lawyer

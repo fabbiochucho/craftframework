@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/cca/networkFeed.test.ts`.
+// Self-check. Run directly with `node src/lib/cca/networkFeed.test.ts`.
 import assert from 'node:assert/strict'
 import { dashboard, type CcaModule, type Domain } from './engine.ts'
 import { latestPerOrg, networkCcaFeed } from './networkFeed.ts'

@@ -2,7 +2,7 @@
 // `node netlify/lib/turnstile.test.ts`.
 const VERIFY_URL = 'https://challenges.cloudflare.com/turnstile/v0/siteverify'
 
-/** 'pass' | 'fail' | 'unavailable' (Cloudflare unreachable — the caller decides). */
+/** 'pass' | 'fail' | 'unavailable' (Cloudflare unreachable; the caller decides). */
 export async function verifyTurnstile(token: unknown, secret: string, ip?: string, fetchImpl: typeof fetch = fetch): Promise<'pass' | 'fail' | 'unavailable'> {
   if (typeof token !== 'string' || !token || token.length > 2048) return 'fail'
   const body = new URLSearchParams({ secret, response: token })

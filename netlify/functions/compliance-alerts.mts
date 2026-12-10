@@ -6,12 +6,12 @@ import { logger, monitored } from '../lib/logger.js'
 import { recordInbox } from '../lib/reminder-email.js'
 
 // ============================================================================
-// CRAFT v4.0 — Scheduled compliance alerts (Global Fund PR reporting cycles)
+// CRAFT v4.0: Scheduled compliance alerts (Global Fund PR reporting cycles)
 // ----------------------------------------------------------------------------
 // Runs daily. Scans the compliance calendar for reporting/regulatory deadlines
 // falling inside the 90-day horizon and fans out reminder emails at the 90-day,
-// 30-day and overdue thresholds via Resend. Wired as a scheduled function — see
-// `config.schedule` below — which mirrors the `[[scheduled_functions]]` block
+// 30-day and overdue thresholds via Resend. Wired as a scheduled function. See
+// `config.schedule` below, which mirrors the `[[scheduled_functions]]` block
 // documented in netlify.toml.
 //
 // Persistence: the calendar lives in the Netlify Database (compliance_items).
@@ -90,13 +90,13 @@ async function sendResendEmail(item: ComplianceItem, tier: Tier): Promise<'accep
 
   const text =
     `This is an automated CRAFT reminder for a Global Fund reporting obligation.\n\n` +
-    `Obligation: ${item.type} — ${item.title}\nDue: ${item.due_date}\nStatus: ${tier}\n\n` +
+    `Obligation: ${item.type}, ${item.title}\nDue: ${item.due_date}\nStatus: ${tier}\n\n` +
     `Please prepare and submit the report through your CRAFT secure workspace.`
   await recordInbox(item.recipient_email, subject, text, 'compliance_alert')
 
-  // No key configured (e.g. preview build) — log instead of failing the run.
+  // No key configured (e.g. preview build). Log instead of failing the run.
   if (!apiKey || !from || /@resend\.dev\b/i.test(from)) {
-    console.log(`[compliance-alerts] would email ${item.recipient_email} — ${subject}`)
+    console.log(`[compliance-alerts] would email ${item.recipient_email}, ${subject}`)
     return 'not_configured'
   }
 

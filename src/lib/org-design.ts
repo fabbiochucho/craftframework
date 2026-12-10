@@ -138,7 +138,7 @@ export const TEST_RESULTS = o([['pass', 'Pass'], ['concern', 'Concern'], ['fail'
 // --- Functional units ----------------------------------------------------------------------
 export const FUNCTIONAL_UNITS: { id: string; label: string; analysisHelp: string }[] = [
   { id: 'hr', label: 'Human resources', analysisHelp: 'Recruitment, selection and placement; induction of new staff; staff development policies; performance appraisal.' },
-  { id: 'marketing', label: 'Marketing and strategy', analysisHelp: 'How the marketing (or outreach) mix is managed — product/service, price, place, promotion, people, process, physical evidence — and how strategy is set.' },
+  { id: 'marketing', label: 'Marketing and strategy', analysisHelp: 'How the marketing (or outreach) mix is managed, product/service, price, place, promotion, people, process, physical evidence, and how strategy is set.' },
   { id: 'operations', label: 'Operations', analysisHelp: 'The input–process–output model applied to the organisation; contribution to the performance objectives of quality, speed, dependability, flexibility and cost.' },
   { id: 'ict', label: 'ICT and information management', analysisHelp: 'How ICT is used; its effect on employees; how information is collected and managed and with which tools.' },
   { id: 'finance', label: 'Finance and fiduciary control', analysisHelp: 'Budgeting, financial reporting, internal control, procurement and treasury; how funds are accounted for to funders.' },
@@ -201,7 +201,7 @@ export const SECTIONS: Section[] = [
     scale5('styleFlexibility', 'Style flexibility', 'One style for everyone', 'Adapts to each person and situation'),
     ta('leadershipEvaluation', 'Evaluation of your leadership style in different situations and over time'),
     ta('leadershipPlan', 'Plan to improve your leadership style, and progress so far'),
-    { key: 'decisionStyle', label: 'Usual way of involving others in decisions', type: 'select', options: o([['AI', 'AI — decide alone'], ['AII', 'AII — get information, decide alone'], ['CI', 'CI — consult individually'], ['CII', 'CII — consult as a group'], ['GII', 'GII — group decides by consensus']]) },
+    { key: 'decisionStyle', label: 'Usual way of involving others in decisions', type: 'select', options: o([['AI', 'AI: decide alone'], ['AII', 'AII: get information, decide alone'], ['CI', 'CI: consult individually'], ['CII', 'CII: consult as a group'], ['GII', 'GII: group decides by consensus']]) },
     ta('decisionPlan', 'Plan to improve the effectiveness and efficiency of your decision-making, and results so far'),
     ta('teamPlan', 'Action plan to improve your behaviour in and towards your team'),
     ta('participation', 'How far team members are encouraged to participate in decisions'),

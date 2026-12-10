@@ -10,7 +10,7 @@ import { SAFEGUARDS } from '../indices/safeguards.ts'
 
 // Alignment: nothing answered = not assessed, never gap (Review Focus 1)
 const empty = buildAlignmentReport('coso-ic', {}, {})
-assert.equal(empty.title, 'Alignment with COSO Internal Control — Integrated Framework (2013) (CRAFT mapping)')
+assert.equal(empty.title, 'Alignment with COSO Internal Control: Integrated Framework (2013) (CRAFT mapping)')
 assert.ok(empty.elements.every((e) => e.coverage === 'not-assessed' || e.coverage === 'not-mapped'), 'no gaps without answers')
 assert.equal(empty.footer, ATTRIBUTION_NOTICE)
 // Scores drive coverage

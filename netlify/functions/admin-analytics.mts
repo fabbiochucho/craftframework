@@ -13,7 +13,7 @@ import { sendReminderEmail } from '../lib/reminder-email.js'
 import { parseRange } from '../../src/lib/adminAnalytics.js'
 import { NUDGE_NOTE_MAX, renderNudgeEmail } from '../../src/lib/nudgeEmail.js'
 
-// /api/admin-analytics — the Super Admin analytics dashboard and the resume-onboarding emails. Super Admin only
+// /api/admin-analytics. The Super Admin analytics dashboard and the resume-onboarding emails. Super Admin only
 // (the server allowlist, never a client field), with the same multi-factor rule as the other admin endpoints.
 //   GET  ?range=7|30|90|all        every dashboard section, from CRAFT's own database
 //   POST nudges/preview            { emails, note? }  the email each person would get, and whether they may be emailed

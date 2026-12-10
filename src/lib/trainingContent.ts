@@ -93,7 +93,7 @@ export const OPEN_TRAINING_CONTENT = {
     }
    ],
    "scenario": {
-    "prompt": "An organisation’s Level 1, 2 and 4 means are all 4.0, but Level 3 averages 3.2. It claims \"rung 4 — we are stronger than the rubric shows\".",
+    "prompt": "An organisation’s Level 1, 2 and 4 means are all 4.0, but Level 3 averages 3.2. It claims \"rung 4. We are stronger than the rubric shows\".",
     "choices": [
      {
       "text": "Record rung 4 because Levels 1, 2 and 4 are strong."

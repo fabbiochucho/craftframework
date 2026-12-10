@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/explainers.test.ts` — the "What does this mean?" explainers stay short and plain.
+// Self-check: `node src/lib/explainers.test.ts`. The "What does this mean?" explainers stay short and plain.
 import assert from 'node:assert/strict'
 import { EXPLAINERS } from './explainers.ts'
 

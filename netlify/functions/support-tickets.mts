@@ -14,7 +14,7 @@ import {
   TICKET_STATUSES, type TicketSummary,
 } from '../../src/lib/supportTickets.js'
 
-// /api/support-tickets — the internal support tracker (Admin → Support). Super Admin with MFA only, for reading too:
+// /api/support-tickets. The internal support tracker (Admin → Support). Super Admin with MFA only, for reading too:
 // tickets hold people's messages and contact details.
 //   GET                       inbox: ?status=active|<status>|all &source= &q=   (+ counts)
 //   GET    :id                one ticket with its full message and timeline
@@ -149,7 +149,7 @@ const handleRequest = async (req: Request) => {
       if (!to) return json({ error: 'This ticket has no contact email. Add one first, or reply another way and log it as a note.' }, 400)
       const emailStatus = await sendReminderEmail({
         to: [to], reply_to: REPLY_TO, subject: `Re: ${decryptField(row.subject)} [CRAFT support #${id}]`,
-        text: `${p.data.body}\n\n—\nCRAFT support, DiBadili Institute\nReply to this email to continue. Reference: #${id}`,
+        text: `${p.data.body}\n\n-- \nCRAFT support, DiBadili Institute\nReply to this email to continue. Reference: #${id}`,
       }, `support-reply/${randomUUID()}`, 'support_reply')
       const sent = emailStatus === 'accepted'
       await db.transaction(async (tx) => {

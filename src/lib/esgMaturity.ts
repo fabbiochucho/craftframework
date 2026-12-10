@@ -60,13 +60,13 @@ export function esgMaturity(scores: Record<string, number>, evidence: Record<str
   }
 }
 
-/** One line for cards and reports, e.g. "Stage 2: Efficiency (provisional — answer 3 remaining questions to confirm)". */
+/** One line for cards and reports, e.g. "Stage 2: Efficiency (provisional; answer 3 remaining questions to confirm)". */
 export function stageLabel(m: EsgMaturity): string {
   const s = ESG_STAGES.find((x) => x.n === m.stage)
   if (!s) return 'Not yet at Foundations'
   const notes = [
-    m.provisional ? `provisional — answer ${m.toConfirm} remaining question${m.toConfirm === 1 ? '' : 's'} to confirm` : '',
-    m.confirmed ? '' : 'self-reported — add evidence to confirm',
+    m.provisional ? `provisional; answer ${m.toConfirm} remaining question${m.toConfirm === 1 ? '' : 's'} to confirm` : '',
+    m.confirmed ? '' : 'self-reported; add evidence to confirm',
   ].filter(Boolean)
   return `Stage ${s.n}: ${s.name}${notes.length ? ` (${notes.join('; ')})` : ''}`
 }

@@ -75,7 +75,7 @@ export function RegulatoryCompliancePage() {
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-600">
           Select the jurisdictions the entity operates in (or targets for capital) and its sector.
-          CRAFT acts as a Regulatory Translator — dynamically injecting the exact statutory checklists,
+          CRAFT acts as a Regulatory Translator, dynamically injecting the exact statutory checklists,
           prudential thresholds and disclosure requirements that apply.
         </p>
         <LegacySaveStatus status={[selectedStatus, sectorStatus, standardStatus, prudentialStatus]} />
@@ -223,7 +223,7 @@ export function RegulatoryCompliancePage() {
               </div>
               <p className="mt-1 text-xs text-slate-500">
                 Evaluated against the strictest minimum across selected jurisdictions
-                ({selected.filter(j => ['NG', 'ZA', 'US', 'EU', 'OHADA', 'GCC'].includes(j)).join(', ') || '—'}).
+                ({selected.filter(j => ['NG', 'ZA', 'US', 'EU', 'OHADA', 'GCC'].includes(j)).join(', ') || '–'}).
               </p>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <Input

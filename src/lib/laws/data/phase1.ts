@@ -558,7 +558,7 @@ export const PHASE1_LAWS: LawEntry[] = [
     regulator: 'Ministry of Environment (Direction de l\'Environnement et des Établissements Classés)',
     summary: 'Requires environmental impact assessment for listed projects with public consultation, regulates classified installations, pollution and waste, and creates liability of legal persons for environmental damage.',
     source: sec('https://www.vie-publique.sn/documents/7949/loi-n-2023-15-du-02-aout-2023-portant-code-de-l-environnement-7949'), review: 'pending' },
-  { id: 'SN-sustainability-1', jurisdiction: 'SN', area: 'sustainability', title: 'Environment Code (Law No. 2023-15) — environmental protection and climate', citation: 'Law No. 2023-15 of 2 August 2023',
+  { id: 'SN-sustainability-1', jurisdiction: 'SN', area: 'sustainability', title: 'Environment Code (Law No. 2023-15). Environmental protection and climate', citation: 'Law No. 2023-15 of 2 August 2023',
     regulator: 'Ministry of Environment',
     summary: 'Beyond assessment, the Code sets rational use of natural resources, pollution control, a special environmental protection fund and a liability regime. Senegal has no standalone climate law or national sustainability-disclosure rule.',
     source: sec('https://www.vie-publique.sn/documents/7949/loi-n-2023-15-du-02-aout-2023-portant-code-de-l-environnement-7949'), review: 'pending' },
@@ -570,7 +570,7 @@ export const PHASE1_LAWS: LawEntry[] = [
     regulator: 'Autorité des Marchés Financiers de l\'UMOA (AMF-UMOA); Bourse Régionale des Valeurs Mobilières (BRVM)',
     summary: 'A single regional market for the eight WAMU states: AMF-UMOA approves public offers and prospectuses, licenses intermediaries and enforces disclosure and market conduct; listing is on the BRVM in Abidjan.',
     source: off('https://www.amf-umoa.org/'), review: 'pending' },
-  // ---- Cape Verde (Cabo Verde) — official titles in Portuguese, English gloss ----
+  // ---- Cape Verde (Cabo Verde). Official titles in Portuguese, English gloss ----
   { id: 'CV-company-1', jurisdiction: 'CV', area: 'company', title: 'Código das Sociedades Comerciais (Commercial Companies Code)', citation: 'Decreto-Legislativo n.º 2/2019 (in force 21 October 2019; replaced the Código das Empresas Comerciais of 1999)',
     regulator: 'Conservatórias do Registo Comercial (commercial registries)',
     summary: 'Governs company types, formation, management and supervisory bodies, accounts, statutory audit and shareholder rights, alongside the new Commercial Code (Decreto-Legislativo n.º 1/2019). Associations and foundations follow separate laws.',

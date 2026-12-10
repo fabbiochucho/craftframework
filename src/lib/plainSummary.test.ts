@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/plainSummary.test.ts` — "In plain words" summaries are built from the organisation's own scores.
+// Self-check: `node src/lib/plainSummary.test.ts`, "In plain words" summaries are built from the organisation's own scores.
 import assert from 'node:assert/strict'
 import { MOCK_QUESTIONS } from './data.ts'
 import { LADDER_INDICATORS } from './capitalReadiness.ts'

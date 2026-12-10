@@ -59,7 +59,7 @@ function AudienceLayout({ a }: { a: Audience }) {
 
 const NPHI: Audience = {
   kicker: 'For national public health institutes',
-  title: 'Show your NPHI’s capacity — with evidence',
+  title: 'Show your NPHI’s capacity, with evidence',
   intro: 'One workspace for your Africa CDC NPHI development assessment, WHO Joint External Evaluation and SPAR self-assessment, after-action reviews and simulation exercises, with every finding tracked to a corrective action.',
   problems: [
     'JEE, SPAR and NPHI development scores live in separate spreadsheets and reports, scored in different ways.',
@@ -83,7 +83,7 @@ const NPHI: Audience = {
 const GOV: Audience = {
   kicker: 'For government and public bodies',
   title: 'Performance and accountability you can evidence',
-  intro: 'Assess your ministry, department, agency or subnational government against the frameworks you are already held to — and turn the gaps into tracked action plans.',
+  intro: 'Assess your ministry, department, agency or subnational government against the frameworks you are already held to, and turn the gaps into tracked action plans.',
   problems: [
     'Performance contracts, PFM reviews, APRM commitments and SDG reporting each ask for different evidence.',
     'Audit and evaluation findings recur because actions are not tracked to verified closure.',
@@ -108,14 +108,14 @@ const ESG: Audience = {
   title: 'IFRS S1/S2 readiness for every African market',
   intro: 'Know what applies to you in each of the 54 African countries, build your implementation plan, and check the quality of your sustainability report before it is published.',
   problems: [
-    'Adoption of IFRS S1/S2 differs by country, entity type and phase — and changes often.',
+    'Adoption of IFRS S1/S2 differs by country, entity type and phase, and changes often.',
     'Exchange and regulator disclosure rules sit in separate documents.',
     'Reports are published without a structured check of evidence and completeness.',
   ],
   modules: [
     { name: '54-country rule packs', detail: 'Securities regulators, exchanges, sustainability-disclosure rules and IFRS adoption status for every African country, with sources and verification dates.' },
     { name: 'ESG report quality checklist', detail: 'IFRS S1, S2, national and exchange checks, evidence acceptance and readiness gates before approval.' },
-    { name: 'Implementation planner', detail: 'Workstreams, dependencies, critical path and budgets — including the SEC Nigeria IFRS S1/S2 plan generator.' },
+    { name: 'Implementation planner', detail: 'Workstreams, dependencies, critical path and budgets, including the SEC Nigeria IFRS S1/S2 plan generator.' },
     { name: 'Regulatory sources register', detail: 'Record re-verification of each source before every reporting cycle.' },
   ],
   steps: [

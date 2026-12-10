@@ -14,7 +14,7 @@ import {
 } from '../../src/lib/networkRounds.js'
 import { validValueAnswers } from '../../src/lib/networkResults.js'
 
-// /api/network-rounds — assessment rounds in a network (src/lib/networkRounds.ts).
+// /api/network-rounds. Assessment rounds in a network (src/lib/networkRounds.ts).
 //   GET    ?networkId=                       rounds I coordinate or take part in, and the instruments available
 //   POST   { networkId, nodeId, name, instrument, opensOn, closesOn, perspectives }   coordinator of that level
 //   GET    :id                               coordinators: participation by level; members: my organisations' status

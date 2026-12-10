@@ -151,7 +151,7 @@ export function DashboardPage() {
             <p className="font-semibold text-emerald-800">Your Climate &amp; ESG Lens is active</p>
             <p className="text-sm text-emerald-700">
               0 of {lensQuestionCount('climate')} Climate &amp; ESG questions are complete. Begin the module to populate
-              the Climate &amp; ESG radar axis and unlock your Article 6 readiness signals.
+              the Climate &amp; ESG radar axis and see your Article 6 readiness signals.
             </p>
           </div>
           <Link to="/assessment" className="shrink-0 self-center text-sm font-semibold text-emerald-700 hover:underline">

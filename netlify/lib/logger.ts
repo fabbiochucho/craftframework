@@ -1,6 +1,6 @@
 // Structured JSON logging for Netlify Functions. Netlify's own log viewer (and
 // any downstream log shipper) can parse/filter/search JSON lines far better
-// than free-text console output — a bare `console.error('/api/x failed', err)`
+// than free-text console output. A bare `console.error('/api/x failed', err)`
 // loses the error's shape the moment it's stringified.
 import { reportError } from './monitoring.ts'
 export { monitored } from './monitoring.ts'

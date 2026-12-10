@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/errorScrub.test.ts`.
+// Self-check. Run directly with `node src/lib/errorScrub.test.ts`.
 import assert from 'node:assert/strict'
 import { NO_DATA_COLLECTION, isExpectedError, parameterizePath, sanitizeUrl, scrubBreadcrumb, scrubEvent, scrubText } from './errorScrub.ts'
 

@@ -602,7 +602,7 @@ export function getEsgBadge(
 
 export function financingPositioning(badge: EsgBadge, gaps: EsgGap[]): string {
   if (badge.letter === 'Unrated') {
-    return 'Complete every question to unlock a rating. An incomplete ESG profile is typically treated as a "no" by ESG-linked financing screens, regardless of actual performance.'
+    return 'Complete every question to get a rating. An incomplete ESG profile is typically treated as a "no" by ESG-linked financing screens, regardless of actual performance.'
   }
   const provisionalNote = badge.provisional
     ? ' This rating is provisional pending stronger supporting evidence - add or upgrade documents below to move it to a confirmed result.'

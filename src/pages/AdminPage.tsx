@@ -60,7 +60,7 @@ function formatLastSeen(iso: string | null | undefined): string | null {
 }
 
 // A person counts as "currently active" if they signed in within the last 15
-// minutes — surfaced with a live badge in the directory.
+// minutes. Surfaced with a live badge in the directory.
 function isCurrentlyActive(iso: string | null | undefined): boolean {
   if (!iso) return false
   const then = new Date(iso).getTime()
@@ -131,7 +131,7 @@ export function AdminPage() {
   }, [isSuperAdmin, tab])
 
   function orgNameFor(id: string | null): string {
-    if (!id) return '— (no organisation)'
+    if (!id) return '(no organisation)'
     return organizations.find(o => o.id === id)?.name ?? id
   }
 
@@ -262,7 +262,7 @@ export function AdminPage() {
 
   function removePf(id: string) {
     const p = portfolios.find(x => x.id === id)
-    if (!window.confirm(`Delete portfolio “${p?.name ?? id}”? The institutions inside it are kept — only the grouping is removed.`)) return
+    if (!window.confirm(`Delete portfolio “${p?.name ?? id}”? The institutions inside it are kept, only the grouping is removed.`)) return
     void deletePortfolio(id).then(out =>
       setToast(out.ok ? '🗑️ Portfolio deleted.' : `⚠️ Could not delete the portfolio: ${out.error}`))
   }
@@ -471,7 +471,7 @@ export function AdminPage() {
             <UserCheck className="h-5 w-5 shrink-0 text-slate-500" />
             <p className="text-sm text-slate-600">
               The user directory is the source of truth for <strong>who belongs to which institution and in what role</strong>.
-              <strong> Everyone who registers appears here automatically</strong> — even before their first sign-in — so you can
+              <strong> Everyone who registers appears here automatically</strong>, even before their first sign-in, so you can
               see the whole roster and place each person by assigning their organisation and role below. When a person signs in, their organisation and role
               are read from here, so assigning two people to the same institution makes all their assessments land on that single
               tenant. Assign an <strong>Independent Assessor</strong> to let a consultant score the same institution on a parallel

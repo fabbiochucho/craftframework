@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/fairRisk.test.ts` — quantified risk aligned with Open FAIR (indices spec §8).
+// Self-check: `node src/lib/fairRisk.test.ts`. Quantified risk aligned with Open FAIR (indices spec §8).
 import assert from 'node:assert/strict'
 import {
   costOfGap, fairKeyReadable, LOSS_FORMS, mulberry32, pert, poisson, rangeProblems, rankByCostOfGap, simulate, type Scenario,

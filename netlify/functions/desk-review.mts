@@ -8,7 +8,7 @@ import { canAccessOrg, mfaRequired, resolveCaller, unauthorized } from '../lib/a
 import { logger, monitored } from '../lib/logger.js'
 import { MASTER_COMPLIANCE_MATRIX } from '../../src/lib/dataroom.js'
 
-// /api/desk-review — the evidence request list and fieldwork log behind the Capacity Assessment desk review.
+// /api/desk-review. The evidence request list and fieldwork log behind the Capacity Assessment desk review.
 //   GET    ?orgId=                    organisation members (read): profile, items and fieldwork
 //   PUT    items/:requirementId       (write) set one document's record (rules below)
 //   POST   fieldwork                  (write) record an interview, walkthrough, sample test or site visit

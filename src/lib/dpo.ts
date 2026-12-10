@@ -1,5 +1,5 @@
 // Data Protection Officer appointment and contact clause. Must appear VERBATIM in every privacy
-// policy of the Di Badili Leadership Sustainability Initiative's web properties — do not edit the
+// policy of the Di Badili Leadership Sustainability Initiative's web properties. Do not edit the
 // wording here without the DPO's approval.
 export const DPO_CLAUSE = {
   heading: 'Data Protection Officer (DPO) Appointment & Contact',

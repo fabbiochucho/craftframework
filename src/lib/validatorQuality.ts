@@ -1,4 +1,4 @@
-// Validator system PR 7 — trust and quality. Pure logic (no I/O): ratings, validator statistics, re-review flags
+// Validator system PR 7. Trust and quality. Pure logic (no I/O): ratings, validator statistics, re-review flags
 // and the DevMapper summary shape. The server loads rows and calls these; every threshold lives here so the
 // rules are testable and the wording shown to people matches what is computed.
 

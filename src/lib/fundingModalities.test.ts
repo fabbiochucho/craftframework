@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/fundingModalities.test.ts`.
+// Self-check. Run directly with `node src/lib/fundingModalities.test.ts`.
 import assert from 'node:assert/strict'
 import { FUNDING_MODALITIES, MOCK_QUESTIONS, modalityMatch, type Question } from './data.ts'
 

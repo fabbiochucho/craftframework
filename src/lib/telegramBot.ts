@@ -20,10 +20,10 @@ export function parseCommand(text: string): Command {
 
 export const HELP = [
   'CRAFT on Telegram',
-  '/ask your question — guidance from approved CRAFT templates, or a CRAFT expert replies here',
-  '/screen — the quick pre-award readiness screen (about 5 minutes)',
-  '/status — what is waiting for you',
-  '/stop — unlink this chat',
+  '/ask your question: guidance from approved CRAFT templates, or a CRAFT expert replies here',
+  '/screen: the quick pre-award readiness screen (about 5 minutes)',
+  '/status: what is waiting for you',
+  '/stop: unlink this chat',
 ].join('\n')
 
 export type Button = { text: string; callback_data: string }

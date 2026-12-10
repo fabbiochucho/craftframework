@@ -107,7 +107,7 @@ export function ReferralsOverview() {
   const [d, setD] = useState<Overview | null>(null)
   useEffect(() => { void fetch('/api/referrals/overview', { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then(setD, () => {}) }, [])
   if (!d) return null
-  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '—')
+  const pct = (a: number, b: number) => (b ? `${Math.round((a / b) * 100)}%` : '–')
   return (
     <Card>
       <CardHeader>

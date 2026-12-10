@@ -1,16 +1,16 @@
 // Health-security assessments for national public health institutes (NPHIs):
-//  • NPHI — CRAFT-NPHI 1.0, built on the Africa CDC NPHI Development Framework 2.0 (April 2024)
+//  • NPHI: CRAFT-NPHI 1.0, built on the Africa CDC NPHI Development Framework 2.0 (April 2024)
 //    and the first-edition framework (key attributes, core functions, capacity building,
 //    establishment steps, regional Centre of Excellence criteria). CRAFT's own maturity rubric:
 //    not the Africa CDC NPHI Scorecard or the IANPHI/US CDC Staged Development Tool.
-//  • JEE — WHO Joint External Evaluation tool, 3rd edition (2022): 19 technical areas, levels 1–5.
-//  • SPAR — WHO IHR States Parties Self-Assessment Annual Reporting tool, 2nd edition (2021):
+//  • JEE, WHO Joint External Evaluation tool, 3rd edition (2022): 19 technical areas, levels 1–5.
+//  • SPAR, WHO IHR States Parties Self-Assessment Annual Reporting tool, 2nd edition (2021):
 //    15 capacities, 35 indicators, levels 1–5; indicator % = level/5×100, capacity = mean of its
 //    indicators, overall = mean of capacities (the SPAR average is SDG indicator 3.d.1).
-//  • JEE_SUB — subnational (state, county, provincial) JEE-style self-assessment: CRAFT's adaptation
+//  • JEE_SUB. Subnational (state, county, provincial) JEE-style self-assessment: CRAFT's adaptation
 //    of the JEE 3rd-edition areas for subnational governments, as done with adapted JEE tools for
 //    states (e.g. NCDC Nigeria). Areas that are a national competence are marked not applicable.
-//  • AAR and SIMEX — after-action reviews and simulation exercises, the other two components of
+//  • AAR and SIMEX. After-action reviews and simulation exercises, the other two components of
 //    the WHO IHR Monitoring and Evaluation Framework; recorded as findings against JEE areas.
 // Availability: national public health institutes get all types; subnational governments get the
 // subnational JEE, after-action reviews and simulation exercises.
@@ -52,8 +52,8 @@ const it = (sectionId: string, rows: [string, string, string, boolean?][], exten
 // --- NPHI development (Africa CDC framework) ----------------------------------------------------
 export const NPHI: Catalogue = {
   id: 'NPHI', title: 'NPHI development assessment', version: 'CRAFT-NPHI 1.0 (2026-10-14)',
-  source: { title: 'Africa CDC — National Public Health Institutes in Africa: Development Framework 2.0 (April 2024)', url: 'https://africacdc.org/download/national-public-health-institutes-in-africa-development-framework-2-0/' },
-  levels: ['1 — Absent', '2 — Initial / ad hoc', '3 — Defined', '4 — Implemented and resourced', '5 — Embedded, reviewed and improving'],
+  source: { title: 'Africa CDC: National Public Health Institutes in Africa: Development Framework 2.0 (April 2024)', url: 'https://africacdc.org/download/national-public-health-institutes-in-africa-development-framework-2-0/' },
+  levels: ['1: Absent', '2: Initial / ad hoc', '3: Defined', '4: Implemented and resourced', '5: Embedded, reviewed and improving'],
   evidenceCap: 2,
   extendedScopeLabel: 'Assess readiness to serve as a regional NPHI Centre of Excellence',
   sections: [
@@ -132,9 +132,9 @@ export const NPHI: Catalogue = {
 
 // --- JEE 3rd edition -------------------------------------------------------------------------
 export const JEE: Catalogue = {
-  id: 'JEE', title: 'Joint External Evaluation (JEE) — self-assessment or mission record', version: 'WHO JEE tool, 3rd edition (2022)',
-  source: { title: 'WHO — Joint external evaluation tool: International Health Regulations (2005), third edition', url: 'https://www.who.int/publications/i/item/9789240051980' },
-  levels: ['1 — No capacity', '2 — Limited capacity', '3 — Developed capacity', '4 — Demonstrated capacity', '5 — Sustainable capacity'],
+  id: 'JEE', title: 'Joint External Evaluation (JEE). Self-assessment or mission record', version: 'WHO JEE tool, 3rd edition (2022)',
+  source: { title: 'WHO: Joint external evaluation tool: International Health Regulations (2005), third edition', url: 'https://www.who.int/publications/i/item/9789240051980' },
+  levels: ['1, No capacity', '2: Limited capacity', '3: Developed capacity', '4: Demonstrated capacity', '5: Sustainable capacity'],
   evidenceCap: null,
   sections: [sec('prevent', 'Prevent', 'P1–P8'), sec('detect', 'Detect', 'D1–D3'), sec('respond', 'Respond', 'R1–R5'), sec('other', 'IHR-related hazards and points of entry', 'PoE, CE, RE')],
   items: [
@@ -172,7 +172,7 @@ export const JEE: Catalogue = {
 // --- SPAR 2nd edition --------------------------------------------------------------------------
 export const SPAR: Catalogue = {
   id: 'SPAR', title: 'IHR States Parties Self-Assessment Annual Report (SPAR)', version: 'WHO SPAR tool, 2nd edition (2021)',
-  source: { title: 'WHO — IHR (2005) States Parties self-assessment annual reporting tool, second edition', url: 'https://www.who.int/publications/i/item/9789240040120' },
+  source: { title: 'WHO: IHR (2005) States Parties self-assessment annual reporting tool, second edition', url: 'https://www.who.int/publications/i/item/9789240040120' },
   levels: ['Level 1', 'Level 2', 'Level 3', 'Level 4', 'Level 5'],
   evidenceCap: null,
   unansweredScoresZero: true,
@@ -295,7 +295,7 @@ export function catalogueScore(c: Catalogue, responses: Responses, extendedScope
     critical: items.filter((i) => i.critical).map((i) => ({ id: i.id, name: i.name, effective: i.effective })),
     priorities: applicable.filter((i) => i.effective !== null && i.effective <= 2).sort((a, b) => a.effective! - b.effective! || a.id.localeCompare(b.id))
       .map((i) => ({ id: i.id, name: i.name, effective: i.effective!, sectionId: i.sectionId })),
-    ...(c.id === 'SPAR' ? { sdg: { indicator: 'SDG 3.d.1 — IHR capacity and health emergency preparedness (SPAR average)', value: overall } } : {}),
+    ...(c.id === 'SPAR' ? { sdg: { indicator: 'SDG 3.d.1: IHR capacity and health emergency preparedness (SPAR average)', value: overall } } : {}),
   }
 }
 

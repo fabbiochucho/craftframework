@@ -13,7 +13,7 @@ function cleanNumber(value: unknown) {
   return typeof value === 'number' && Number.isFinite(value) ? Math.round(value) : 0
 }
 
-// This endpoint reconciles real financial figures — validate shape and enum
+// This endpoint reconciles real financial figures. Validate shape and enum
 // fields explicitly rather than trusting whatever the client sends.
 const postSchema = z.object({
   id: z.string().max(200).optional(),

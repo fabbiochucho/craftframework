@@ -5,7 +5,7 @@
 // "IHR (2005) States Parties self-assessment annual reporting tool, second edition", ISBN 9789240040120).
 
 export const SPAR_SOURCE = {
-  title: 'WHO — IHR (2005) States Parties self-assessment annual reporting tool, second edition (2021)',
+  title: 'WHO: IHR (2005) States Parties self-assessment annual reporting tool, second edition (2021)',
   url: 'https://cdn.who.int/media/docs/default-source/health-security-preparedness/cap/spar/9789240040120-eng-new.pdf',
   checked: '2026-10-15',
   rule: 'Select the highest level whose attributes, and those of every lower level, are all in place. An unanswered indicator scores zero; leave a not-applicable indicator blank and explain it in the comments.',

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/analyticsScrub.test.ts`.
+// Self-check. Run directly with `node src/lib/analyticsScrub.test.ts`.
 import assert from 'node:assert/strict'
 import { filterEvent, sanitizeText, sanitizeUrl, scrubProperties, stripQuery, type EventContext } from './analyticsScrub.ts'
 
@@ -20,7 +20,7 @@ assert.equal(sanitizeText('see /accept/abc?token=zzz ok'), 'see /accept/abc ok')
 // Pageview on an allowed page: query stripped, email dropped, campaign params and titles removed
 const pv = filterEvent(ev('$pageview', {
   $current_url: 'https://craft.test/directory?email=a@b.com&utm_source=mail', $pathname: '/directory', $referrer: 'https://google.com/search?q=secret',
-  $title: 'Jane Doe — Organisation', utm_source: 'mail', $initial_utm_campaign: 'x', $browser: 'Chrome',
+  $title: 'Jane Doe: Organisation', utm_source: 'mail', $initial_utm_campaign: 'x', $browser: 'Chrome',
 }), ctx('/directory'))!
 assert.equal(pv.properties.$current_url, 'https://craft.test/directory')
 assert.equal(pv.properties.$referrer, 'https://google.com/search')

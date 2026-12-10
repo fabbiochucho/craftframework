@@ -122,7 +122,7 @@ export async function applyDecision(tx: Tx, c: PanelCaseRow, d: Decision, reason
           ? { accreditedUntil: now, accreditationReason: `${why}: retraining required` }
           : d.validator === 'suspended'
             ? { accreditationStatus: 'suspended', accreditationReason: `${why}: ${reasons.slice(0, 300)}` }
-            : { accreditationStatus: 'suspended', accreditedUntil: null, accreditationReason: `${why}: removed — ${reasons.slice(0, 300)}` }
+            : { accreditationStatus: 'suspended', accreditedUntil: null, accreditationReason: `${why}: removed, ${reasons.slice(0, 300)}` }
         await tx.update(validatorProfiles).set({ ...patch, accreditationChangedBy: actor, accreditationChangedAt: now }).where(eq(validatorProfiles.id, p.id))
         effects.push(`Validator ${d.validator === 'retrain' ? 'must retrain (accreditation lapsed)' : d.validator === 'suspended' ? 'suspended' : 'removed'}: ${p.name}`)
         reconcile = p.email

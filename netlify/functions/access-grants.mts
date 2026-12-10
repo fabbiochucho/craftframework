@@ -5,7 +5,7 @@ import { accessGrants } from '../../db/schema.js'
 import { resolveCaller, canAccessOrg, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/access-grants — the cross-tenant access model. An institution grants a
+// /api/access-grants. The cross-tenant access model. An institution grants a
 // firm/reviewer scoped, revocable access to its results. Isolation is preserved:
 // a reviewer reads a client's rows only while an `active` grant exists, and the
 // client can revoke at any time (a status flip). Sovereignty stays with the
@@ -49,7 +49,7 @@ const handleRequest = async (req: Request) => {
       )
     }
 
-    // POST — create or update a grant.
+    // POST. Create or update a grant.
     // body: { orgId, grantee, grantedBy?, firmId?, level?, status?, portfolioId? }
     if (req.method === 'POST') {
       const body = await req.json()
@@ -85,7 +85,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row, { status: 201 })
     }
 
-    // PATCH — flip a grant's status (accept / revoke).
+    // PATCH. Flip a grant's status (accept / revoke).
     // body: { orgId, grantee, status }
     if (req.method === 'PATCH') {
       const body = await req.json()

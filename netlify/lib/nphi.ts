@@ -90,7 +90,7 @@ export async function assessmentResult(orgId: string, key: string): Promise<{ ke
     const found = await assessmentWithCraftOrg(Number(ws))
     if (!found || found.craftOrgId !== orgId) return { key, label: 'Assessment', summary: 'No longer available' }
     const s = await summarise(found.a)
-    const pct = (v: number | null) => (v === null ? '—' : `${v}%`)
+    const pct = (v: number | null) => (v === null ? '–' : `${v}%`)
     return { key, label: `${s.label} v${s.version}${s.reportingPeriod ? ` (${s.reportingPeriod})` : ''}`,
       summary: `${s.status.replace('_', ' ')} · institute ${pct(s.own.overall)} (${s.own.completeness}% answered) · independent assessor ${s.independent.answered ? pct(s.independent.overall) : 'not yet scored'}` }
   }
@@ -98,7 +98,7 @@ export async function assessmentResult(orgId: string, key: string): Promise<{ ke
     const rows = await db.select().from(responses).where(and(eq(responses.orgId, orgId), like(responses.questionId, 'CRAFT-ONC-%')))
     const own = rows.filter((r) => r.selfAt).map((r) => r.score)
     const ind = rows.map((r) => r.assessorScore).filter((x): x is number => x !== null)
-    return { key, label: 'CRAFT-ONC', summary: `${own.length} of 44 answered, mean ${mean(own) ?? '—'} of 5 · independent assessor ${ind.length ? `${ind.length} scored, mean ${mean(ind)} of 5` : 'not yet scored'}` }
+    return { key, label: 'CRAFT-ONC', summary: `${own.length} of 44 answered, mean ${mean(own) ?? '–'} of 5 · independent assessor ${ind.length ? `${ind.length} scored, mean ${mean(ind)} of 5` : 'not yet scored'}` }
   }
   if (key === 'wizard') {
     const rows = await db.select({ q: responses.questionId }).from(responses).where(and(eq(responses.orgId, orgId), isNotNull(responses.selfAt)))

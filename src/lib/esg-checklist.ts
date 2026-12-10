@@ -1,4 +1,4 @@
-// CRAFT Interactive ESG Report Quality Checklist — jurisdiction rule packs, check catalogue,
+// CRAFT Interactive ESG Report Quality Checklist. Jurisdiction rule packs, check catalogue,
 // applicability engine, scoring and readiness gates. Shared by the UI and the API.
 // Self-check: `node src/lib/esg-checklist.test.ts`.
 //
@@ -119,25 +119,25 @@ export const JURISDICTIONS: Jurisdiction[] = [
     sourceTitle: 'IFRS Foundation jurisdictional profile: Rwanda', sourceUrl: 'https://www.ifrs.org/content/dam/ifrs/publications/sustainability-jurisdictions/pdf-profiles/rwanda-ifrs-profile.pdf',
     lastVerified: '2026-10-11', requiresVerification: false, voluntaryFrom: null,
     categories: [
-      { id: 'rw_g1_listed', label: 'Group 1 — listed entity', mandatoryFrom: '2025-01-01', fullFrom: '2027-01-01', scopeByPhase: [
+      { id: 'rw_g1_listed', label: 'Group 1: Listed entity', mandatoryFrom: '2025-01-01', fullFrom: '2027-01-01', scopeByPhase: [
         { from: '2025-01-01', scope: 'exchange_esg_guidelines', note: 'Initial phase: RSE ESG Guidelines (GRI-based).' },
         { from: '2026-01-01', scope: 'climate_only', note: 'Intermediate phase: simplified, climate-only ISSB.' },
         { from: '2027-01-01', scope: 'full', note: 'Full ISSB Standards.' },
       ] },
-      { id: 'rw_g1', label: 'Group 1 — Tier I financial institution (banks, insurers)', mandatoryFrom: '2025-01-01', fullFrom: '2027-01-01', scopeByPhase: [
+      { id: 'rw_g1', label: 'Group 1: Tier I financial institution (banks, insurers)', mandatoryFrom: '2025-01-01', fullFrom: '2027-01-01', scopeByPhase: [
         { from: '2025-01-01', scope: 'climate_only', note: 'Initial phase: simplified, climate-only ISSB.' },
         { from: '2026-01-01', scope: 'climate_only', note: 'Intermediate phase: climate and environmental reporting.' },
         { from: '2027-01-01', scope: 'full', note: 'Full ISSB Standards.' },
       ] },
-      { id: 'rw_g2', label: 'Group 2 — public utilities, Tier II and III financial institutions', mandatoryFrom: '2026-01-01', fullFrom: '2028-01-01', scopeByPhase: [
+      { id: 'rw_g2', label: 'Group 2: Public utilities, Tier II and III financial institutions', mandatoryFrom: '2026-01-01', fullFrom: '2028-01-01', scopeByPhase: [
         { from: '2026-01-01', scope: 'climate_only', note: 'Initial phase: simplified, climate-only ISSB.' },
         { from: '2028-01-01', scope: 'full', note: 'Full ISSB Standards.' },
       ] },
-      { id: 'rw_g3', label: 'Group 3 — other IFRS reporters and Tier IV financial institutions', mandatoryFrom: '2027-01-01', fullFrom: '2029-01-01', scopeByPhase: [
+      { id: 'rw_g3', label: 'Group 3: Other IFRS reporters and Tier IV financial institutions', mandatoryFrom: '2027-01-01', fullFrom: '2029-01-01', scopeByPhase: [
         { from: '2027-01-01', scope: 'climate_only', note: 'Initial phase: simplified, climate-only ISSB.' },
         { from: '2029-01-01', scope: 'full', note: 'Full ISSB Standards.' },
       ] },
-      { id: 'rw_g4', label: 'Group 4 — IFRS for SMEs reporters', mandatoryFrom: '2028-01-01', scopeByPhase: [
+      { id: 'rw_g4', label: 'Group 4: IFRS for SMEs reporters', mandatoryFrom: '2028-01-01', scopeByPhase: [
         { from: '2028-01-01', scope: 'climate_only', note: 'Simplified framework.' },
       ] },
     ],
@@ -151,7 +151,7 @@ export const JURISDICTIONS: Jurisdiction[] = [
     note: 'No mandatory ISSB adoption found in the IFRS Foundation list (checked 2026-10-11); confirm current JSE and regulator requirements.',
   },
   {
-    code: 'OTHER', name: 'Other jurisdiction (outside Africa)', authority: 'To be confirmed', sourceTitle: 'IFRS Foundation — use by jurisdiction', sourceUrl: IFRS_PROFILES,
+    code: 'OTHER', name: 'Other jurisdiction (outside Africa)', authority: 'To be confirmed', sourceTitle: 'IFRS Foundation: use by jurisdiction', sourceUrl: IFRS_PROFILES,
     lastVerified: null, requiresVerification: true, voluntaryFrom: null,
     categories: [{ id: 'other', label: 'Entity (set adoption status manually)', mandatoryFrom: null }],
     note: 'No CRAFT rule pack yet: record the applicable requirement and source manually.',
@@ -468,7 +468,7 @@ export function applicableChecks(profile: QaProfile, periodStart: string): { app
     const label = mandatory ? CLASS_LABELS[c.classes.find(isMandatoryClass) ?? 'M-STD']
       : c.classes.includes('CRAFT') ? CLASS_LABELS.CRAFT
       : c.classes.includes('GP') || c.pack === 'MOFI' ? `${CLASS_LABELS.GP}${c.pack === 'MOFI' ? ' / MOFI-aligned' : ''}`
-      : c.classes.includes('C-MAND') ? 'Conditional — confirm the trigger applies' : 'Applicable (not mandatory)'
+      : c.classes.includes('C-MAND') ? 'Conditional. Confirm the trigger applies' : 'Applicable (not mandatory)'
     out.push({ check: c, mandatory, label, reason })
   }
   return { applicability: a, checks: out }

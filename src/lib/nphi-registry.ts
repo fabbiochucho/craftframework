@@ -1,7 +1,7 @@
 // Verified national public health institutes and their official domains. An organisation that
 // registers as an NPHI is verified automatically when the admin's email is on one of these
 // domains; otherwise a CRAFT platform operator confirms it manually.
-// Only institute-specific domains are listed — never a generic government domain (e.g. gov.gh),
+// Only institute-specific domains are listed, never a generic government domain (e.g. gov.gh),
 // which would let any civil servant self-verify. Each domain was confirmed on the institute's own
 // website on the date shown; `emailSeen` records whether an email address on that domain was shown.
 // Self-check: `node src/lib/nphi-registry.test.ts`.

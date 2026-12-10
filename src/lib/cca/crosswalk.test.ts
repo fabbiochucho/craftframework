@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/cca/crosswalk.test.ts`.
+// Self-check. Run directly with `node src/lib/cca/crosswalk.test.ts`.
 import assert from 'node:assert/strict'
 import { evidencedLevel, indicativeLevel } from './crosswalk.ts'
 

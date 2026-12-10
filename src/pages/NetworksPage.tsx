@@ -386,7 +386,7 @@ function NetworkOverview({ id }: { id: string }) {
           {o.profile.parts.map((p) => (
             <div key={p.key} className="rounded-lg border border-slate-200 p-3">
               <p className="text-xs text-slate-500">{p.label}</p>
-              <p className="text-2xl font-semibold tabular-nums text-slate-900">{p.value == null ? '—' : `${p.value}`}<span className="text-sm font-normal text-slate-500">{p.value == null ? '' : '/100'}</span></p>
+              <p className="text-2xl font-semibold tabular-nums text-slate-900">{p.value == null ? '–' : `${p.value}`}<span className="text-sm font-normal text-slate-500">{p.value == null ? '' : '/100'}</span></p>
               <p className="text-xs text-slate-500">
                 {p.key === 'secretariat' && (o.secretariat ? `${o.secretariat.band ?? ''} · ${o.secretariat.answered} of ${o.secretariat.total} answered` : 'Not assessed yet')}
                 {p.key === 'members' && (o.members ? (o.members.suppressed ? `${o.members.submitted} submitted in ${o.members.round}; shown from 5` : `${o.members.round} · ${o.members.submitted} members`) : 'No round results yet')}

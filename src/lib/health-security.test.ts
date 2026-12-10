@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/health-security.test.ts`.
+// Self-check. Run directly with `node src/lib/health-security.test.ts`.
 import assert from 'node:assert/strict'
 import { SPAR_LEVELS } from './spar-levels.ts'
 import { activeItems, catalogueScore, CROSSWALK, crosswalkView, healthSecurityTypesFor, JEE, JEE_SUB, NPHI, SPAR } from './health-security.ts'

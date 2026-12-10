@@ -1,18 +1,18 @@
 // ============================================================================
-// CRAFT v4.0 — Local-first database (IndexedDB via `idb`)
+// CRAFT v4.0: Local-first database (IndexedDB via `idb`)
 // ----------------------------------------------------------------------------
 // This is the on-device buffer that lets field assessors, supply-chain auditors
 // and informal-economy users keep working with no connectivity. It is a
 // Security-sensitive buffer: sign-out locks rather than erases pending work.
 //
 // Three object stores:
-//   • mutations — the durable write-ahead queue. Every state change (assessment
+//   • mutations. The durable write-ahead queue. Every state change (assessment
 //                 score, triangulation update, metadata edit) is recorded here
 //                 as a replayable API request and only removed once the server
 //                 confirms it (see sync-engine.ts).
-//   • drafts    — instant UI state, keyed by a caller-chosen string. Written on
+//   • drafts   . Instant UI state, keyed by a caller-chosen string. Written on
 //                 every keystroke so forms are zero-latency and survive reloads.
-//   • files     — binary blobs queued for upload once a signal returns. Uploaded
+//   • files    . Binary blobs queued for upload once a signal returns. Uploaded
 //                 via the presigned-URL flow, then removed.
 //
 // SSR-safe: IndexedDB only exists in the browser, so the connection is opened
@@ -200,7 +200,7 @@ async function readOwned<T extends QueuedMutation | QueuedFile>(db: IDBPDatabase
   return result
 }
 // ---------------------------------------------------------------------------
-// Public API — a small, framework-agnostic facade used by hooks, the sync
+// Public API. A small, framework-agnostic facade used by hooks, the sync
 // engine and the local-first UI paths.
 // ---------------------------------------------------------------------------
 export const offlineDB = {

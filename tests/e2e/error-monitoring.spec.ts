@@ -12,7 +12,7 @@ test('a render error shows the friendly fallback, and without a DSN nothing is s
 
   await page.getByRole('button', { name: /Crash this page/ }).click()
   const fallback = page.getByRole('alert')
-  await expect(fallback).toContainText('Something went wrong — the CRAFT team has been notified.')
+  await expect(fallback).toContainText('Something went wrong. The CRAFT team has been notified.')
   await expect(fallback.getByRole('button', { name: 'Reload the page' })).toBeVisible()
 
   // Reloading brings the page back.

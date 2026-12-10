@@ -833,11 +833,11 @@ export const MOCK_PORTFOLIOS: Portfolio[] = [
 // and the role gates on the Super Admin and Portfolio Admin portals.
 //
 // Two administrative tiers exist and must not be confused:
-//   • `admin` (Administrator) — a normal, assignable role for someone running
+//   • `admin` (Administrator). A normal, assignable role for someone running
 //     their OWN organization or a consultancy: they onboard institutions, manage
 //     their team and access grants, and review their client book. Their reach is
 //     scoped to what they administer, never the whole platform.
-//   • `super_admin` (Super Admin) — the sole platform operator. Platform-wide
+//   • `super_admin` (Super Admin). The sole platform operator. Platform-wide
 //     control of every feature, institution, the question bank and the global
 //     audit log. Reserved for the single allowlisted operator (see
 //     [[SUPER_ADMIN_EMAILS]]); invisible to, and unassignable by, everyone else.

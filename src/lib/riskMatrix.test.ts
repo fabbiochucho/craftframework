@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/riskMatrix.test.ts`.
+// Self-check. Run directly with `node src/lib/riskMatrix.test.ts`.
 import assert from 'node:assert/strict'
 import { band, heatMap, mustEscalate, ratingProblem, riskScore, scoreOf } from './riskMatrix.ts'
 

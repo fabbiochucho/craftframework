@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/ndc.test.ts` — national NDC records and how an organisation's actions relate to them.
+// Self-check: `node src/lib/ndc.test.ts`. National NDC records and how an organisation's actions relate to them.
 import assert from 'node:assert/strict'
 import { NDCS, NDC_SECTORS, assessContribution, ndcNarrativeBlocks, type ContributionProfile } from './ndc.ts'
 import { LAW_JURISDICTIONS } from './laws/types.ts'

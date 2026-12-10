@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/indexValidation.test.ts` — stage 4: validating the CRAFT indices (spec §7).
+// Self-check: `node src/lib/indexValidation.test.ts`. Stage 4: validating the CRAFT indices (spec §7).
 import assert from 'node:assert/strict'
 import { parseScope, scopeText, type EngagementScope } from './engagements.ts'
 import { allInScope, finalisationProblems, FRAMEWORKS, indexResults, trustDelta } from './validationReview.ts'

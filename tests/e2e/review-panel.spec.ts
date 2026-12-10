@@ -80,7 +80,7 @@ test('an organisation raises a dispute; a seated panel decides; the organisation
   await openPanel()
   await page.getByRole('link', { name: /Dispute about a validation’s result/ }).click()
   await expect(page.getByRole('heading', { name: 'Decision' })).toBeVisible()
-  await expect(page.getByText('Dismissed — the validation stands')).toBeVisible()
+  await expect(page.getByText('Dismissed. The validation stands')).toBeVisible()
   await expect(page.getByText('The board pack was reviewed and supports the validated rung.')).toBeVisible()
   await page.getByRole('button', { name: /Appeal to a fresh panel/ }).click()
   await page.getByLabel(/Why are you appealing/).fill('The panel overlooked the Q3 board minutes we supplied.')

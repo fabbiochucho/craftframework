@@ -6,14 +6,14 @@ import { Button } from './ui'
 import { cn } from '../lib/utils'
 
 // ============================================================================
-// NotesThread — threaded, multi-author rationale for one assessment answer.
+// NotesThread. Threaded, multi-author rationale for one assessment answer.
 // ----------------------------------------------------------------------------
 // Additive: it slots below a question's scoring controls and never blocks
 // scoring. For a live workspace it reads/writes the /api/response-notes endpoint,
 // which enforces privacy server-side (a read returns only the caller's own notes
 // plus notes explicitly shared; the author is set from the verified session).
 // Demo sessions keep their notes in memory only, consistent with the rest of the
-// demo experience — they never touch the database or a real identity.
+// demo experience. They never touch the database or a real identity.
 // ============================================================================
 
 interface NotesThreadProps {
@@ -70,7 +70,7 @@ export function NotesThread({ orgId, questionId, currentUserEmail, currentUserRo
     setBusy(true)
     try {
       if (isDemo) {
-        // In-memory only — never persisted, never attributed to a real identity.
+        // In-memory only, never persisted, never attributed to a real identity.
         const local: ResponseNote = {
           id: Date.now(),
           questionId,

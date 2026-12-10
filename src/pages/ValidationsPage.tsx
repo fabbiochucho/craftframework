@@ -52,7 +52,7 @@ const STATUS_STYLE: Record<string, string> = {
   expired: 'bg-slate-100 text-slate-700', withdrawn: 'bg-rose-100 text-rose-800', superseded: 'bg-slate-100 text-slate-700',
 }
 const STATUS_LABELS: Record<string, string> = { current: 'Current', follow_up_overdue: 'Follow-up overdue', suspended: 'Suspended', expired: 'Expired', withdrawn: 'Withdrawn', superseded: 'Superseded' }
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 export function ValidationsPage() {
   const [items, setItems] = useState<Summary[] | null>(null)
@@ -138,7 +138,7 @@ export function ValidationDetailPage({ id }: { id: string }) {
             <Select label="Schedule" options={FOLLOW_UP_MODES.map((m) => ({ value: m, label: FOLLOW_UP_LABEL[m] }))} value={d.followUp.mode} onChange={(mode) => void act(send('/schedule', 'PUT', { mode }), 'Schedule updated; the other side has been told')} />
           )}
           {d.can.lead && d.followUp.dueOn && <FollowUpForm onSubmit={(b) => act(send('/follow-ups', 'POST', b), 'Follow-up recorded')} />}
-          <ul className="space-y-1 text-sm text-slate-600">{d.followUp.history.map((h) => <li key={h.dueOn}>{fmt(h.dueOn)}: {h.result}{h.note ? ` — ${h.note}` : ''}</li>)}</ul>
+          <ul className="space-y-1 text-sm text-slate-600">{d.followUp.history.map((h) => <li key={h.dueOn}>{fmt(h.dueOn)}: {h.result}{h.note ? `, ${h.note}` : ''}</li>)}</ul>
         </CardContent>
       </Card>
 
@@ -148,7 +148,7 @@ export function ValidationDetailPage({ id }: { id: string }) {
           {!d.cip.actions.length && <p className="text-sm text-slate-500">No improvement actions yet.</p>}
           <ul className="space-y-2 text-sm text-slate-700">
             {d.cip.actions.map((a) => (
-              <li key={a.id}>{a.status === 'done' ? '✓' : '○'} {a.text} <span className="font-mono text-xs text-slate-500">({a.indicatorIds.join(', ')})</span> — {a.owner ?? 'no owner'}, due {fmt(a.dueDate)}{a.status === 'done' && a.proof ? ` · proof: ${a.proof}` : ''}</li>
+              <li key={a.id}>{a.status === 'done' ? '✓' : '○'} {a.text} <span className="font-mono text-xs text-slate-500">({a.indicatorIds.join(', ')})</span>, {a.owner ?? 'no owner'}, due {fmt(a.dueDate)}{a.status === 'done' && a.proof ? ` · proof: ${a.proof}` : ''}</li>
             ))}
           </ul>
         </CardContent>
@@ -165,7 +165,7 @@ export function ValidationDetailPage({ id }: { id: string }) {
                 <Badge className={c.state === 'done' ? 'bg-emerald-100 text-emerald-800' : new Date(c.dueOn) < new Date() ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}>
                   {c.state === 'done' ? `done${c.result ? `: ${c.result}` : ''}` : new Date(c.dueOn) < new Date() ? 'overdue' : 'pending'}
                 </Badge>
-                {c.note && <span className="text-slate-500">— {c.note}</span>}
+                {c.note && <span className="text-slate-500">, {c.note}</span>}
               </li>
             ))}
           </ul>
@@ -187,13 +187,13 @@ export function ValidationDetailPage({ id }: { id: string }) {
         <CardHeader><CardTitle>Status history</CardTitle><p className="text-sm text-slate-500">Every change of status, in order.</p></CardHeader>
         <CardContent><ol className="space-y-1 text-sm text-slate-700">
           {d.statusHistory.map((h, i) => (
-            <li key={i}>{fmt(h.at)} — {h.from ? `${STATUS_LABELS[h.from] ?? h.from} → ` : ''}<strong>{STATUS_LABELS[h.to] ?? h.to}</strong>{h.reason ? ` · ${h.reason}` : ''}</li>
+            <li key={i}>{fmt(h.at)}, {h.from ? `${STATUS_LABELS[h.from] ?? h.from} → ` : ''}<strong>{STATUS_LABELS[h.to] ?? h.to}</strong>{h.reason ? ` · ${h.reason}` : ''}</li>
           ))}
         </ol></CardContent>
       </Card>
       <Card>
         <CardHeader><CardTitle>Activity</CardTitle></CardHeader>
-        <CardContent><ol className="space-y-1 text-sm text-slate-600">{d.history.map((h, i) => <li key={i}>{fmt(h.at)} — {h.action}</li>)}</ol></CardContent>
+        <CardContent><ol className="space-y-1 text-sm text-slate-600">{d.history.map((h, i) => <li key={i}>{fmt(h.at)}, {h.action}</li>)}</ol></CardContent>
       </Card>
       {closed && <p className="text-xs text-slate-500">This validation is closed.</p>}
     </div>

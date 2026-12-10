@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/export-formats.test.ts`.
+// Self-check. Run directly with `node netlify/lib/export-formats.test.ts`.
 import assert from 'node:assert/strict'
 import { getDocumentProxy, extractText } from 'unpdf'
 import { renderPdf, renderXlsx, type ExportDoc } from './export-formats.ts'
@@ -6,7 +6,7 @@ import { readZipEntries } from './evidence-content.ts'
 
 const rows = Array.from({ length: 120 }, (_, i) => [`R${i + 1}`, `A long description that needs wrapping across several lines in the PDF table cell ${i} ≥ 3 → ok`, i, i % 2 ? '=HYPERLINK("x")' : null])
 const doc: ExportDoc = {
-  title: 'CRAFT test export — Ministry ’s plan',
+  title: 'CRAFT test export: Ministry ’s plan',
   meta: [['Organisation', 'Acme & Sons <Ltd>'], ['Generated', '2026-10-15']],
   blocks: [{ kind: 'h2', text: 'Summary' }, { kind: 'p', text: 'Overall 72%.' }, { kind: 'table', table: { title: 'Items', columns: [{ header: 'ID', width: 0.6 }, { header: 'Description', width: 4 }, { header: 'Score', width: 0.6 }, { header: 'Formula?', width: 1 }], rows } }],
   footer: 'Not an assurance opinion.',

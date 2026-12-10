@@ -8,7 +8,7 @@ import { cleanSupportTypes } from '../../src/lib/supportTypes.js'
 import { forbidden, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/funder-programmes — a funding partner's grants, report types and funding streams, entered by its own staff
+// /api/funder-programmes. A funding partner's grants, report types and funding streams, entered by its own staff
 // (or the Super Admin), so the organisations it funds can pick them in Finance Triangulation.
 //   GET            -> { programmes } every funder with at least one grant and one report type (shown to any
 //                     signed-in organisation; the card that edits them says so)
@@ -92,7 +92,7 @@ const handleRequest = async (req: Request) => {
       const [firm] = await db.select().from(firms).where(and(eq(firms.id, firmId), eq(firms.kind, 'funding_partner')))
       if (!firm) return Response.json({ error: 'Funding partner not found' }, { status: 404 })
       if (caller.role !== 'super_admin' && !(await memberFirmIds(caller.email)).includes(firmId)) return forbidden()
-      // Optional { [grant name]: support type ids } — what kind of support each grant is.
+      // Optional { [grant name]: support type ids }. What kind of support each grant is.
       const typesByName = (b.grantTypes && typeof b.grantTypes === 'object' ? b.grantTypes : {}) as Record<string, unknown>
       const value = { grants: asItems(grants).map((g) => ({ ...g, types: cleanSupportTypes(typesByName[g.name]) })), reportTypes: asItems(reportTypes), streams: asItems(streams), updatedBy: caller.email, updatedAt: new Date() }
       await db.insert(funderProgrammes).values({ firmId, ...value }).onConflictDoUpdate({ target: funderProgrammes.firmId, set: value })

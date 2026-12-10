@@ -37,7 +37,7 @@ test('NPHI runs a SPAR self-assessment and sees the health-security overview', a
   await page.getByLabel('Reporting period').fill('2026')
   await page.getByRole('button', { name: 'New assessment' }).click()
   await page.getByRole('link', { name: 'SPAR' }).click()
-  await expect(page.getByRole('heading', { name: /IHR SPAR self-assessment \(WHO 2nd ed\.\) v1 — 2026/ })).toBeVisible()
+  await expect(page.getByRole('heading', { name: /IHR SPAR self-assessment \(WHO 2nd ed\.\) v1, 2026/ })).toBeVisible()
 
   await page.getByRole('button', { name: 'Scoring Wizard' }).click()
   await page.getByLabel('Level').first().selectOption('4')

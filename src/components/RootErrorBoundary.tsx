@@ -8,7 +8,7 @@ export function CrashFallback() {
     <div role="alert" className="flex min-h-screen items-center justify-center bg-slate-50 px-6 py-12">
       <div className="max-w-md rounded-xl border border-emerald-900/10 bg-white p-8 text-center shadow-sm">
         <h1 className="font-serif text-2xl font-bold text-emerald-950">Something went wrong</h1>
-        <p className="mt-3 text-sm text-slate-600">Something went wrong — the CRAFT team has been notified.</p>
+        <p className="mt-3 text-sm text-slate-600">Something went wrong. The CRAFT team has been notified.</p>
         <button
           type="button"
           onClick={() => window.location.reload()}

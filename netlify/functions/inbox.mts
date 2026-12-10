@@ -7,7 +7,7 @@ import { contactsOf } from '../lib/inbox-contacts.js'
 import { logger, monitored } from '../lib/logger.js'
 import { sendReminderEmail } from '../lib/reminder-email.js'
 
-// /api/inbox — the signed-in person's in-app inbox: copies of the notification emails CRAFT sent them,
+// /api/inbox. The signed-in person's in-app inbox: copies of the notification emails CRAFT sent them,
 // and messages from people they work with. Only ever scoped to the verified caller's own address.
 //   GET                         -> { messages (newest 100), unread }
 //   GET ?contacts=1             -> { contacts } the people the caller may message (see inbox-contacts.ts)

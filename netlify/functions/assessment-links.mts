@@ -6,7 +6,7 @@ import { canAccessOrg, forbidden, mfaRequired, resolveCaller, unauthorized } fro
 import { logger, monitored } from '../lib/logger.js'
 import { assessmentWithCraftOrg } from '../lib/nphi.js'
 
-// /api/assessment-links — which of the organisation's awards (grants) each of its assessments is for.
+// /api/assessment-links, which of the organisation's awards (grants) each of its assessments is for.
 // Assessments: 'craft-onc', 'wizard' (the 5-tier Assessment Wizard), 'cca:<assessment id>', and 'ws:<id>' for an
 // NPHI, JEE or SPAR assessment of an institute joined to this organisation (netlify/lib/nphi.ts).
 // The grant's funder sees the linked results on its awards (/api/awards/funder).

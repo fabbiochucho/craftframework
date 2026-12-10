@@ -21,7 +21,7 @@ async function api<T = any>(path: string, init?: { method?: string; json?: unkno
   return body as T
 }
 
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 type Row = { id: string; kind: CaseKind; kindLabel: string; status: string; statusLabel: string; organization: string | null; validator: string | null; overdue: boolean; decideBy: string | null; isAppeal: boolean; createdAt: string; me: null | { role: string; status: string }; decision: string | null }
 type Roster = { email: string; name: string; kind: RosterKind; note: string; active: boolean }
@@ -58,7 +58,7 @@ export function ReviewPanelPage() {
               <li key={c.id}>
                 <Link to="/panel/$id" params={{ id: c.id }} className="block rounded-xl border border-slate-200 bg-white p-3 hover:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500">
                   <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold text-slate-800">{c.kindLabel}{c.isAppeal ? ' — appeal' : ''}</p>
+                    <p className="font-semibold text-slate-800">{c.kindLabel}{c.isAppeal ? ', appeal' : ''}</p>
                     <Badge className={STATUS_STYLE[c.status] ?? ''}>{c.statusLabel}</Badge>
                     {c.overdue && <Badge className="bg-rose-100 text-rose-800">Past its 30-day target</Badge>}
                     {c.me && <Badge variant="outline" className="text-slate-600">You: {c.me.role}{c.me.status === 'invited' ? ' (invited)' : ''}</Badge>}
@@ -201,7 +201,7 @@ export function ReviewPanelCasePage({ id }: { id: string }) {
       <Link to="/panel" className="text-sm text-emerald-700 hover:underline">← Review Panel</Link>
       <Card>
         <CardHeader>
-          <div className="flex flex-wrap items-center gap-2"><h1 className="font-display text-2xl font-bold text-emerald-900">{d.kindLabel}{d.isAppeal ? ' — appeal' : ''}</h1><Badge className={STATUS_STYLE[d.status] ?? ''}>{d.statusLabel}</Badge>{d.overdue && <Badge className="bg-rose-100 text-rose-800">Past its 30-day target</Badge>}</div>
+          <div className="flex flex-wrap items-center gap-2"><h1 className="font-display text-2xl font-bold text-emerald-900">{d.kindLabel}{d.isAppeal ? ', appeal' : ''}</h1><Badge className={STATUS_STYLE[d.status] ?? ''}>{d.statusLabel}</Badge>{d.overdue && <Badge className="bg-rose-100 text-rose-800">Past its 30-day target</Badge>}</div>
           <p className="text-sm text-slate-500">{[d.organization, d.validator && `Validator: ${d.validator}`, d.validation?.verificationId, d.respondBy && `Responses by ${fmt(d.respondBy)}`, d.decideBy && `Decision by ${fmt(d.decideBy)}`].filter(Boolean).join(' · ')}</p>
         </CardHeader>
         <CardContent className="space-y-3 text-sm">
@@ -217,7 +217,7 @@ export function ReviewPanelCasePage({ id }: { id: string }) {
         <CardHeader><CardTitle>Panel</CardTitle></CardHeader>
         <CardContent className="space-y-2 text-sm">
           {!d.panel.length && <p className="text-slate-500">No panel yet.</p>}
-          <ul>{d.panel.map((m, i) => <li key={`${m.name}-${i}`}>{m.name}{m.email ? ` (${m.email})` : ''} — {m.role}, {m.status}{m.voted ? ', voted' : ''}</li>)}</ul>
+          <ul>{d.panel.map((m, i) => <li key={`${m.name}-${i}`}>{m.name}{m.email ? ` (${m.email})` : ''}, {m.role}, {m.status}{m.voted ? ', voted' : ''}</li>)}</ul>
           {d.can.compose && <Compose seats={d.seatsFree} onAdd={(email, role) => act('/members', 'POST', { email, role }, 'Invitation sent')} />}
           {d.can.compose && d.panel.filter((m) => m.status !== 'declined' && m.email).map((m) => <Button key={m.email} size="sm" variant="ghost" onClick={() => void act(`/members/${encodeURIComponent(m.email!)}`, 'DELETE', undefined, 'Invitation withdrawn')}>Withdraw {m.name}</Button>)}
           {d.can.respond && <Respond onAccept={() => void act('/respond', 'POST', { accept: true, declaration: NO_CONFLICT_DECLARATION }, 'You have accepted a seat on this panel')} onDecline={(reason) => void act('/respond', 'POST', { accept: false, reason }, 'You have declined')} />}
@@ -226,14 +226,14 @@ export function ReviewPanelCasePage({ id }: { id: string }) {
 
       {d.evidence && (
         <Card>
-          <CardHeader><CardTitle>The frozen review</CardTitle><p className="text-sm text-slate-500">Outcome {d.evidence.outcome}, validated rung {d.evidence.validatedRung ?? '—'}, self-assessed rung {d.evidence.selfRung ?? '—'}. SHA-256 {d.evidence.sha256?.slice(0, 16)}…</p></CardHeader>
+          <CardHeader><CardTitle>The frozen review</CardTitle><p className="text-sm text-slate-500">Outcome {d.evidence.outcome}, validated rung {d.evidence.validatedRung ?? '–'}, self-assessed rung {d.evidence.selfRung ?? '–'}. SHA-256 {d.evidence.sha256?.slice(0, 16)}…</p></CardHeader>
           <CardContent className="overflow-x-auto">
             {d.evidence.qualifications.length > 0 && <ul className="mb-2 list-disc pl-5 text-sm">{d.evidence.qualifications.map((q) => <li key={q.text}>{q.text}</li>)}</ul>}
             <table className="w-full text-left text-sm">
               <thead><tr className="text-xs uppercase text-slate-500"><th className="py-1 pr-3">Indicator</th><th className="pr-3">Self</th><th className="pr-3">Validator</th><th className="pr-3">Final</th><th className="pr-3">Evidence</th><th>Comment / response</th></tr></thead>
               <tbody>
                 {d.evidence.indicators.map((i) => (
-                  <tr key={i.id} className="border-t border-slate-100 align-top"><td className="py-1 pr-3 font-mono text-xs">{i.id}</td><td className="pr-3">{i.self ?? '—'}</td><td className="pr-3">{i.validator ?? '—'}</td><td className="pr-3">{i.final ?? '—'}</td><td className="pr-3">{i.sufficiency ?? '—'}</td><td className="text-slate-600">{i.comment}{i.orgResponse ? <><br /><span className="text-slate-500">Organisation: {i.orgResponse}</span></> : null}</td></tr>
+                  <tr key={i.id} className="border-t border-slate-100 align-top"><td className="py-1 pr-3 font-mono text-xs">{i.id}</td><td className="pr-3">{i.self ?? '–'}</td><td className="pr-3">{i.validator ?? '–'}</td><td className="pr-3">{i.final ?? '–'}</td><td className="pr-3">{i.sufficiency ?? '–'}</td><td className="text-slate-600">{i.comment}{i.orgResponse ? <><br /><span className="text-slate-500">Organisation: {i.orgResponse}</span></> : null}</td></tr>
                 ))}
               </tbody>
             </table>

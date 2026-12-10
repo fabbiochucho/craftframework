@@ -4,7 +4,7 @@ import { accessGrants } from '../../db/schema.js'
 import { resolveCaller, canAccessOrg, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/issue-access-grant — issues a TIME-BOUND, READ-ONLY specialized ecosystem
+// /api/issue-access-grant. Issues a TIME-BOUND, READ-ONLY specialized ecosystem
 // grant (Feature 5) to a regulator / auditor / institutional investor, and closes
 // the loop the edge auth relies on:
 //

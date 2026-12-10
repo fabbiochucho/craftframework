@@ -130,7 +130,7 @@ export function NhocatReading({ scores }: { scores: Record<string, number> }) {
             {rows.map((r) => (
               <tr key={r.domain} className="border-t border-slate-100">
                 <td className="py-1.5 pr-3 text-slate-800">{r.label}</td>
-                <td className="pr-3 tabular-nums text-slate-700">{r.score == null ? '—' : r.score.toFixed(2)}</td>
+                <td className="pr-3 tabular-nums text-slate-700">{r.score == null ? '–' : r.score.toFixed(2)}</td>
                 <td>{r.score == null ? <span className="text-xs text-slate-400">Not answered</span> : <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${LEVEL_STYLE[maturityLevel(r.score)]}`}>{maturityLevel(r.score)}</span>}</td>
               </tr>
             ))}

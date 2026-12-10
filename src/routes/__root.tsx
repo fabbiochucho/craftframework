@@ -13,7 +13,7 @@ import { RootErrorBoundary } from '../components/RootErrorBoundary'
 import '../styles.css'
 // Self-hosted fonts: loading them from fonts.googleapis.com sends every
 // visitor's IP to Google before consent, which German (Munich, 2022) and other
-// EU courts have held violates GDPR — a real exposure given CRAFT's EU-facing
+// EU courts have held violates GDPR. A real exposure given CRAFT's EU-facing
 // disclosures (CSRD, DORA) users.
 import '@fontsource/inter/300.css'
 import '@fontsource/inter/400.css'
