@@ -122,7 +122,7 @@ const handleRequest = async (req: Request) => {
       if (!(await canAccessOrg(caller, orgId))) {
         // An independent assessor (read-only grant) may record only the independent score and its note, as themselves.
         if (!(await isIndependentAssessorOf(caller, orgId))) return forbidden()
-        if (!assessorWrite || ['score', 'negotiatedScore', 'notes', 'evidenceUrl', 'evidenceName'].some(has)) {
+        if (!assessorWrite || body.clear === true || ['score', 'negotiatedScore', 'notes', 'evidenceUrl', 'evidenceName'].some(has)) {
           return Response.json({ error: 'An independent assessor can record only the independent score' }, { status: 403 })
         }
         body.updatedBy = caller.email
@@ -132,6 +132,9 @@ const handleRequest = async (req: Request) => {
 
       const set: Record<string, unknown> = { updatedBy, updatedAt: now }
       if (has('score')) { set.score = Number(body.score) || 0; set.selfAt = new Date() }
+      // Withdraw the organisation's own answer: the question counts as unanswered again.
+      const clear = body.clear === true
+      if (clear) { set.score = 0; set.selfAt = null }
       if (has('assessorScore')) set.assessorScore = num(body.assessorScore)
       // '' clears the note. The assessment date is the day given, else today.
       if (body.assessorNote !== undefined) set.assessorNote = body.assessorNote ? String(body.assessorNote).trim() : null
@@ -148,8 +151,8 @@ const handleRequest = async (req: Request) => {
         .values({
           orgId,
           questionId,
-          score: Number(body.score) || 0,
-          selfAt: has('score') ? new Date() : null,
+          score: clear ? 0 : Number(body.score) || 0,
+          selfAt: has('score') && !clear ? new Date() : null,
           assessorScore: has('assessorScore') ? num(body.assessorScore) : null,
           assessorNote: body.assessorNote ? String(body.assessorNote).trim() : null,
           assessorAt,

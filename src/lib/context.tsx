@@ -179,6 +179,8 @@ interface WorkspaceContextType {
 interface ScoresContextType {
   scores: Record<string, Record<string, number>>
   updateScore: (orgId: string, qId: string, score: number) => void
+  /** Withdraw the organisation's own answer to a question, so it counts as unanswered again. */
+  clearScore: (orgId: string, qId: string) => void
   getScore: (orgId: string, qId: string) => number
   bulkImportScores: (orgId: string, imported: Record<string, number>) => void
   assessorScores: Record<string, Record<string, number>>
@@ -725,6 +727,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           [orgId]: { ...(prev[orgId] || {}), [qId]: currentUser.email },
         }))
         appendAudit(currentUser.email, 'Updated maturity score', `${qId} → ${score}`, 'Assessment')
+      }
+    },
+    [appendAudit, currentUser],
+  )
+
+  const clearScore = useCallback(
+    (orgId: string, qId: string) => {
+      if (readOnlyRef.current) return
+      setScores(prev => {
+        const { [qId]: _gone, ...rest } = prev[orgId] || {}
+        return { ...prev, [orgId]: rest }
+      })
+      if (currentUser && !currentUser.isDemo) {
+        // Same key as updateScore, so a pending score write for this question is replaced, not sent after the clear.
+        const draftKey = `score:${orgId}:${qId}`
+        void offlineDB.deleteDraft(draftKey)
+        void queueAndSync({ kind: 'assessment:score', endpoint: '/api/responses', method: 'POST', body: { orgId, questionId: qId, clear: true }, dedupeKey: draftKey })
+        appendAudit(currentUser.email, 'Cleared answer', qId, 'Assessment')
       }
     },
     [appendAudit, currentUser],
@@ -1293,11 +1313,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const scoresValue = useMemo<ScoresContextType>(
     () => ({
-      scores, updateScore, getScore, bulkImportScores,
+      scores, updateScore, clearScore, getScore, bulkImportScores,
       assessorScores, updateAssessorScore, getAssessorScore, scoreAttribution,
       implementationEvidence, refreshScores,
     }),
-    [scores, updateScore, getScore, bulkImportScores, assessorScores, updateAssessorScore, getAssessorScore, scoreAttribution, implementationEvidence, refreshScores],
+    [scores, updateScore, clearScore, getScore, bulkImportScores, assessorScores, updateAssessorScore, getAssessorScore, scoreAttribution, implementationEvidence, refreshScores],
   )
 
   const questionsValue = useMemo<QuestionsContextType>(() => ({ questions, bankStatus }), [questions, bankStatus])

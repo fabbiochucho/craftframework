@@ -23,7 +23,7 @@ export function AssessmentPage() {
   const { currentUser } = useAuthCtx()
   const { currentOrg, readOnly } = useWorkspace()
   const {
-    scores, assessorScores, getScore, updateScore,
+    scores, assessorScores, getScore, updateScore, clearScore,
     getAssessorScore, updateAssessorScore, scoreAttribution,
   } = useScoresCtx()
   const { activeLenses, lensSaveStatus, mandateSaveStatus } = useLensCtx()
@@ -46,6 +46,12 @@ export function AssessmentPage() {
     const next = { ...stmts, [id]: r }
     setStmts(next)
     writeScore(orgId, qId, gatedScore(qId, levels, next))
+  }
+  // Withdraw an answer: the question counts as unanswered again, and its statement ticks are reset.
+  const clearAnswer = (qId: string) => {
+    const kept = Object.fromEntries(Object.entries(stmts).filter(([id]) => !id.startsWith(`${qId}.L`)))
+    if (Object.keys(kept).length !== Object.keys(stmts).length) setStmts(kept)
+    clearScore(orgId, qId)
   }
 
   // Only questions in the active scope (Core Foundation + active lenses) AND
@@ -301,6 +307,12 @@ export function AssessmentPage() {
                   </p>
                 )}
               </div>
+              )}
+
+              {!isIndependent && !readOnly && q.id in given && (
+                <button type="button" onClick={() => clearAnswer(q.id)} className="mt-2 text-xs font-medium text-slate-600 underline hover:text-slate-900">
+                  Clear this answer
+                </button>
               )}
 
               {/* 7-point evidence matrix */}
