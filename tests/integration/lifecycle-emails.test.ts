@@ -442,7 +442,7 @@ describe('lifecycle emails', () => {
       await rows(`INSERT INTO lifecycle_emails(id,idempotency_key,user_id,email,org_id,kind,occurrence,variant,outcome,sent_at,clicked_at) VALUES('e1','lifecycle-u_amina-feedback_1m-1','u_amina','amina@amina.example','self_amina','feedback_1m',1,'active','accepted',$1,$1),
         ('e2','lifecycle-u_amina-nudge_2w-1','u_amina','amina@amina.example','self_amina','nudge_2w',1,'default','accepted',$2,NULL)`, [iso(sentOn), iso(daysAgo(20))])
       await rows(`INSERT INTO daily_active(day, email) VALUES($1,'amina@amina.example')`, [iso(new Date(sentOn.getTime() + 2 * DAY)).slice(0, 10)])
-      await call(publicApi, null, 'PUT', `/api/lifecycle/survey?t=${surveyToken(SECRET, 'amina@amina.example', 'feedback_1m', 'e1', sentOn)}`, { nps: 10, ease: 5, usedMost: [], improve: '', wantsCall: false, callTimes: '' })
+      await call(publicApi, null, 'PUT', `/api/lifecycle/survey?t=${surveyToken(SECRET, 'amina@amina.example', 'feedback_1m', 'e1', new Date())}`, { nps: 10, ease: 5, usedMost: [], improve: '', wantsCall: false, callTimes: '' })
       await rows(`UPDATE survey_responses SET lifecycle_email_id='e1'`)
       const s = (await call(adminApi, SUPER, 'GET', '/api/admin-lifecycle')).body
       assert.deepEqual(s.survey, { emailsWithSurvey: 1, responses: 1, responseRatePct: 100 })

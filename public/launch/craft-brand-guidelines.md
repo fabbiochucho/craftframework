@@ -30,5 +30,5 @@
 
 ## Voice
 Plain, confident, evidence-first. Talk about what institutions *do*, not what their manuals say. Avoid hype;
-back claims with the framework's numbers (5 tiers, 20 domains, 0–5 maturity, 24-month plans).
+back claims with the framework's numbers (5 tiers, 20 domains, 0–5 maturity, time-bound plans).
 Always include the URL **craftframework.becomechange.institute**.
