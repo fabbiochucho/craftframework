@@ -53,7 +53,7 @@ const TABS = [
 const fmtDate = (iso: string | null | undefined) => (iso ? new Date(iso).toISOString().slice(0, 10) : '–')
 const hours = (h: number | null) => (h === null ? '–' : h < 48 ? `${Math.round(h * 10) / 10} h` : `${Math.round(h / 24 * 10) / 10} days`)
 const OUTCOME_TEXT: Record<string, string> = {
-  accepted: 'Sent', failed: 'Delivery failed — can be retried', not_configured: 'Email is not configured on this deployment', refused: 'Not sent',
+  accepted: 'Sent', failed: 'Delivery failed, can be retried', not_configured: 'Email is not configured on this deployment', refused: 'Not sent',
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {

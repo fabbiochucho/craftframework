@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT v4.0 — Background sync engine
+// CRAFT v4.0: Background sync engine
 // ----------------------------------------------------------------------------
 // Drains the IndexedDB write-ahead queue (offlineDB) to the server whenever a
 // connection is available, without ever blocking the UI. All writes have
@@ -7,9 +7,9 @@
 // the only thing that talks to the network for them.
 //
 // Guarantees:
-//   • Non-blocking — runs off the `online` event and an explicit kick; UI never
+//   • Non-blocking. Runs off the `online` event and an explicit kick; UI never
 //     awaits it.
-//   • At-least-once, confirmed-delete — a queued mutation is removed ONLY after
+//   • At-least-once, confirmed-delete. A queued mutation is removed ONLY after
 //     the server returns a 2xx. A failure leaves it in the queue for the next
 //     pass, with the attempt count and last error recorded.
 //   • Files use the presigned-URL flow: mint a scoped upload target from the
@@ -220,7 +220,7 @@ export class SyncEngine {
       }
       await this.recordMutationFailure(mutation, `${res.status} ${res.statusText}`)
     } catch (err) {
-      // Network blip — keep it queued for the next pass.
+      // Network blip. Keep it queued for the next pass.
       if (ownsRecord(mutation)) await this.recordMutationFailure(mutation, err instanceof Error ? err.message : String(err))
     }
   }
@@ -336,7 +336,7 @@ function validateTenant(tenantId: string, payload: unknown): void {
         this.permanent = status >= 400 && status < 500 && ![401, 408, 429].includes(status)
       }
     }
-// Singleton — one queue drainer per tab.
+// Singleton. One queue drainer per tab.
 export const syncEngine = new SyncEngine()
 
 // Convenience for local-first write paths: enqueue a mutation and immediately

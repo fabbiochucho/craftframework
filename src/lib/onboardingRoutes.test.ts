@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/onboardingRoutes.test.ts`.
+// Self-check. Run directly with `node src/lib/onboardingRoutes.test.ts`.
 import assert from 'node:assert/strict'
 import { skipsOnboarding } from './onboardingRoutes.ts'
 

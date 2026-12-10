@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/mfa.test.ts`.
+// Self-check. Run directly with `node netlify/lib/mfa.test.ts`.
 import assert from 'node:assert/strict'
 import { base32Decode, base32Encode, generateRecoveryCodes, generateSecret, hashRecoveryCode, mfaSessionKey, otpauthUri, signMfaSession, totp, verifyMfaSession, verifyTotp } from './mfa.ts'
 

@@ -6,7 +6,7 @@ import { sendEvidenceRequestReminders } from '../lib/evidence-requests.js'
 import { notifyRuleChanges } from '../lib/rule-changes.js'
 
 // ============================================================================
-// Validator system PR 5 — daily reminders (spec: "Emails to organisation and validator 30 and 7 days
+// Validator system PR 5. Daily reminders (spec: "Emails to organisation and validator 30 and 7 days
 // before each point and before expiry"). Mirrors compliance-alerts.mts: with no RESEND_API_KEY it logs
 // instead of sending, and a reminder is recorded only once the provider accepted it, so it is retried
 // the next day and never sent twice. Also runs the engagement expiry sweep.

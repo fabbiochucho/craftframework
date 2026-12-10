@@ -132,7 +132,7 @@ export function scorecardLines(cap: Capacity, value: ReturnType<typeof valueSumm
     : (() => {
       const top = [...(cap.bands ?? [])].sort((a, b) => b.count - a.count)[0]
       const gaps = topGaps(cap, 2).map((g) => g.name).join(' and ')
-      return `Capacity: most members are ${top?.label ?? '—'} on the ${m.title}; weakest areas: ${gaps || '—'}.`
+      return `Capacity: most members are ${top?.label ?? '–'} on the ${m.title}; weakest areas: ${gaps || '–'}.`
     })()
   const best = value.suppressed ? null : [...(value.services ?? [])].filter((s) => s.usedBy > 0).sort((a, b) => (b.helpfulPct ?? 0) - (a.helpfulPct ?? 0))[0]
   const valueLine = value.suppressed ? `Value added: fewer than ${MIN_GROUP} members answered the value survey.`

@@ -5,7 +5,7 @@ import { ALLOWED_EXTENSIONS, UPLOAD_WINDOW_SECONDS, extensionOf } from '../lib/u
 import { logger, monitored } from '../lib/logger.js'
 
 // ============================================================================
-// CRAFT v4.0 — Presigned upload URL generator (Data Room evidence)
+// CRAFT v4.0: Presigned upload URL generator (Data Room evidence)
 // ----------------------------------------------------------------------------
 // The Universal Data Room uploads evidence directly from the browser. The client
 // first calls this endpoint to obtain a short-lived, scoped upload target; it
@@ -57,7 +57,7 @@ const handleRequest = async (req: Request, context: Context) => {
   if (!(await canAccessOrg(caller, orgId))) return forbidden()
   const category = slug(body.category || 'general')
   const stamp = Date.now()
-  // A random component makes the key unguessable — without it, a key is just
+  // A random component makes the key unguessable, without it, a key is just
   // org+category+timestamp+filename, enumerable by anyone who knows roughly
   // when a file was uploaded.
   const nonce = crypto.randomUUID().replace(/-/g, '').slice(0, 16)

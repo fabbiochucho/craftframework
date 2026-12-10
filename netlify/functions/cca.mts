@@ -13,7 +13,7 @@ import { isIndependentAssessorOf } from '../lib/independent-assessor.js'
 import { CCA_MODULE_IDS, contentProblems, isAwardModule, isGovernmentModule, placeLabel } from '../../src/lib/cca/modules.js'
 import { consensusGaps, COST_LINES, dashboard, domainScore, effectiveNotAssessed, improvementPlan, planReview, previousAssessment, unexplainedMisses, type CcaModule } from '../../src/lib/cca/engine.js'
 
-// /api/cca — CRAFT Capacity Assessment.
+// /api/cca: CRAFT Capacity Assessment.
 //   GET    modules                    signed-in: the module content (private, from blob store cca-private)
 //   GET    ?orgId=                    organisation members (read): its assessments
 //   POST   { orgId, module, year, awardRef? }          (write) start an assessment

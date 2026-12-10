@@ -4,7 +4,7 @@ import { getStore } from '@netlify/blobs'
 import { logger } from './logger.js'
 import { TRANSLATION_STORE, reviewedKey, textHash } from './translation-keys.js'
 
-// /api/translate — runtime UI translation for every page that isn't covered by
+// /api/translate. Runtime UI translation for every page that isn't covered by
 // the hand-written dictionaries in src/lib/i18n.tsx. The client sends batches of
 // English UI strings; each is translated once through Netlify AI Gateway and the
 // result is cached permanently in Netlify Blobs, so every later visitor in that
@@ -13,7 +13,7 @@ import { TRANSLATION_STORE, reviewedKey, textHash } from './translation-keys.js'
 export const LANGS: Record<string, string> = {
   fr: 'French (formal "vous" register, as used in francophone Africa and France)',
   es: 'Spanish (neutral international Spanish, formal "usted" register)',
-  pt: 'European / African Portuguese (as used in Portugal, Angola and Mozambique — NOT Brazilian: use "registo", "contacto", "separador", "ecrã", "utilizador", "equipa", "ficheiro", "iniciar sessão")',
+  pt: 'European / African Portuguese (as used in Portugal, Angola and Mozambique, NOT Brazilian: use "registo", "contacto", "separador", "ecrã", "utilizador", "equipa", "ficheiro", "iniciar sessão")',
   sw: 'Swahili (standard Kiswahili sanifu as used in Kenya and Tanzania)',
   ar: 'Modern Standard Arabic',
   ha: 'Hausa (standard Kano Hausa in Latin script (boko), with the hooked letters ɓ ɗ ƙ ƴ and the apostrophe y, formal register)',

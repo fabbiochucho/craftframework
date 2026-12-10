@@ -6,7 +6,7 @@ import { ensureQuestionsSeeded, rowToQuestion } from '../../src/lib/dbSeed.js'
 import { logger, monitored } from '../lib/logger.js'
 import { mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 
-// GET /api/questions — the full assessment question bank, for signed-in users only (the text is private;
+// GET /api/questions. The full assessment question bank, for signed-in users only (the text is private;
 // the public code and the demo use the structure-only index plus a sample). Lazily seeds a fresh database
 // from the private bank on first call.
 const handleRequest = async (req: Request) => {

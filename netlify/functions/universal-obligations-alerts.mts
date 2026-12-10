@@ -2,10 +2,10 @@ import type { Config } from '@netlify/functions'
 import { logger, monitored } from '../lib/logger.js'
 
 // ============================================================================
-// CRAFT v4.0 — Global Regulatory Obligations cron (Feature 7)
+// CRAFT v4.0: Global Regulatory Obligations cron (Feature 7)
 // ----------------------------------------------------------------------------
 // Runs daily. Tracks high-stakes GLOBAL statutory & regulatory deadlines from a
-// hardcoded catalog (empirical fidelity — exact instruments and cadences) and
+// hardcoded catalog (empirical fidelity; exact instruments and cadences) and
 // fans out 90-day / 30-day / Overdue reminders to the Chief Compliance Officer
 // (CCO) and CFO via Resend.
 //
@@ -34,27 +34,27 @@ interface RegulatoryObligation {
 
 // --- The global regulatory calendar (illustrative anchor dates) --------------
 const REGULATORY_CALENDAR: RegulatoryObligation[] = [
-  // Nigeria — CBN / SEC / FRCN
+  // Nigeria: CBN / SEC / FRCN
   { code: 'CBN-MPR', authority: 'CBN', title: 'Monthly prudential returns', citation: 'CBN Prudential Guidelines', cadence: 'monthly', anchor: { day: 10 } },
   { code: 'CBN-QPR', authority: 'CBN', title: 'Quarterly prudential returns', citation: 'CBN Prudential Guidelines', cadence: 'quarterly', anchor: { day: 15 } },
   { code: 'FRCN-LEVY', authority: 'FRCN', title: 'Annual FRCN dues / levy', citation: 'FRC of Nigeria Act 2011', cadence: 'annual', anchor: { month: 6, day: 30 } },
   { code: 'NG-AUDIT-ROT', authority: 'FRCN', title: 'Statutory audit firm rotation review (10-year max)', citation: 'NCCG 2018 §Audit', cadence: 'annual', anchor: { month: 12, day: 31 }, note: 'External audit firm tenure must not exceed 10 years.' },
   { code: 'SEC-NG-FILING', authority: 'SEC Nigeria', title: 'Annual issuer disclosure filing', citation: 'ISA 2007', cadence: 'annual', anchor: { month: 3, day: 31 } },
 
-  // United States — SOX / SEC
+  // United States: SOX / SEC
   { code: 'US-SOX-CERT', authority: 'SEC', title: 'SOX §302/§404 certification (10-K)', citation: 'Sarbanes-Oxley Act 2002', cadence: 'annual', anchor: { month: 3, day: 1 } },
 
-  // European Union — CSRD / DORA / Basel
+  // European Union: CSRD / DORA / Basel
   { code: 'EU-CSRD', authority: 'European Commission', title: 'CSRD / ESRS sustainability report', citation: 'Directive (EU) 2022/2464', cadence: 'annual', anchor: { month: 4, day: 30 } },
   { code: 'EU-BASEL-REP', authority: 'EBA', title: 'Basel III COREP/FINREP reporting', citation: 'CRR / Basel III', cadence: 'quarterly', anchor: { day: 12 } },
 
-  // GCC — Zakat
+  // GCC: Zakat
   { code: 'GCC-ZAKAT', authority: 'ZATCA', title: 'Zakat calculation & remittance', citation: 'GCC Zakat regulations', cadence: 'annual', anchor: { month: 4, day: 30 } },
 
-  // OHADA — annual filings
+  // OHADA. Annual filings
   { code: 'OHADA-FILING', authority: 'OHADA', title: 'OHADA annual financial statement filing', citation: 'AUDCIF SYSCOHADA', cadence: 'annual', anchor: { month: 7, day: 31 } },
 
-  // Data protection — 72h breach windows (event-driven, informational)
+  // Data protection, 72h breach windows (event-driven, informational)
   { code: 'GDPR-BREACH', authority: 'EDPB / NDPC', title: 'Personal-data breach reporting window', citation: 'GDPR Art.33 / NDPA 2023', cadence: 'event-driven', note: '72-hour breach-notification window once an incident is detected.' },
 ]
 
@@ -94,7 +94,7 @@ function nextOccurrence(ob: RegulatoryObligation, today: Date): string | null {
     if (cand.getTime() < new Date(y, m, d).getTime()) cand = new Date(y, m + 1, ob.anchor.day)
     return toISO(cand)
   }
-  return null // event-driven — no fixed date
+  return null // event-driven, no fixed date
 }
 
 async function sendResendEmail(ob: RegulatoryObligation, dueISO: string, tier: Tier): Promise<'accepted' | 'failed' | 'not_configured'> {
@@ -103,10 +103,10 @@ async function sendResendEmail(ob: RegulatoryObligation, dueISO: string, tier: T
   const cco = process.env.CCO_EMAIL || 'compliance@becomechange.institute'
   const cfo = process.env.CFO_EMAIL || 'finance@becomechange.institute'
   const subjectTier = tier === 'overdue' ? 'OVERDUE' : tier === '30-day' ? 'Urgent (30 days)' : 'Upcoming (90 days)'
-  const subject = `[${subjectTier}] ${ob.authority} — ${ob.title} due ${dueISO}`
+  const subject = `[${subjectTier}] ${ob.authority}, ${ob.title} due ${dueISO}`
 
   if (!apiKey || !from || /@resend\.dev\b/i.test(from)) {
-    console.log(`[universal-obligations-alerts] would email ${cco}, ${cfo} — ${subject}`)
+    console.log(`[universal-obligations-alerts] would email ${cco}, ${cfo}, ${subject}`)
     return 'not_configured'
   }
 

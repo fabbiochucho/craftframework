@@ -39,7 +39,7 @@ export function EsgKpiPanel() {
                   <div key={k.id} className="rounded border border-slate-200 p-3">
                     <div className="flex flex-wrap items-baseline justify-between gap-2">
                       <p className="font-medium text-slate-900">{k.name}</p>
-                      <p className="font-mono text-emerald-800">{v === null ? '—' : `${v} ${k.id === 'ltifr' ? `per ${(inputs.ltifrBasis ?? 1_000_000).toLocaleString('en')} hours` : k.unit}`}</p>
+                      <p className="font-mono text-emerald-800">{v === null ? '–' : `${v} ${k.id === 'ltifr' ? `per ${(inputs.ltifrBasis ?? 1_000_000).toLocaleString('en')} hours` : k.unit}`}</p>
                     </div>
                     <p className="text-xs text-slate-500">{k.formula}</p>
                     <div className="mt-2 grid gap-2 sm:grid-cols-3">

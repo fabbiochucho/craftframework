@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/esgKpis.test.ts` — ESG KPI calculator.
+// Self-check: `node src/lib/esgKpis.test.ts`: ESG KPI calculator.
 import assert from 'node:assert/strict'
 import { ESG_KPIS, computeKpi, computeAll, esgKpiNarrativeBlocks, type KpiInputs } from './esgKpis.ts'
 

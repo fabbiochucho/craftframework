@@ -6,7 +6,7 @@ import { auditLogs, lawApprovals } from '../../db/schema.js'
 import { forbidden, isSuperAdmin, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/law-approvals — which jurisdictions' law entries a Super Admin has approved for organisation reports.
+// /api/law-approvals, which jurisdictions' law entries a Super Admin has approved for organisation reports.
 //   GET                          any signed-in user: the approved jurisdictions
 //   POST    { jurisdiction, registerVersion }   Super Admin (MFA): approve a jurisdiction
 //   DELETE  /api/law-approvals/:jurisdiction    Super Admin (MFA): revoke an approval

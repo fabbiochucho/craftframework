@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/plan-graph.test.ts`.
+// Self-check. Run directly with `node src/lib/plan-graph.test.ts`.
 import assert from 'node:assert/strict'
 import { analysePlan, findCycle, layers, type PlanTask } from './plan-graph.ts'
 

@@ -8,7 +8,7 @@ import { independentAssessorOf, isIndependentAssessorOf } from '../lib/independe
 import { logger, monitored } from '../lib/logger.js'
 import { archiveAssessment } from '../lib/assessment-archive.js'
 
-// /api/responses — per-organization assessment scores. The canonical store for
+// /api/responses. Per-organization assessment scores. The canonical store for
 // what used to be the in-memory `scores: Record<orgId, Record<qId, number>>`.
 // Every branch first resolves the caller from the verified Identity session and
 // scopes the request to org ids that caller is actually allowed to touch, so the
@@ -47,7 +47,7 @@ const handleRequest = async (req: Request) => {
     if (req.method === 'GET') {
       const params = new URL(req.url).searchParams
       const orgId = params.get('orgId')
-      // Batch read — a Portfolio Reviewer loads scores for every institution in
+      // Batch read. A Portfolio Reviewer loads scores for every institution in
       // their portfolio in a single round-trip. Returns { scoresByOrg }, gated so
       // a reviewer only ever sees orgs they hold live access to. Authorization is
       // keyed off the VERIFIED caller, not a client-supplied `requester`.
@@ -95,7 +95,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ orgId, scores, details, assessor, assessedOn })
     }
 
-    // POST — upsert a single response. The self-score plus any Trust Delta
+    // POST. Upsert a single response. The self-score plus any Trust Delta
     // detail fields may be supplied; only the keys present in the body are
     // written, so a facilitated debrief can record a negotiated score and
     // consensus note without clobbering the original self-score (and vice versa).
@@ -170,7 +170,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ ok: true, savedAt: now.toISOString() })
     }
 
-    // PUT — bulk upsert (the Bulk Import and the offline Excel workbook).
+    // PUT. Bulk upsert (the Bulk Import and the offline Excel workbook).
     // body: { orgId, scores?: { qId: 0-5 }, notes?: { qId: text },                       the organisation's own answers
     //         assessor?: { scores?: { qId: 0-5 }, notes?: { qId: text }, assessedOn? } } the independent assessment
     // Own answers need write access to the organisation; the independent block needs the organisation's independent

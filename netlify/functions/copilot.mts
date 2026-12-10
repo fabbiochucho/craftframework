@@ -11,7 +11,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { sendTelegram } from '../lib/telegram.js'
 import { retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../src/lib/copilot.js'
 
-// /api/copilot — the Gap-to-Action Copilot (src/lib/copilot.ts).
+// /api/copilot. The Gap-to-Action Copilot (src/lib/copilot.ts).
 //   POST /draft                      an organisation asks for a starting point for a low-scoring domain
 //   GET  /requests?orgId=            the organisation's drafts and expert answers
 //   Curators (the super admin and COPILOT_CURATORS, comma-separated emails), who also answer as experts:

@@ -17,7 +17,7 @@ import {
   mayDeliberate, NO_CONFLICT_DECLARATION, panelSeated, ROSTER_KINDS, seatsFree, VALIDATION_OUTCOMES, VALIDATOR_OUTCOMES, type CaseKind, type Decision, type RaisedSide,
 } from '../../src/lib/reviewPanel.js'
 
-// /api/review-panel — the Independent Review Panel (validator system PR 7b). Disputes and complaints only.
+// /api/review-panel. The Independent Review Panel (validator system PR 7b). Disputes and complaints only.
 //
 //   GET    /roster                          programme team: the volunteer roster
 //   POST   /roster                          programme team: add or re-activate {email, name, kind, note?}

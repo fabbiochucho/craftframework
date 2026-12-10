@@ -50,7 +50,7 @@ export function ExcelImport({ orgId, onImported }: { orgId: string; onImported?:
 
   function handleFile(file: File) {
     setError('')
-    // Only .csv is actually parsed (see parseCsv below) — there's no .xlsx parser bundled,
+    // Only .csv is actually parsed (see parseCsv below). There's no .xlsx parser bundled,
     // and the downloadable template is a .csv file anyway, so don't accept a format we can't
     // really read.
     const okExt = /\.csv$/i.test(file.name)
@@ -65,7 +65,7 @@ export function ExcelImport({ orgId, onImported }: { orgId: string; onImported?:
       return
     }
     setState('scanning')
-    // No real AV/sanitization pass runs here — this delay is just UI pacing, not a security
+    // No real AV/sanitization pass runs here. This delay is just UI pacing, not a security
     // control. Don't claim scanning/sanitizing in the copy shown during or after this step.
     setTimeout(() => {
       const reader = new FileReader()

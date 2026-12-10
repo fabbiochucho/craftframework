@@ -25,7 +25,7 @@ import {
 } from '../../src/lib/validatorTraining.js'
 import { HEARTBEAT_SECONDS, WATCHED_PCT, creditProgress, watchedPct } from '../../src/lib/videoWatch.js'
 
-// /api/training — the validator training and accreditation programme (spec PR 4).
+// /api/training. The validator training and accreditation programme (spec PR 4).
 // Signed-in only. Learners work through eight modules (Watch → Try → Decide → Check →
 // Reflect), then sit the three-part assessment. Accreditation is granted ONLY by
 // passing all three parts (netlify/lib/training.ts maybeAccredit) and renewed

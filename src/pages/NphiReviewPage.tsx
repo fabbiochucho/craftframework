@@ -18,7 +18,7 @@ type Detail = {
 }
 type Draft = { score: string; na: boolean; note: string }
 
-const pct = (v: number | null) => (v === null ? '—' : `${v}%`)
+const pct = (v: number | null) => (v === null ? '–' : `${v}%`)
 
 export function NphiReviewPage({ id }: { id?: number }) {
   const [d, setD] = useState<Detail | null>(null)

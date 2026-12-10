@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/questionBank.test.ts` — the question bank text is private; the public code holds only
+// Self-check: `node src/lib/questionBank.test.ts`. The question bank text is private; the public code holds only
 // each question's structure plus a demo sample, and signed-in users load the full bank from the server.
 import assert from 'node:assert/strict'
 import { QUESTION_INDEX, DEMO_SAMPLE_IDS } from './questionIndex.ts'

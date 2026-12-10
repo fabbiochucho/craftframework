@@ -14,7 +14,7 @@ const CHECK_STYLE: Record<string, [string, string]> = {
   not_checked: ['bg-slate-100 text-slate-600', 'type not recognised'],
 }
 function ContentBadge({ check }: { check?: { status: string; source?: string; passwordProtected?: boolean } | null }) {
-  if (!check) return <span className="text-slate-400">—</span>
+  if (!check) return <span className="text-slate-400">–</span>
   if (check.passwordProtected) return <Badge className="bg-amber-100 text-amber-900">Password-protected</Badge>
   const [cls, label] = CHECK_STYLE[check.status] ?? CHECK_STYLE.not_checked
   return <Badge className={cls}>{label}{check.source === 'browser-ocr' ? ' (OCR)' : ''}</Badge>
@@ -56,7 +56,7 @@ export function EvidencePage({ workspaceId }: { workspaceId: string }) {
       {expiring.length > 0 && <p className="rounded bg-yellow-100 p-3 text-sm text-yellow-800">{expiring.length} document(s) expire within 30 days.</p>}
       <div onDragOver={e => e.preventDefault()} onDrop={e => { e.preventDefault(); const f = e.dataTransfer.files[0]; if (f) void upload(f) }}
         className="flex flex-wrap items-end gap-3 rounded-xl border-2 border-dashed border-slate-300 bg-white p-4">
-        <p className="text-sm text-slate-500">Drag a file here (PDF, DOCX, XLSX, image, ZIP — max 10 MB) or</p>
+        <p className="text-sm text-slate-500">Drag a file here (PDF, DOCX, XLSX, image, ZIP; max 10 MB) or</p>
         <div className="w-40"><Select value={docType} onChange={setDocType} options={opt(['assessment', 'policy', 'evidence', 'certification'])} /></div>
         <div className="w-56"><Select placeholder="Document is… (from file name)" value={kind} onChange={setKind} options={(kinds.data ?? []).map(k => ({ value: k.id, label: k.label }))} /></div>
         <div className="w-44"><Input type="date" aria-label="Expiry date" value={expiry} onChange={e => setExpiry(e.target.value)} /></div>
@@ -79,7 +79,7 @@ export function EvidencePage({ workspaceId }: { workspaceId: string }) {
       <Table><Thead><tr><Th>File</Th><Th>Type</Th><Th>Uploaded</Th><Th>Expiry</Th><Th>Content check</Th><Th>Status</Th></tr></Thead>
         <Tbody>{list.data?.map(e => (
           <tr key={e.id}><Td><Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/evidence/$evidenceId" params={{ workspaceId, evidenceId: String(e.id) }}>{e.documentName}</Link>{e.addedBySupport && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">CRAFT support</span>}</Td>
-            <Td>{e.documentType}</Td><Td>{new Date(e.uploadedAt).toLocaleDateString()}</Td><Td>{e.expiryDate ?? '—'}</Td><Td><ContentBadge check={e.contentCheck} /></Td><Td><StatusPill value={e.status} /></Td></tr>))}</Tbody></Table>
+            <Td>{e.documentType}</Td><Td>{new Date(e.uploadedAt).toLocaleDateString()}</Td><Td>{e.expiryDate ?? '–'}</Td><Td><ContentBadge check={e.contentCheck} /></Td><Td><StatusPill value={e.status} /></Td></tr>))}</Tbody></Table>
     </div>
   )
 }
@@ -101,7 +101,7 @@ export function EvidenceDetailPage({ workspaceId, evidenceId }: { workspaceId: s
       <Header title={e.documentName} back={{ to: '/app/workspaces/$workspaceId/evidence', params: { workspaceId }, label: 'Registry' }} />
       <Card><CardContent className="space-y-1 text-sm">
         <p>Type: {e.documentType} · {e.mimeType} · {e.fileSizeKb} KB</p><p>Uploaded by {e.uploadedBy} on {new Date(e.uploadedAt).toLocaleString()}{e.addedBySupport && <span className="ml-2 rounded-full bg-sky-100 px-2 py-0.5 text-xs font-semibold text-sky-800">Added by CRAFT support</span>}</p>
-        <p>Expiry: {e.expiryDate ?? '—'} {e.expiryState === 'expired' && <Badge className="bg-rose-100 text-rose-700">expired</Badge>}</p><p>Status: <StatusPill value={e.status} /></p>
+        <p>Expiry: {e.expiryDate ?? '–'} {e.expiryState === 'expired' && <Badge className="bg-rose-100 text-rose-700">expired</Badge>}</p><p>Status: <StatusPill value={e.status} /></p>
         <a className="text-emerald-700 underline" href={`/api${wsPath(workspaceId, `/evidence/${evidenceId}/download`)}`}>Download</a>
       </CardContent></Card>
       <Card><CardContent className="space-y-3">
@@ -134,7 +134,7 @@ export function EvidenceDetailPage({ workspaceId, evidenceId }: { workspaceId: s
         {e.contentCheck?.status === 'possible_mismatch' && <p className="text-sm text-rose-700">The contents may not match the name. To approve, say in the comments how you confirmed it is the right document.</p>}
         <Input label="Reviewer comments" value={comments} onChange={x => setComments(x.target.value)} />
         <div className="flex gap-2"><Button onClick={() => review('approved')}>Approve</Button><Button variant="destructive" onClick={() => review('rejected')}>Reject</Button></div>
-        <ul className="text-xs text-slate-600">{e.approvals.map((a: any) => <li key={a.id}>{new Date(a.reviewDate).toLocaleDateString()} — {a.reviewerId}: {a.status} {a.comments}</li>)}</ul></CardContent></Card>
+        <ul className="text-xs text-slate-600">{e.approvals.map((a: any) => <li key={a.id}>{new Date(a.reviewDate).toLocaleDateString()}, {a.reviewerId}: {a.status} {a.comments}</li>)}</ul></CardContent></Card>
       <Card><CardContent><p className="text-sm font-semibold">Linked to</p><ul className="text-sm">{e.links.map((l: any) => <li key={l.id}>{l.targetType} #{l.targetId} ({l.linkType})</li>)}</ul></CardContent></Card>
       <Card><CardContent className="space-y-3">
         <h2 className="font-semibold">Link evidence</h2>
@@ -212,7 +212,7 @@ export function ReportViewPage({ workspaceId, reportId }: { workspaceId: string;
       {error === 'Email not configured' && <p role="alert" className="text-sm text-amber-800">Email is not configured. An administrator must set SENDGRID_API_KEY, SENDGRID_FROM_EMAIL, and SUPPORT_EMAIL.</p>}
       <pre className="max-h-96 overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-emerald-100">{JSON.stringify(rep.data.statusSnapshot, null, 2)}</pre>
       <p className="text-sm font-semibold">Version history</p>
-      <ul className="text-sm text-slate-600">{versions.data?.map(v => <li key={v.id}>v{v.versionNum}{v.emailSentTo ? ` — emailed to ${v.emailSentTo}` : ''}</li>)}</ul>
+      <ul className="text-sm text-slate-600">{versions.data?.map(v => <li key={v.id}>v{v.versionNum}{v.emailSentTo ? `; emailed to ${v.emailSentTo}` : ''}</li>)}</ul>
     </div>
   )
 }

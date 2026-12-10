@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/netZero.test.ts` — net-zero target check against 1.5°C benchmarks.
+// Self-check: `node src/lib/netZero.test.ts`. Net-zero target check against 1.5°C benchmarks.
 import assert from 'node:assert/strict'
 import { BENCHMARKS, checkTarget, NET_ZERO_QUESTION_IDS } from './netZero.ts'
 import { ESG_QUESTIONS, RATED_QUESTION_IDS } from './esg.ts'

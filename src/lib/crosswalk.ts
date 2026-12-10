@@ -47,7 +47,7 @@ const ERM_PRINCIPLES: Array<[string, string]> = [
 
 export const EXTERNAL_FRAMEWORKS: ExternalFramework[] = [
   // ---- Fiduciary, governance and risk ----
-  { id: 'coso-ic', name: 'COSO Internal Control — Integrated Framework (2013)', owner: 'COSO', kind: 'framework',
+  { id: 'coso-ic', name: 'COSO Internal Control: Integrated Framework (2013)', owner: 'COSO', kind: 'framework',
     elements: el([['CE', 'Control environment'], ['RA', 'Risk assessment'], ['CA', 'Control activities'],
       ['IC', 'Information and communication'], ['MA', 'Monitoring activities'], ...COSO_PRINCIPLES]) },
   { id: 'coso-erm', name: 'COSO Enterprise Risk Management (2017)', owner: 'COSO', kind: 'framework',

@@ -18,7 +18,7 @@ import { useModuleProfile, useModuleProfiles, useOrgStates } from '../lib/module
 import { useLegacyAssessment } from '../lib/legacy-assessment'
 
 // ============================================================================
-// Wallboard — a full-screen, auto-refreshing "livescreen" broadcast of the
+// Wallboard. A full-screen, auto-refreshing "livescreen" broadcast of the
 // workspace's headline readiness analytics. Built to be thrown onto a wall
 // display or a second monitor: no chrome, oversized type, a live clock, and a
 // gentle pulse so a room can read it at a glance. It reads the SAME live context
@@ -60,7 +60,7 @@ export function WallboardPage() {
         await refreshScores()
         if (active) setRefreshState(`Updated ${new Date().toLocaleTimeString()}`)
       } catch {
-        if (active) setRefreshState('Refresh failed — displaying last known scores')
+        if (active) setRefreshState('Refresh failed; displaying last known scores')
       } finally { pending = false }
     }
     void refresh()
@@ -107,7 +107,7 @@ export function WallboardPage() {
     (currentUser.role === 'portfolio' || currentUser.role === 'admin' || currentUser.role === 'super_admin') &&
     organizations.length > 0
 
-  // Rotating spotlight index (aggregate mode) — advances every 6 seconds so a
+  // Rotating spotlight index (aggregate mode). Advances every 6 seconds so a
   // wall display cycles through each institution unattended.
   const [spotlight, setSpotlight] = useState(0)
   useEffect(() => {

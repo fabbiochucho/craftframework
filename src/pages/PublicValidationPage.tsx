@@ -26,7 +26,7 @@ const STATUS_STYLE: Record<string, string> = {
   current: 'bg-emerald-100 text-emerald-800', follow_up_overdue: 'bg-amber-100 text-amber-800', suspended: 'bg-rose-100 text-rose-800',
   expired: 'bg-slate-200 text-slate-700', withdrawn: 'bg-rose-100 text-rose-800', superseded: 'bg-slate-200 text-slate-700',
 }
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' }) : '–')
 
 export function ValidationLookupPage() {
   const [id, setId] = useState('')

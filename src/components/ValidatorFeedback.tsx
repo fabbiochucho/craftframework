@@ -18,7 +18,7 @@ async function api<T = any>(path: string, init?: { method?: string; json?: unkno
   return body as T
 }
 
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 export function Stars({ value, label }: { value: number; label?: string }) {
   return (
@@ -156,7 +156,7 @@ function RateRow({ m, onDone }: { m: Mine; onDone: () => void }) {
     return (
       <div className="space-y-1 text-sm">
         <p className="font-medium text-slate-800">{m.validator} · {m.organization}</p>
-        <p className="flex items-center gap-2"><Stars value={m.rating.stars} /> <span className="text-slate-500">{m.rating.status === 'removed' ? 'Removed by the CRAFT programme team' : 'Thank you — your rating is published'}</span></p>
+        <p className="flex items-center gap-2"><Stars value={m.rating.stars} /> <span className="text-slate-500">{m.rating.status === 'removed' ? 'Removed by the CRAFT programme team' : 'Thank you. Your rating is published'}</span></p>
         {m.rating.comment && <p className="text-slate-700">{m.rating.comment}</p>}
         {m.rating.reply && <p className="rounded bg-slate-50 p-2 text-slate-700"><span className="font-medium">Reply:</span> {m.rating.reply}</p>}
       </div>
@@ -173,7 +173,7 @@ function RateRow({ m, onDone }: { m: Mine; onDone: () => void }) {
           ))}
         </div>
       </fieldset>
-      <label className="block text-xs font-medium text-slate-600" htmlFor={`c-${id}`}>Comment (optional, public — leave out personal details)</label>
+      <label className="block text-xs font-medium text-slate-600" htmlFor={`c-${id}`}>Comment (optional, public; leave out personal details)</label>
       <textarea id={`c-${id}`} className="w-full rounded-lg border border-slate-300 p-2 text-sm" rows={3} maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} />
       {error && <p role="alert" className="text-xs text-rose-700">{error}</p>}
       <Button type="submit" size="sm" disabled={!stars}>Submit rating</Button>
@@ -204,7 +204,7 @@ export function ReReviewFlags() {
               {r.funderRequired && <Badge className="bg-amber-100 text-amber-800">Funder requires re-review</Badge>}
               {r.reReview && <Badge className="bg-sky-100 text-sky-800">{RR_STATUS[r.reReview.status] ?? r.reReview.status}{r.reReview.outcome ? `: ${r.reReview.outcome}` : ''}</Badge>}
             </div>
-            <ul className="list-disc pl-5 text-slate-700">{r.flags.map((f) => <li key={f.key}>{FLAG_LABEL[f.key as FlagKey] ?? f.label}{f.detail ? <span className="text-slate-500"> — {f.detail}</span> : null}</li>)}</ul>
+            <ul className="list-disc pl-5 text-slate-700">{r.flags.map((f) => <li key={f.key}>{FLAG_LABEL[f.key as FlagKey] ?? f.label}{f.detail ? <span className="text-slate-500">, {f.detail}</span> : null}</li>)}</ul>
             {(!r.reReview || r.reReview.status === 'decided') && <OpenReReview validationId={r.validationId} funderRequired={r.funderRequired} onDone={load} />}
           </div>
         ))}
@@ -220,7 +220,7 @@ export function ValidatorStatistics() {
   const [rows, setRows] = useState<StatRow[] | null>(null)
   useEffect(() => { void api<StatRow[]>('/api/validator-quality/stats').then(setRows, () => setRows(null)) }, [])
   if (!rows?.length) return null
-  const pct = (n: number | null) => (n === null ? '—' : `${Math.round(n * 100)}%`)
+  const pct = (n: number | null) => (n === null ? '–' : `${Math.round(n * 100)}%`)
   return (
     <Card>
       <CardHeader><CardTitle>Validator statistics</CardTitle><p className="text-sm text-slate-500">From frozen reviews. Gap is the average difference between self-assessed and validator scores (0–5 scale).</p></CardHeader>
@@ -231,8 +231,8 @@ export function ValidatorStatistics() {
             {rows.map((r) => (
               <tr key={r.validatorId ?? r.name} className="border-t border-slate-100">
                 <td className="py-1 pr-3 font-medium text-slate-800">{r.name}</td><td className="pr-3">{r.stats.reviews}</td><td className="pr-3">{pct(r.stats.approvalRate)}</td>
-                <td className="pr-3">{r.stats.meanGap ?? '—'}</td><td className="pr-3">{r.stats.meanRungDelta ?? '—'}</td><td className="pr-3">{r.stats.withdrawn}</td><td className="pr-3">{r.stats.concerns}</td>
-                <td>{r.rating.average !== null ? `${r.rating.average} (${r.rating.count})` : '—'}</td>
+                <td className="pr-3">{r.stats.meanGap ?? '–'}</td><td className="pr-3">{r.stats.meanRungDelta ?? '–'}</td><td className="pr-3">{r.stats.withdrawn}</td><td className="pr-3">{r.stats.concerns}</td>
+                <td>{r.rating.average !== null ? `${r.rating.average} (${r.rating.count})` : '–'}</td>
               </tr>
             ))}
           </tbody>

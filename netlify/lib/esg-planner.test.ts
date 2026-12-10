@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/esg-planner.test.ts`.
+// Self-check. Run directly with `node netlify/lib/esg-planner.test.ts`.
 import assert from 'node:assert/strict'
 import {
   catalogueMeta, defaultFirstReportingYear, ESG_CATALOGUE, generateSecPlan, HORIZON_DAYS, planCsv, renderPlanDoc,

@@ -24,7 +24,7 @@ async function canManagePortfolio(caller: Caller, id: string): Promise<boolean> 
   return false
 }
 
-// /api/portfolios — persistent portfolios (named groupings of institutions a
+// /api/portfolios. Persistent portfolios (named groupings of institutions a
 // Portfolio Reviewer or firm administers). Membership lives in portfolio_orgs.
 // Replaces the previously in-memory `portfolios` state so a reviewer's book of
 // clients survives reloads. The caller is resolved from the verified Identity
@@ -84,7 +84,7 @@ const handleRequest = async (req: Request) => {
       )
     }
 
-    // POST — upsert a portfolio and replace its membership rows.
+    // POST. Upsert a portfolio and replace its membership rows.
     // body: { id?, name, reviewer?, firmId?, createdBy?, orgIds: string[] }
     if (req.method === 'POST') {
       const body = await req.json()
@@ -149,7 +149,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ id, name, reviewer: caller.email, orgIds }, { status: 201 })
     }
 
-    // PATCH — rename and/or archive/restore a portfolio WITHOUT disturbing its
+    // PATCH. Rename and/or archive/restore a portfolio WITHOUT disturbing its
     // membership (unlike POST, which replaces the portfolio_orgs rows). Only the
     // keys present in the body are written.
     if (req.method === 'PATCH') {
@@ -164,7 +164,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row ?? null)
     }
 
-    // DELETE — remove a portfolio. Its portfolio_orgs membership rows cascade at
+    // DELETE. Remove a portfolio. Its portfolio_orgs membership rows cascade at
     // the database level (FK ON DELETE CASCADE); the institutions themselves are
     // untouched, since they can belong to more than one portfolio.
     if (req.method === 'DELETE') {

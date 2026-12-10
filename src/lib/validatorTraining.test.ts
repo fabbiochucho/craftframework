@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validatorTraining.test.ts`.
+// Self-check. Run directly with `node src/lib/validatorTraining.test.ts`.
 import assert from 'node:assert/strict'
 import {
   accreditationState, accreditedUntilOnPass, addYears, allPartsPassed, calibrationScore, canSubmitCase, capstoneResult, caseResult,

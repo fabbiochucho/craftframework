@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/reviewPanel.test.ts`.
+// Self-check. Run directly with `node src/lib/reviewPanel.test.ts`.
 import assert from 'node:assert/strict'
 import {
   appealDeadline, appealOpen, caseClock, conflictReasons, decisionKey, decisionLabel, decisionProblems, isDismissal, isOverdue, majority, mayDeliberate, panelSeated, seatsFree,
@@ -14,7 +14,7 @@ assert.ok(isDismissal({ validation: 'none', validator: 'none', feedback: 'keep' 
 assert.ok(!isDismissal({ ...none, validation: 'suspended' }))
 assert.ok(!isDismissal({ ...none, validator: 'warned' }))
 assert.ok(!isDismissal({ ...none, feedback: 'remove', feedbackGround: 'abusive' }))
-assert.equal(decisionLabel({ ...none, validation: 'stands' }), 'Dismissed — the validation stands')
+assert.equal(decisionLabel({ ...none, validation: 'stands' }), 'Dismissed. The validation stands')
 assert.match(decisionLabel({ validation: 'withdrawn', validator: 'warned', feedback: 'none' }), /withdrawn.*warned/)
 
 // Each kind can only decide its own parts.

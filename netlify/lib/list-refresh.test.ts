@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/list-refresh.test.ts`.
+// Self-check. Run directly with `node netlify/lib/list-refresh.test.ts`.
 import assert from 'node:assert/strict'
 import { RETRY_DELAYS_MS, refreshDueLists } from './list-refresh.ts'
 

@@ -5,7 +5,7 @@ import { capacityActions } from '../../db/schema.js'
 import { canAccessOrg, resolveCaller, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/capacity-actions — the Capacity Improvement Plan (CIP). Tracks the status
+// /api/capacity-actions. The Capacity Improvement Plan (CIP). Tracks the status
 // of remediation actions per organization. Replaces the in-memory
 // `cipStatuses: Record<riskId, RiskStatus>` map. Every request is scoped to the
 // verified caller's accessible tenants.
@@ -30,7 +30,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ orgId, rows, statuses })
     }
 
-    // PUT — upsert an action's status.
+    // PUT. Upsert an action's status.
     // body: { orgId, riskId, status, domain?, gapDescription?, capacityAction?, owner?, dueDate? }
     if (req.method === 'PUT') {
       const body = await req.json()

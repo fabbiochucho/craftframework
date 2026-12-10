@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/cca/engine.test.ts`.
+// Self-check. Run directly with `node src/lib/cca/engine.test.ts`.
 import assert from 'node:assert/strict'
 import {
   ccaCsv, domainAnswered, level1Key, ADDED_LATER, availableReports, rollup, weakestDomains, awardReadiness, cascade, dashboard, domainScore, effectiveNotAssessed, entryCost, growthLevel, improvementPlan, nextLevelGaps, percentOfMax, planReview, consensusGaps, resolveConsensus, previousAssessment, reassessmentsDue, unexplainedMisses,

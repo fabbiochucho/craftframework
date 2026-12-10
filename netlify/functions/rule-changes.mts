@@ -7,9 +7,9 @@ import { logger, monitored } from '../lib/logger.js'
 import { pendingRuleChanges } from '../lib/rule-changes.js'
 import { publicChange, ruleChangeById, wrongAnswers } from '../../src/lib/ruleChanges.js'
 
-// /api/rule-changes — validation rule changes a validator must read and confirm (src/lib/ruleChanges.ts).
+// /api/rule-changes. Validation rule changes a validator must read and confirm (src/lib/ruleChanges.ts).
 //   GET                      the caller's pending changes (summary and questions, never the answers)
-//   POST /:id/confirm        { read: true, answers: number[] } — confirms once every answer is right
+//   POST /:id/confirm        { read: true, answers: number[] }. Confirms once every answer is right
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
 

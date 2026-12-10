@@ -169,7 +169,7 @@ export function OrgAuditLogPage() {
   if (loading || error) return <State loading={loading} error={error} />
   return (
     <div className="space-y-4">
-      <Header title="Audit log" subtitle="Admin only — every mutation and sensitive read is recorded." />
+      <Header title="Audit log" subtitle="Admin only. Every mutation and sensitive read is recorded." />
       {selector}
       <div className="w-64"><Select value={String(wsId ?? '')} onChange={setWs} options={(wss.data ?? []).map(w => ({ value: String(w.id), label: w.workspaceName }))} /></div>
       <div className="flex gap-2">{['csv', 'json'].map(format => <Button key={format} disabled={!wsId} onClick={() => run(() => downloadApi(wsPath(wsId!, '/audit-log/export'), `audit-log.${format}`, { format }))}>Export {format.toUpperCase()}</Button>)}</div>

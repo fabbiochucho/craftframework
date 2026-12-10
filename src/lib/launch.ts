@@ -30,7 +30,7 @@ export const KEY_MESSAGES = [
   },
   {
     title: 'From gaps to a plan',
-    body: 'Every gap becomes a costed, owned, time-bound action inside a 24-month Capacity Improvement Plan.',
+    body: 'Every gap becomes a costed, owned, time-bound action inside a targeted Capacity Improvement Plan.',
   },
   {
     title: 'Trust that travels',
@@ -91,7 +91,7 @@ CRAFT helps ministries, NGOs and enterprises prove they are ready for direct G2G
 
 ✅ 5 tiers, 20 domains, a 0–5 maturity scale backed by evidence
 ✅ A Paper Compliance Penalty Engine: manuals alone never inflate a score
-✅ Every gap converted into a costed 24-month Capacity Improvement Plan
+✅ Every gap converted into a costed, time-bound Capacity Improvement Plan
 ✅ A Universal Data Room and independent Trust Delta verification
 ✅ Open source: GPL-3.0 software, CC BY-SA 4.0 framework
 
@@ -167,7 +167,7 @@ Institutions across the world are capable of managing direct funding, yet many s
 With CRAFT you can:
 • Assess readiness across 5 tiers and 20 domains with a 0–5 maturity scale
 • Receive an A–E rating that rewards real implementation, not paperwork
-• Turn every gap into a costed, owned 24-month Capacity Improvement Plan
+• Turn every gap into a costed, owned, time-bound Capacity Improvement Plan
 • Share evidence securely through a Universal Data Room
 • Invite independent Trust Delta verification for donors and auditors
 
@@ -192,7 +192,7 @@ export const PRESS_RELEASE = {
   paragraphs: [
     `The DiBadili Institute today announced the public launch of CRAFT, the Capacity Readiness & Fiduciary Assurance Toolkit, available now at ${LAUNCH.displayUrl}. CRAFT gives institutions and their funders one evidence-backed way to measure, strengthen and verify readiness to receive and manage direct funding.`,
     'Built on the ICARF v4.0 framework, CRAFT assesses institutions across 5 tiers and 20 domains, from governance and fiduciary controls to grant management and digital readiness. Each response is scored on a 0–5 maturity scale and backed by a 7-point evidence matrix. A Paper Compliance Penalty Engine caps ratings where implementation evidence is weak, ensuring that a well-written policy manual never stands in for a working system.',
-    'Every gap identified becomes a costed, owned and time-bound action within a 24-month Capacity Improvement Plan. Institutions can share supporting evidence through a secure Universal Data Room, and donors, DFIs, regulators and auditors can commission independent Trust Delta verification to confirm results.',
+    'Every gap identified becomes a costed, owned and time-bound action within a targeted Capacity Improvement Plan. Institutions can share supporting evidence through a secure Universal Data Room, and donors, DFIs, regulators and auditors can commission independent Trust Delta verification to confirm results.',
     '"Capable institutions are too often locked out of direct funding simply because they cannot prove what they already do well," said a spokesperson for the DiBadili Institute. "CRAFT moves the conversation from policy intent to execution clarity, giving both institutions and funders a shared, trustworthy picture."',
     'CRAFT adapts to three institutional realities: the public sector, civil society, and the private sector. It is released as a digital public good, with software licensed under GPL-3.0 and the framework under CC BY-SA 4.0.',
     `Institutions can begin with the free Readiness Check, explore a live demo with sample data, or register at ${LAUNCH.url}.`,

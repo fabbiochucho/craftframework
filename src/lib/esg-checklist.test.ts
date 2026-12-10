@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/esg-checklist.test.ts`.
+// Self-check. Run directly with `node src/lib/esg-checklist.test.ts`.
 import assert from 'node:assert/strict'
 import {
   applicableChecks, CHECKS, ifrsApplicability, JURISDICTIONS, LEGACY_CHECKS_STATUS, scoreChecklist, type CheckInstance, type QaProfile,

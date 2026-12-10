@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/sanctionsLists.test.ts`. Small fixtures in each list's real format.
+// Self-check. Run directly with `node src/lib/sanctionsLists.test.ts`. Small fixtures in each list's real format.
 import assert from 'node:assert/strict'
 import { parseCsv, parseEu, parseOfac, parseUk, parseUn } from './sanctionsLists.ts'
 import { autoReview, findCandidates, nameScore, normalised } from './nameMatch.ts'

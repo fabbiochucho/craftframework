@@ -59,7 +59,7 @@ function profileFields(body: unknown, kind: FirmKind) {
 const audit = (actor: string, action: string, target: string) =>
   db.insert(auditLogs).values({ actor, action, target, category: 'Directory' })
 
-// /api/firms — first-class consulting firms and their seats. A firm lets several
+// /api/firms. First-class consulting firms and their seats. A firm lets several
 // consultants share one client book (portfolios + access grants held by firm_id)
 // instead of a single reviewer email. Each seat is independently revocable.
 const handleRequest = async (req: Request) => {
@@ -116,9 +116,9 @@ const handleRequest = async (req: Request) => {
       return Response.json([])
     }
 
-    // POST — create a firm (with its creator as the owner seat). The creator is
+    // POST. Create a firm (with its creator as the owner seat). The creator is
     // always the verified caller, never a client-supplied email.
-    // body: { name, kind?, nature?, ...profile } — a `kind` makes it a validator
+    // body: { name, kind?, nature?, ...profile }. A `kind` makes it a validator
     // firm or funding partner listed in the directory.
     if (req.method === 'POST') {
       const body = await req.json()
@@ -139,7 +139,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(firm, { status: 201 })
     }
 
-    // PATCH — edit a directory profile. Only the firm's owner (not even a
+    // PATCH. Edit a directory profile. Only the firm's owner (not even a
     // platform admin). body: { firmId, name?, nature, ...profile }
     if (req.method === 'PATCH') {
       const body = await req.json()
@@ -155,7 +155,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ ok: true })
     }
 
-    // PUT — add or update a seat. Only an existing owner of the firm may do
+    // PUT. Add or update a seat. Only an existing owner of the firm may do
     // this. body: { firmId, email, role?, status? }
     // Directory firms (validator firm / funding partner) list their team
     // publicly, so a person added by the owner stays 'invited' until they
@@ -192,7 +192,7 @@ const handleRequest = async (req: Request) => {
       return Response.json({ ok: true, status })
     }
 
-    // DELETE — remove a seat. An owner may remove anyone; a member may remove
+    // DELETE. Remove a seat. An owner may remove anyone; a member may remove
     // themselves (leave the firm). ?firmId=&email=
     if (req.method === 'DELETE') {
       const params = new URL(req.url).searchParams

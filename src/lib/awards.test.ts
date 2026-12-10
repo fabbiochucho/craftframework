@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/awards.test.ts`.
+// Self-check. Run directly with `node src/lib/awards.test.ts`.
 import assert from 'node:assert/strict'
 import { closingStatus, funderView, repeatedTypes, trackRecord, type Award, type Issue, awardStage, latestRated } from './awards.ts'
 

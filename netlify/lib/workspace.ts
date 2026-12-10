@@ -1,5 +1,5 @@
 // ============================================================================
-// Workspace platform — pure business rules (no I/O)
+// Workspace platform. Pure business rules (no I/O)
 // ----------------------------------------------------------------------------
 // RBAC, scoring, CAP and evidence helpers shared by netlify/functions/
 // workspace-api.mts. Kept side-effect free so they can be unit-tested with

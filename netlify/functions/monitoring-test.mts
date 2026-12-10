@@ -2,7 +2,7 @@ import type { Config } from '@netlify/functions'
 import { forbidden, isSuperAdmin, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// POST /api/monitoring-test — Super Admin only. Sends one deliberate, clearly labelled error through the same
+// POST /api/monitoring-test: Super Admin only. Sends one deliberate, clearly labelled error through the same
 // path as a real function failure (logger.error -> Sentry), so the owner can confirm monitoring end to end.
 // Reports { sent: false } when no SENTRY_DSN is configured. Nothing is read or changed.
 const handleRequest = async (req: Request) => {

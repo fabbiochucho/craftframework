@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT validator system — profiles and the three-way directory (PR 1)
+// CRAFT validator system. Profiles and the three-way directory (PR 1)
 // ----------------------------------------------------------------------------
 // Shared vocabulary and pure rules for validator profiles, validator firms,
 // funding partners and the organisation opt-in listing. Used by both the

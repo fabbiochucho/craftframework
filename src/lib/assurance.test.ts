@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/assurance.test.ts` — sustainability assurance readiness (limited and reasonable).
+// Self-check: `node src/lib/assurance.test.ts`. Sustainability assurance readiness (limited and reasonable).
 import assert from 'node:assert/strict'
 import {
   ASSURANCE_PHASES, CONTROLS, defaultItems, readiness, currentPhase, nextStep, checkClaims, emptyPlan, assuranceNarrativeBlocks,

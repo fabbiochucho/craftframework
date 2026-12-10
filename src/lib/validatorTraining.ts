@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT validator system — training and accreditation rules (PR 4)
+// CRAFT validator system. Training and accreditation rules (PR 4)
 // ----------------------------------------------------------------------------
 // Pure rules shared by /api/training and the /training pages: exam scoring and
 // retake windows, the scenario-case and capstone pass rules, the one-year

@@ -373,7 +373,7 @@ function ResultsCard({ score, status }: { score: number; status: ReturnType<type
           className="animate-craft-glow group inline-flex w-full max-w-2xl flex-col items-center gap-1 rounded-2xl bg-gradient-to-br from-emerald-500 to-emerald-600 px-8 py-6 text-white transition-transform hover:scale-[1.02]"
         >
           <span className="flex items-center gap-2 font-display text-xl font-bold md:text-2xl">
-            Unlock Your Full G2G, DFI and Donor Accreditation &amp; 24-Month Capacity Plan
+            Get your full G2G, DFI and donor accreditation and targeted, time-bound capacity plan
             <ArrowRight className="h-5 w-5 transition-transform group-hover:translate-x-1" />
           </span>
           <span className="text-sm font-medium text-emerald-50/90">

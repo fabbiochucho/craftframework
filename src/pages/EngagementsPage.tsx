@@ -47,7 +47,7 @@ const STATUS_STYLE: Record<string, string> = {
   cancelled: 'bg-slate-100 text-slate-700', expired: 'bg-slate-100 text-slate-700', finalised: 'bg-indigo-100 text-indigo-800',
 }
 const PARTY_TEXT: Record<string, string> = { pending: 'waiting', accepted: 'accepted', declined: 'declined', not_required: '' }
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 function Status({ msg }: { msg: { ok: boolean; text: string } | null }) {
   if (!msg) return null
@@ -245,7 +245,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
             <input type="checkbox" checked={rereview} onChange={(e) => setRereview(e.target.checked)} className="h-4 w-4 accent-emerald-600" /> Funder requires re-review
           </label>
           <div className="space-y-2 sm:col-span-2">
-            <p className="text-sm font-medium text-slate-700">{side === 'organization' ? (type === 'funder_review' ? 'Funding partner' : 'Validator or firm') : 'Organisation'}{chosen ? ' — selected' : ''}</p>
+            <p className="text-sm font-medium text-slate-700">{side === 'organization' ? (type === 'funder_review' ? 'Funding partner' : 'Validator or firm') : 'Organisation'}{chosen ? ', selected' : ''}</p>
             <div className="flex flex-wrap items-end gap-2">
               <div className="min-w-[14rem] flex-1"><Input label="Search the directory" value={q} onChange={(e) => setQ(e.target.value)} /></div>
               {side === 'organization' && type === 'independent_validation' && (
@@ -267,7 +267,7 @@ function CreateEngagement({ me, onCreated }: { me: Me; onCreated: () => void }) 
           </div>
           {commissioning && (
             <div className="space-y-2 sm:col-span-2">
-              <p className="text-sm font-medium text-slate-700">Validator or firm{validatorChoice.validatorId || validatorChoice.validatorFirmId ? ' — selected' : ''}</p>
+              <p className="text-sm font-medium text-slate-700">Validator or firm{validatorChoice.validatorId || validatorChoice.validatorFirmId ? ', selected' : ''}</p>
               <p className="text-xs text-slate-500">You can commission this without asking the organisation first. It is told at once, and the validator sees its data only after the organisation accepts. You will not see its data; the validation statement names you as the party that engaged the validator.</p>
               <div className="flex flex-wrap items-end gap-2">
                 <div className="min-w-[14rem] flex-1"><Input label="Search validators" value={vq} onChange={(e) => setVq(e.target.value)} /></div>
@@ -370,7 +370,7 @@ export function EngagementDetailPage({ id }: { id: string }) {
       )}
 
       <Card>
-        <CardHeader><CardTitle>Named team</CardTitle><p className="text-sm text-slate-500">Only named members the organisation approved, who have signed the declaration, can see the organisation's results — read-only, until the window ends. Firm membership alone grants nothing.</p></CardHeader>
+        <CardHeader><CardTitle>Named team</CardTitle><p className="text-sm text-slate-500">Only named members the organisation approved, who have signed the declaration, can see the organisation's results. Read-only, until the window ends. Firm membership alone grants nothing.</p></CardHeader>
         <CardContent className="space-y-3">
           {!e.members.length && <p className="text-sm text-slate-500">No one is named yet.</p>}
           <ul className="space-y-2 text-sm">

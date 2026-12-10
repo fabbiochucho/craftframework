@@ -1,5 +1,5 @@
 // Evidence content check: reads an uploaded document and checks that its contents match what
-// it is named / declared to be. Rule-based and local — no document leaves the server and the
+// it is named / declared to be. Rule-based and local, no document leaves the server and the
 // extracted text is never stored. The result informs the reviewer; it never approves or rejects.
 // Self-check: `node netlify/lib/evidence-content.test.ts`.
 import { inflateRawSync } from 'node:zlib'

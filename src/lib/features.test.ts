@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/features.test.ts`.
+// Self-check. Run directly with `node src/lib/features.test.ts`.
 import assert from 'node:assert/strict'
 import { decide, featureForPath, FEATURES, type Switch, type Who } from './features.ts'
 

@@ -15,7 +15,7 @@ import { fetchUserByEmail, recordSignIn } from '../lib/api'
 import { setAnalyticsUserId } from '../lib/analytics'
 import { completePasswordRecovery, discardRecoverySession, readRecoveryHash, RECOVERY_ERROR } from '../lib/identityRecovery'
 
-// The view levels a visitor may self-register as (Super Admin is excluded — it
+// The view levels a visitor may self-register as (Super Admin is excluded; it
 // is only ever granted from the allowlist / admin portal). Mirrors the choices
 // offered on the registration form.
 const VALID_SELF_ROLES = new Set<ViewLevel>(['assessor', 'independent', 'portfolio'])

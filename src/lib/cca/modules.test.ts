@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/cca/modules.test.ts`.
+// Self-check. Run directly with `node src/lib/cca/modules.test.ts`.
 import assert from 'node:assert/strict'
 import { CCA_MODULE_IDS, contentProblems, isAwardModule } from './modules.ts'
 

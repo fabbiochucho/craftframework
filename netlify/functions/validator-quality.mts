@@ -8,7 +8,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { allValidatorStats, flaggedValidations, ratingsFor } from '../lib/validator-quality.js'
 import { RATING_PARTIES, REMOVAL_GROUNDS, type RatingParty } from '../../src/lib/validatorQuality.js'
 
-// /api/validator-quality — ratings and feedback, validator statistics and re-review flags (validator system PR 7).
+// /api/validator-quality. Ratings and feedback, validator statistics and re-review flags (validator system PR 7).
 //
 //   GET  /ratings/mine             engagements the caller may rate (as the organisation, or as the engaging funding partner) with any rating given
 //   POST /ratings                  {engagementId, party, stars, comment}: rate the lead validator of a finalised independent validation, once per party

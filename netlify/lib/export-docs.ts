@@ -15,11 +15,11 @@ const baseMeta = (m: Meta, extra: [string, string][] = []): [string, string][] =
 export function qaExportDoc(v: QaView, m: Meta, reportId: string): ExportDoc {
   const s = v.summary
   return {
-    title: `ESG report quality review — ${v.period.label}`,
+    title: `ESG report quality review, ${v.period.label}`,
     meta: baseMeta(m, [['Period', `${v.period.periodStart} to ${v.period.periodEnd} (${v.period.status})`], ['Report ID', reportId], ['Checklist version', s.version], ['Jurisdiction', v.jurisdiction.name]]),
     blocks: [
       { kind: 'h2', text: 'Score and readiness' },
-      { kind: 'p', text: `Score ${s.score}/100 — ${s.band}. ${s.readyForApproval ? 'Ready for approval.' : `Approval blocked: ${s.blockers.join('; ')}`}` },
+      { kind: 'p', text: `Score ${s.score}/100, ${s.band}. ${s.readyForApproval ? 'Ready for approval.' : `Approval blocked: ${s.blockers.join('; ')}`}` },
       { kind: 'p', text: `Coverage ${s.coverage}% · Evidence acceptance ${s.evidenceAcceptance}% · Mandatory coverage ${s.mandatoryCoverage}% · Mandatory pass rate ${s.mandatoryPassRate}%` },
       { kind: 'p', text: `Applicability: IFRS S1/S2 ${v.applicability.status}${v.applicability.effectiveFrom ? ` from ${v.applicability.effectiveFrom}` : ''}, scope ${v.applicability.scope}. ${v.applicability.note}` },
       { kind: 'table', table: { title: 'Checklist detail', sheet: 'Checks', columns: [
@@ -71,10 +71,10 @@ export function roadmapExportDoc(items: { planId: number; requirementId: string;
 interface CraftOut { methodology: { version: string }; overall: number | null; rating: { level: string } | null; completeness: number; pillars: { name: string; weight: number; score: number | null; rating?: { level: string } | null; scored: number; applicable: number }[]; recommendations: { criterionId: string; criterion: string; effectiveScore: number; priority: string; action: string; evidence: string[] }[] }
 export function craftScorecardDoc(r: CraftOut, a: { version: number; reportingPeriod: string; status: string }, m: Meta): ExportDoc {
   return {
-    title: `CRAFT Governance Scorecard v${a.version}${a.reportingPeriod ? ` — ${a.reportingPeriod}` : ''}`,
+    title: `CRAFT Governance Scorecard v${a.version}${a.reportingPeriod ? `, ${a.reportingPeriod}` : ''}`,
     meta: baseMeta(m, [['Methodology', r.methodology.version], ['Status', a.status]]),
     blocks: [
-      { kind: 'p', text: `Overall ${r.overall ?? '—'}${r.rating ? ` — ${r.rating.level}` : ''} · completeness ${r.completeness}%` },
+      { kind: 'p', text: `Overall ${r.overall ?? '–'}${r.rating ? `, ${r.rating.level}` : ''} · completeness ${r.completeness}%` },
       { kind: 'table', table: { title: 'Pillars', sheet: 'Pillars', columns: [{ header: 'Pillar', width: 3 }, { header: 'Weight %', width: 0.7 }, { header: 'Score', width: 0.7 }, { header: 'Rating', width: 1 }, { header: 'Scored / applicable', width: 1 }],
         rows: r.pillars.map((p) => [p.name, p.weight, pct(p.score), p.rating?.level ?? '', `${p.scored}/${p.applicable}`]) } },
       { kind: 'table', table: { title: 'Recommendations', sheet: 'Recommendations', columns: [{ header: 'Criterion', width: 0.7 }, { header: 'Name', width: 1.8 }, { header: 'Effective score', width: 0.7 }, { header: 'Priority', width: 0.7 }, { header: 'Recommended action', width: 3 }, { header: 'Evidence of completion', width: 2 }],
@@ -86,10 +86,10 @@ export function craftScorecardDoc(r: CraftOut, a: { version: number; reportingPe
 
 export function catalogueScorecardDoc(r: CatalogueScore, a: { version: number; reportingPeriod: string; status: string; label: string }, m: Meta): ExportDoc {
   return {
-    title: `${a.label} v${a.version}${a.reportingPeriod ? ` — ${a.reportingPeriod}` : ''}`,
+    title: `${a.label} v${a.version}${a.reportingPeriod ? `, ${a.reportingPeriod}` : ''}`,
     meta: baseMeta(m, [['Basis', r.catalogue.version], ['Source', r.catalogue.source.title], ['Status', a.status]]),
     blocks: [
-      { kind: 'p', text: `Overall ${r.overall ?? '—'}% · completeness ${r.completeness}%${r.sdg ? ` · ${r.sdg.indicator}: ${r.sdg.value ?? '—'}%` : ''}` },
+      { kind: 'p', text: `Overall ${r.overall ?? '–'}% · completeness ${r.completeness}%${r.sdg ? ` · ${r.sdg.indicator}: ${r.sdg.value ?? '–'}%` : ''}` },
       { kind: 'p', text: r.catalogue.disclaimer },
       { kind: 'table', table: { title: 'Sections', sheet: 'Sections', columns: [{ header: 'Section', width: 3 }, { header: 'Score %', width: 0.8 }, { header: 'Scored / applicable', width: 1 }],
         rows: r.sections.map((s) => [s.name, pct(s.percent), `${s.scored}/${s.total}`]) } },

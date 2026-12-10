@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT validator system — engagements, teams and access (PR 2)
+// CRAFT validator system. Engagements, teams and access (PR 2)
 // ----------------------------------------------------------------------------
 // Shared vocabulary and pure rules for validation engagements. Used by
 // /api/engagements and the engagement pages. See
@@ -144,7 +144,7 @@ export const DECLARATIONS: Record<EngagementType, Declaration> = {
       'I took no part in preparing this organisation\'s self-assessment.',
       'I will keep everything I see confidential and use it only for this engagement.',
     ],
-    fundedPrompt: 'I have another tie to this organisation (ownership, employment or advisory) — disclose below.',
+    fundedPrompt: 'I have another tie to this organisation (ownership, employment or advisory). Disclose below.',
   },
 }
 

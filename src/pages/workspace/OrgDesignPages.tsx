@@ -9,10 +9,10 @@ import {
 } from '../../lib/org-design'
 
 const dash = (workspaceId: string) => ({ to: '/app/workspaces/$workspaceId/dashboard', params: { workspaceId }, label: 'Dashboard' })
-const cfgLabel = (id: string | null) => CONFIGURATIONS.find(c => c.id === id)?.label ?? '—'
+const cfgLabel = (id: string | null) => CONFIGURATIONS.find(c => c.id === id)?.label ?? '–'
 const RUBRIC_SECTION: Section = {
   id: 'rubric', title: 'Report review', chapter: '', intro: `Score your written analysis 1–10 on each criterion before submitting it. Marks are weighted and grouped by learning outcome; ${RUBRIC_PASS}/100 is the pass mark.`,
-  fields: RUBRIC.map(r => ({ key: r.id, label: `Ch. ${r.chapter} — ${r.criterion} (weight ${r.weight})`, type: 'scale', min: 1, max: 10, minLabel: 'Weak', maxLabel: 'Excellent' })),
+  fields: RUBRIC.map(r => ({ key: r.id, label: `Ch. ${r.chapter}, ${r.criterion} (weight ${r.weight})`, type: 'scale', min: 1, max: 10, minLabel: 'Weak', maxLabel: 'Excellent' })),
 }
 
 export function OrgDesignListPage({ workspaceId }: { workspaceId: string }) {
@@ -23,7 +23,7 @@ export function OrgDesignListPage({ workspaceId }: { workspaceId: string }) {
     <div className="space-y-6">
       <Header title="Organisational design & diagnosis" subtitle="Identify your structure and culture, test the design with Goold and Campbell’s nine tests, and generate an organisational analysis report." back={dash(workspaceId)} />
       <Card><CardContent className="flex flex-wrap items-end gap-3">
-        <div className="min-w-64 flex-1"><Input label="New review (e.g. Ministry of Health — 2026 design review)" value={title} onChange={e => setTitle(e.target.value)} /></div>
+        <div className="min-w-64 flex-1"><Input label="New review (e.g. Ministry of Health, 2026 design review)" value={title} onChange={e => setTitle(e.target.value)} /></div>
         <Button disabled={busy || !title.trim()} onClick={() => run(async () => { await api(wsPath(workspaceId, '/org-design'), { method: 'POST', body: { title } }); setTitle('') })}>Start review</Button>
       </CardContent></Card>
       <ErrorLine error={error} /><State loading={list.loading} error={list.error} />
@@ -55,7 +55,7 @@ export function OrgDesignPage({ workspaceId, reviewId }: { workspaceId: string; 
       <div className="flex flex-wrap gap-2">
         <a className="rounded-lg bg-emerald-700 px-3 py-2 text-sm font-medium text-white hover:bg-emerald-800" href={`/api${wsPath(workspaceId, `/org-design/${reviewId}/report`)}`}>Download report (Word)</a>
         {!frozen && <Button variant="outline" disabled={busy} onClick={() => run(() => api(wsPath(workspaceId, `/org-design/${reviewId}/finalise`), { method: 'POST', body: {} }))}>Finalise (admin)</Button>}
-        {frozen && <Badge className="bg-emerald-100 text-emerald-800">Final — answers are frozen</Badge>}
+        {frozen && <Badge className="bg-emerald-100 text-emerald-800">Final. Answers are frozen</Badge>}
       </div>
       <ErrorLine error={error} />
       <div className="grid gap-6 lg:grid-cols-[14rem_1fr_20rem]">
@@ -136,16 +136,16 @@ function DiagnosisPanel({ d }: { d: any }) {
       <Card><CardContent className="space-y-2 text-sm">
         <h2 className="font-semibold">Structure</h2>
         {c.scores.map((s: any) => (
-          <div key={s.id}><div className="flex justify-between text-xs"><span>{s.label}</span><span>{s.score ?? '—'}</span></div><ProgressBar value={s.score ?? 0} max={5} /></div>))}
+          <div key={s.id}><div className="flex justify-between text-xs"><span>{s.label}</span><span>{s.score ?? '–'}</span></div><ProgressBar value={s.score ?? 0} max={5} /></div>))}
         <p><b>{cfgLabel(c.dominant)}</b>{c.hybridWith && <> (hybrid with {cfgLabel(c.hybridWith)})</>}</p>
-        {c.expected && <p className={c.fit === 'mismatch' ? 'text-rose-700' : 'text-slate-600'}>Environment favours: {cfgLabel(c.expected)} — {c.fit === 'fits' ? 'fits' : 'mismatch'}</p>}
+        {c.expected && <p className={c.fit === 'mismatch' ? 'text-rose-700' : 'text-slate-600'}>Environment favours: {cfgLabel(c.expected)}, {c.fit === 'fits' ? 'fits' : 'mismatch'}</p>}
       </CardContent></Card>
       <Card><CardContent className="space-y-1 text-sm">
         <h2 className="font-semibold">Culture</h2>
-        <p>Strength: {cu.strength ?? '—'}/5</p>
-        <p>Handy: {optionLabel(HANDY, cu.handy.dominant) ?? '—'}{cu.handy.preferred && cu.handy.preferred !== cu.handy.dominant && <> → preferred {optionLabel(HANDY, cu.handy.preferred)}</>}</p>
-        <p>Deal &amp; Kennedy: {optionLabel(DEAL_KENNEDY, cu.dealKennedy.type) ?? '—'}</p>
-        <p>Metaphor: {optionLabel(METAPHORS, cu.metaphor) ?? '—'}</p>
+        <p>Strength: {cu.strength ?? '–'}/5</p>
+        <p>Handy: {optionLabel(HANDY, cu.handy.dominant) ?? '–'}{cu.handy.preferred && cu.handy.preferred !== cu.handy.dominant && <> → preferred {optionLabel(HANDY, cu.handy.preferred)}</>}</p>
+        <p>Deal &amp; Kennedy: {optionLabel(DEAL_KENNEDY, cu.dealKennedy.type) ?? '–'}</p>
+        <p>Metaphor: {optionLabel(METAPHORS, cu.metaphor) ?? '–'}</p>
       </CardContent></Card>
       <Card><CardContent className="space-y-1 text-sm">
         <h2 className="font-semibold">Nine tests</h2>
@@ -160,7 +160,7 @@ function DiagnosisPanel({ d }: { d: any }) {
       {d.rubric.overall !== null && <Card><CardContent className="text-sm">
         <h2 className="font-semibold">Report review</h2>
         {d.rubric.byOutcome.map((o: any) => <p key={o.outcome}>{LEARNING_OUTCOMES[o.outcome]}: {o.mark}</p>)}
-        <p className="font-medium">Overall {d.rubric.overall}/100 — {d.rubric.pass ? 'meets' : 'below'} the pass mark</p>
+        <p className="font-medium">Overall {d.rubric.overall}/100, {d.rubric.pass ? 'meets' : 'below'} the pass mark</p>
       </CardContent></Card>}
     </aside>
   )

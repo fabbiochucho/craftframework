@@ -25,7 +25,7 @@ import { orgContactsFor } from '../lib/validation-lifecycle.js'
 import { HttpError, requireOrgAccess } from '../lib/orgAccess.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/evidence-requests — the reviewing side of an ACTIVE engagement (validator team or funder) asks
+// /api/evidence-requests. The reviewing side of an ACTIVE engagement (validator team or funder) asks
 // the organisation for evidence; the organisation links evidence-registry items and submits; the reviewer
 // accepts or asks for more. Every step is audit-logged and emailed; overdue requests are reminded daily
 // (netlify/lib/evidence-requests.ts, run by validation-reminders).

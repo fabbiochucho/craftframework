@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validatorQuality.test.ts`.
+// Self-check. Run directly with `node src/lib/validatorQuality.test.ts`.
 import assert from 'node:assert/strict'
 import {
   FLAG_THRESHOLDS, isConfirmedStatus, isStars, outOfLine, positionsByValidator, reReviewFlags, reviewMetrics, summariseRatings, validatorStats,

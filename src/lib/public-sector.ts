@@ -1,15 +1,15 @@
 // Public-sector performance assessment (CRAFT-PSP 1.0) for ministries, departments, agencies,
 // subnational governments and public institutes. Brings together the layers through which African
 // public bodies are held to account:
-//  • APRM — the four thematic areas of the African Peer Review Mechanism (country-level reviews;
+//  • APRM. The four thematic areas of the African Peer Review Mechanism (country-level reviews;
 //    here, the institution's own contribution to each area);
-//  • national performance management systems — strategic and annual performance plans, performance
+//  • national performance management systems. Strategic and annual performance plans, performance
 //    contracts (e.g. Kenya performance contracting, Rwanda Imihigo, Nigeria ministerial performance
 //    bonds tracked by the Central Delivery Coordination Unit, South Africa DPME planning and HOD PMDS),
 //    delivery-unit reporting and data quality;
-//  • public financial management — the seven PEFA 2016 pillars;
-//  • evaluation — the six OECD-DAC criteria as revised in 2019 (coherence was added to the original five);
-//  • Agenda 2063 and the SDGs — alignment and reporting, plus South–South cooperation.
+//  • public financial management. The seven PEFA 2016 pillars;
+//  • evaluation. The six OECD-DAC criteria as revised in 2019 (coherence was added to the original five);
+//  • Agenda 2063 and the SDGs. Alignment and reporting, plus South–South cooperation.
 // CRAFT's 1–5 maturity rubric; not an APRM review, PEFA assessment or official national rating.
 import type { Catalogue, CatalogueItem, CatalogueSection } from './health-security.ts'
 
@@ -20,7 +20,7 @@ const it = (sectionId: string, rows: [string, string, string, boolean?][]): Cata
 export const PSP: Catalogue = {
   id: 'PSP', title: 'Public-sector performance assessment', version: 'CRAFT-PSP 1.0 (2026-10-14)',
   source: { title: 'APRM thematic areas; PEFA 2016 framework; OECD-DAC evaluation criteria (2019); AU Agenda 2063; UN SDGs', url: 'https://aprm.au.int/en/about/states' },
-  levels: ['1 — Absent', '2 — Initial / ad hoc', '3 — Defined', '4 — Implemented and resourced', '5 — Embedded, reviewed and improving'],
+  levels: ['1: Absent', '2: Initial / ad hoc', '3: Defined', '4: Implemented and resourced', '5: Embedded, reviewed and improving'],
   evidenceCap: 2,
   sections: [
     sec('aprm', 'APRM thematic areas', 'The institution’s contribution to the four APRM governance areas.'),

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/dataroom.test.ts`.
+// Self-check. Run directly with `node src/lib/dataroom.test.ts`.
 import assert from 'node:assert/strict'
 import { approvedForReview, computeProgress, countryCode, documentsForDomain, generateChecklist, MASTER_COMPLIANCE_MATRIX, requestListCsv } from './dataroom.ts'
 

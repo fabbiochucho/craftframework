@@ -5,7 +5,7 @@ import { complianceItems } from '../../db/schema.js'
 import { canAccessOrg, resolveCaller, forbidden, unauthorized, mfaRequired } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
 
-// /api/compliance — the unified Obligations & Reporting Calendar. Queried by the
+// /api/compliance. The unified Obligations & Reporting Calendar. Queried by the
 // daily compliance-alerts scheduled function for 90/30/overdue warnings. Every
 // request is scoped to the verified caller's accessible tenants.
 const handleRequest = async (req: Request) => {
@@ -27,7 +27,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(rows)
     }
 
-    // POST — create one or many obligations. body: an obligation, or { items: [] }
+    // POST. Create one or many obligations. body: an obligation, or { items: [] }
     if (req.method === 'POST') {
       const body = await req.json()
       const incoming = Array.isArray(body?.items) ? body.items : [body]
@@ -74,7 +74,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(rows, { status: 201 })
     }
 
-    // PATCH — update an obligation. body: { id, status?, nextDueDate? }
+    // PATCH. Update an obligation. body: { id, status?, nextDueDate? }
     if (req.method === 'PATCH') {
       const { id, status, nextDueDate } = await req.json()
       if (!id) return Response.json({ error: 'id required' }, { status: 400 })

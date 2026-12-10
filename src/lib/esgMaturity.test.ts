@@ -37,8 +37,8 @@ assert.ok(!/\b(compliant|certified)\b/i.test(JSON.stringify(ESG_STAGES)))
 import { stageLabel } from './esgMaturity.ts'
 assert.equal(stageLabel(none), 'Not yet at Foundations')
 assert.equal(stageLabel(top), 'Stage 5: Systemic leadership')
-assert.equal(stageLabel(l), 'Stage 4: Integrated value (provisional — answer 9 remaining questions to confirm)')
-assert.equal(stageLabel(esgMaturity(all(4), {})), 'Stage 5: Systemic leadership (self-reported — add evidence to confirm)')
+assert.equal(stageLabel(l), 'Stage 4: Integrated value (provisional; answer 9 remaining questions to confirm)')
+assert.equal(stageLabel(esgMaturity(all(4), {})), 'Stage 5: Systemic leadership (self-reported; add evidence to confirm)')
 // Minor fixes: the new-questions notice is for organisations that answered the original assessment
 import { NEW_ESG_IDS, shouldShowNewQuestionsNotice } from './esgMaturity.ts'
 assert.equal(NEW_ESG_IDS.length, 12, 'eight maturity questions and four net-zero questions')

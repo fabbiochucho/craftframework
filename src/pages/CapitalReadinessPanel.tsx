@@ -56,7 +56,7 @@ export function CapitalReadinessPanel() {
         <Card className="p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Current Rung</p>
           <p className="mt-2 text-3xl font-bold text-slate-800">
-            {rung === 0 ? '—' : `${rung} / 7`}
+            {rung === 0 ? '–' : `${rung} / 7`}
           </p>
           <p className="mt-1 text-xs text-slate-400">{rungMeta ? rungMeta.name : 'Not yet at Level 1'}</p>
         </Card>

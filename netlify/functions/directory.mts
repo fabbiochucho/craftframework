@@ -20,7 +20,7 @@ import {
   ADMIN_ACCREDITATION_ACTIONS, SENIORITY, cleanList, credentialLabel, effectiveAccreditation, matchesQuery, validatorLevel,
 } from '../../src/lib/validatorDirectory.js'
 
-// /api/directory — the validator system's three-way directory (spec PR 1).
+// /api/directory. The validator system's three-way directory (spec PR 1).
 // Signed-in only. Organisations find validators and funding partners; funding
 // partners (active staff of a funding_partner firm) also find opted-in
 // organisations. Brief profiles never carry scores, evidence or contact

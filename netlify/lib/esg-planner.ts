@@ -1,4 +1,4 @@
-// CRAFT ESG & Sustainability Implementation Planner — framework catalogue and
+// CRAFT ESG & Sustainability Implementation Planner. Framework catalogue and
 // the SEC Nigeria IFRS S1/S2 implementation-plan template. Pure logic so it can
 // be self-checked with `node netlify/lib/esg-planner.test.ts`.
 //
@@ -132,7 +132,7 @@ export const ESG_CATALOGUE: readonly CatalogueFramework[] = [
     ],
   },
   {
-    name: SEC_NG_FRAMEWORK, title: 'SEC Nigeria — IFRS S1/S2 Implementation Plan', category: 'regulatory_requirement',
+    name: SEC_NG_FRAMEWORK, title: 'SEC Nigeria: IFRS S1/S2 Implementation Plan', category: 'regulatory_requirement',
     publisher: 'Securities and Exchange Commission, Nigeria', sourceUrl: SEC_NG_CIRCULAR.url, obligation: 'mandatory', jurisdiction: 'NG',
     applicability: 'all', version: `Circular of ${SEC_NG_CIRCULAR.issued}`, lastVerified: '2026-10-11', requiresVerification: false,
     note: `${SEC_NG_CIRCULAR.appliesTo} must submit an implementation plan by ${SEC_NG_CIRCULAR.submissionDeadline}. Check the SEC page for later updates.`,
@@ -162,8 +162,8 @@ export type Readiness = 'early' | 'developing' | 'advanced'
 export type Horizon = '90d' | '12m' | '24m'
 export const HORIZON_DAYS: Record<Horizon, number> = { '90d': 90, '12m': 365, '24m': 730 }
 
-// SEC page: PIEs (incl. public companies and significant operators) — periods beginning on or after
-// 1 Jan 2028; SMEs — 1 Jan 2030. Anything else must be confirmed by the user, never assumed.
+// SEC page: PIEs (incl. public companies and significant operators). Periods beginning on or after
+// 1 Jan 2028; SMEs, 1 Jan 2030. Anything else must be confirmed by the user, never assumed.
 export function defaultFirstReportingYear(entity: EntityType): number | null {
   if (entity === 'public_company' || entity === 'spicmo') return 2028
   if (entity === 'sme') return 2030
@@ -316,7 +316,7 @@ const ENTITY_LABEL: Record<EntityType, string> = {
 export function firstReportingLine(year: number | null): string {
   return year
     ? `First in-scope reporting period begins on or after 1 January ${year}. Confirm against the FRCN Roadmap for this entity.`
-    : 'First reporting period not yet confirmed — requires confirmation against the FRCN Roadmap.'
+    : 'First reporting period not yet confirmed; requires confirmation against the FRCN Roadmap.'
 }
 
 // Word-compatible HTML: opens and edits in Word / LibreOffice / Google Docs.
@@ -326,7 +326,7 @@ export function renderPlanDoc(settings: PlanSettings, rows: PlanRow[], generated
     const r = byId.get(t.id)
     const ms = r?.milestones ?? []
     return `<h2>${i + 1}. ${esc(r?.requirementText ?? t.id)}</h2>
-<p><b>Accountable owner:</b> ${esc(r?.owner || t.owner)} &nbsp; <b>Timeline:</b> ${esc(r?.timelineStart ?? '—')} to ${esc(r?.timelineEnd ?? '—')} &nbsp; <b>Status:</b> ${esc(r?.status ?? 'not_started')}</p>
+<p><b>Accountable owner:</b> ${esc(r?.owner || t.owner)} &nbsp; <b>Timeline:</b> ${esc(r?.timelineStart ?? '–')} to ${esc(r?.timelineEnd ?? '–')} &nbsp; <b>Status:</b> ${esc(r?.status ?? 'not_started')}</p>
 ${t.id === 'SEC-NG-7' ? `<p><b>${esc(firstReportingLine(settings.firstReportingYear))}</b></p>` : ''}
 <h3>Activities</h3>${list(t.activities)}
 <h3>Milestones</h3><table border="1" cellpadding="4" cellspacing="0"><tr><th>#</th><th>Milestone</th><th>Target date</th><th>Status</th><th>Completion evidence</th></tr>
@@ -334,7 +334,7 @@ ${ms.map((m) => `<tr><td>${m.milestoneNum}</td><td>${esc(m.description)}</td><td
 <h3>Required evidence</h3>${list(t.evidence)}
 <p><b>Dependencies:</b> ${esc(t.dependsOn.length ? t.dependsOn.join(', ') : 'None')}<br><b>Completion indicator:</b> ${esc(t.completion)}<br><b>Budget assumption:</b> ${esc(t.budget)}</p>`
   }).join('\n')
-  return `<!doctype html><html><head><meta charset="utf-8"><title>IFRS S1/S2 Implementation Plan — ${esc(settings.organisationName)}</title>
+  return `<!doctype html><html><head><meta charset="utf-8"><title>IFRS S1/S2 Implementation Plan, ${esc(settings.organisationName)}</title>
 <style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;line-height:1.4}h1{font-size:18pt}h2{font-size:14pt;margin-top:18pt}h3{font-size:11pt}table{border-collapse:collapse;width:100%}th{background:#e8f5ee;text-align:left}</style></head><body>
 <h1>IFRS S1/S2 Implementation Plan</h1>
 <p><b>Organisation:</b> ${esc(settings.organisationName)}<br><b>Organisation type:</b> ${esc(ENTITY_LABEL[settings.entityType])}<br><b>Planning horizon:</b> ${esc(settings.horizon)} from ${esc(settings.startDate)}<br><b>Generated:</b> ${esc(generatedOn)} with CRAFT</p>

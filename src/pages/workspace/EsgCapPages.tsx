@@ -50,7 +50,7 @@ export function EsgRequirementsPage({ workspaceId }: { workspaceId: string }) {
       <Table><Thead><tr><Th>Framework</Th><Th>Requirement</Th><Th>Category</Th><Th>Priority</Th><Th>Deadline</Th><Th>Implementation</Th><Th>Gap</Th></tr></Thead>
         <Tbody>{list.data?.map(r => (
           <tr key={r.id}><Td>{r.frameworkName}</Td><Td><b>{r.requirementId}</b> {r.requirementText}</Td><Td>{r.category}</Td>
-            <Td><Badge className={SEVERITY_STYLE[r.priority] ?? ''}>{r.priority}</Badge></Td><Td>{r.implementationDeadline ?? '—'}</Td>
+            <Td><Badge className={SEVERITY_STYLE[r.priority] ?? ''}>{r.priority}</Badge></Td><Td>{r.implementationDeadline ?? '–'}</Td>
             <Td>{r.plan
               ? <Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/esg/implementation/$requirementId" params={{ workspaceId, requirementId: String(r.id) }}><StatusPill value={r.plan.status} /></Link>
               : <Button size="sm" variant="outline" onClick={() => run(() => api(wsPath(workspaceId, `/esg-requirements/${r.id}/create-plan`), { method: 'POST', body: {} }))}>Create plan</Button>}</Td>
@@ -140,7 +140,7 @@ export function EsgRoadmapPage({ workspaceId }: { workspaceId: string }) {
             <Td className={w.variance > 0 ? 'text-rose-700' : ''}>{money(w.variance)}{w.currencies.length > 1 && <span className="text-xs text-amber-700"> (mixed currencies)</span>}</Td></tr>)}</Tbody></Table>
         {a.totals.length > 0 && <p className="text-sm">Totals: {a.totals.map((t: any) => `${t.currency} ${money(t.estimate)} budget, ${money(t.actual)} spent (${t.variance > 0 ? 'over' : 'under'} by ${money(Math.abs(t.variance))})`).join(' · ')}{a.unbudgeted > 0 && ` · ${a.unbudgeted} item(s) without a budget`}</p>}
         <h2 className="text-lg font-semibold">Dependencies</h2>
-        <p className="text-sm">Critical path ({a.criticalPath.days} days): {a.criticalPath.taskIds.map(label).join(' → ') || '—'}</p>
+        <p className="text-sm">Critical path ({a.criticalPath.days} days): {a.criticalPath.taskIds.map(label).join(' → ') || '–'}</p>
         {a.blocked.length > 0 && <p role="alert" className="rounded bg-amber-50 p-2 text-sm text-amber-800">Blocked: {a.blocked.map((b: any) => `${label(b.taskId)} is in progress but waits on ${b.waitingOn.map(label).join(', ')}`).join('; ')}</p>}
         {a.conflicts.length > 0 && <ul className="list-disc pl-5 text-sm text-rose-700">{a.conflicts.map((c: any) => <li key={`${c.taskId}-${c.dependsOn}`}>Schedule conflict: {c.message}</li>)}</ul>}
         <DependencyGraph items={items} critical={a.criticalPath.taskIds} />
@@ -150,7 +150,7 @@ export function EsgRoadmapPage({ workspaceId }: { workspaceId: string }) {
         const end = new Date(i.end ?? i.deadline ?? start).getTime()
         return (
           <div key={i.planId} className="rounded-lg border border-slate-200 bg-white p-3">
-            <p className="text-sm font-medium">{i.requirementId} — {i.text} <span className="text-slate-400">({i.percentComplete}%)</span></p>
+            <p className="text-sm font-medium">{i.requirementId}, {i.text} <span className="text-slate-400">({i.percentComplete}%)</span></p>
             <div className="relative mt-2 h-3 rounded bg-slate-100">
               <div className="absolute h-3 rounded bg-emerald-500" style={{ left: `${((start - min) / span) * 100}%`, width: `${Math.max(((end - start) / span) * 100, 2)}%` }} />
             </div>
@@ -167,7 +167,7 @@ export function EsgPlanPage({ workspaceId, requirementId }: { workspaceId: strin
   const req = rm.data?.find((r: any) => String(r.id) === requirementId)
   if (!req) return <State loading={rm.loading} error={rm.error ?? (rm.data ? 'Requirement not found' : null)} />
   const plan = req.plan
-  if (!plan) return <p className="text-sm text-slate-500">No plan yet — create one from the requirements list.</p>
+  if (!plan) return <p className="text-sm text-slate-500">No plan yet. Create one from the requirements list.</p>
   const update = (body: object) => run(() => api(wsPath(workspaceId, `/esg-plans/${plan.id}`), { method: 'PUT', body }))
   return (
     <div className="max-w-2xl space-y-4">
@@ -266,7 +266,7 @@ export function CapHubPage({ workspaceId }: { workspaceId: string }) {
         <Tbody>{list.data?.map(c => (
           <tr key={c.id}><Td>{c.sourceType.replace('_', ' ')}</Td>
             <Td><Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/actions/$capId" params={{ workspaceId, capId: String(c.id) }}>{c.findingDescription}</Link></Td>
-            <Td><Badge className={SEVERITY_STYLE[c.severity]}>{c.severity}</Badge></Td><Td>{c.assignedTo ?? '—'}</Td><Td>{c.dueDate ?? '—'}</Td><Td><StatusPill value={c.status} />{c.escalationLevel > 0 && c.status !== 'completed' && <Badge className="ml-1 bg-rose-100 text-rose-700">escalated L{c.escalationLevel}</Badge>}{c.mergedInto && <span className="ml-1 text-xs text-slate-500">→ #{c.mergedInto}</span>}</Td></tr>))}</Tbody></Table>
+            <Td><Badge className={SEVERITY_STYLE[c.severity]}>{c.severity}</Badge></Td><Td>{c.assignedTo ?? '–'}</Td><Td>{c.dueDate ?? '–'}</Td><Td><StatusPill value={c.status} />{c.escalationLevel > 0 && c.status !== 'completed' && <Badge className="ml-1 bg-rose-100 text-rose-700">escalated L{c.escalationLevel}</Badge>}{c.mergedInto && <span className="ml-1 text-xs text-slate-500">→ #{c.mergedInto}</span>}</Td></tr>))}</Tbody></Table>
     </div>
   )
 }
@@ -305,7 +305,7 @@ export function CapDetailPage({ workspaceId, capId }: { workspaceId: string; cap
   return (
     <div className="space-y-6">
       <Header title={c.findingDescription} back={{ to: '/app/workspaces/$workspaceId/actions', params: { workspaceId }, label: 'Corrective Action & Evidence Hub' }} />
-      <p className="flex items-center gap-2 text-sm"><StatusPill value={c.status} /><Badge className={SEVERITY_STYLE[c.severity]}>{c.severity}</Badge> due {c.dueDate ?? '—'} · owner {c.assignedTo ?? 'unassigned'}</p>
+      <p className="flex items-center gap-2 text-sm"><StatusPill value={c.status} /><Badge className={SEVERITY_STYLE[c.severity]}>{c.severity}</Badge> due {c.dueDate ?? '–'} · owner {c.assignedTo ?? 'unassigned'}</p>
       <ErrorLine error={error} />
       <p className="text-sm text-slate-600">Verification requires approved, nonarchived evidence that has not expired. Closure rechecks the current evidence.</p>
       {c.status === 'merged' && <p role="alert" className="rounded bg-slate-100 p-2 text-sm">Merged into <Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/actions/$capId" params={{ workspaceId, capId: String(c.mergedInto) }}>CAP #{c.mergedInto}</Link>. This record is kept for provenance.</p>}
@@ -348,7 +348,7 @@ export function CapDetailPage({ workspaceId, capId }: { workspaceId: string; cap
             </div>)}
         </div>
       </Accordion>
-      <Accordion title="Action history (audit trail)"><ul className="space-y-1 p-3 text-xs text-slate-600">{c.history.map((h: any) => <li key={h.id}>{new Date(h.timestamp).toLocaleString()} — {h.actorId}: {h.event} {h.newValue ?? ''}</li>)}</ul></Accordion>
+      <Accordion title="Action history (audit trail)"><ul className="space-y-1 p-3 text-xs text-slate-600">{c.history.map((h: any) => <li key={h.id}>{new Date(h.timestamp).toLocaleString()}, {h.actorId}: {h.event} {h.newValue ?? ''}</li>)}</ul></Accordion>
       <Accordion title={`Related evidence (${c.evidenceLinks.length})`}><ul className="p-3 text-sm">{c.evidenceLinks.map((l: any) => <li key={l.id}><Link className="text-emerald-700 underline" to="/app/workspaces/$workspaceId/evidence/$evidenceId" params={{ workspaceId, evidenceId: String(l.evidenceId) }}>Evidence #{l.evidenceId}</Link> ({l.linkType})</li>)}</ul></Accordion>
       {!closed && <Card><CardContent className="flex flex-wrap items-end gap-3">
         <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={close.effectivenessRequired} onChange={e => setClose({ ...close, effectivenessRequired: e.target.checked })} /> Require an effectiveness review after closure</label>
@@ -362,7 +362,7 @@ export function CapDetailPage({ workspaceId, capId }: { workspaceId: string; cap
         <Input label="Review notes (what was tested and what it showed)" value={review.notes} onChange={e => setReview({ ...review, notes: e.target.value })} />
         <div className="flex gap-2">
           <Button disabled={!review.notes} onClick={() => run(() => api(wsPath(workspaceId, `/cap/${capId}/effectiveness`), { method: 'POST', body: { result: 'effective', notes: review.notes } }))}>Effective</Button>
-          <Button variant="destructive" disabled={!review.notes} onClick={() => run(() => api(wsPath(workspaceId, `/cap/${capId}/effectiveness`), { method: 'POST', body: { result: 'not_effective', notes: review.notes } }))}>Not effective — reopen</Button>
+          <Button variant="destructive" disabled={!review.notes} onClick={() => run(() => api(wsPath(workspaceId, `/cap/${capId}/effectiveness`), { method: 'POST', body: { result: 'not_effective', notes: review.notes } }))}>Not effective. Reopen</Button>
         </div>
       </CardContent></Card>}
       {closed && <Card><CardContent className="flex flex-wrap items-end gap-3">

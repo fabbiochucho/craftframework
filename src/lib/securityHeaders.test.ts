@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/securityHeaders.test.ts`.
+// Self-check. Run directly with `node src/lib/securityHeaders.test.ts`.
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { securityHeaders } from './securityHeaders.ts'

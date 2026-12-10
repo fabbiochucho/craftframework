@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/org-design.test.ts`.
+// Self-check. Run directly with `node src/lib/org-design.test.ts`.
 import assert from 'node:assert/strict'
 import { cleanSection, dealKennedyType, diagnose, expectedConfiguration, NINE_TESTS, RUBRIC, SECTIONS } from './org-design.ts'
 

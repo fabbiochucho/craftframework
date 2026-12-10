@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/analyticsRoutes.test.ts`.
+// Self-check. Run directly with `node src/lib/analyticsRoutes.test.ts`.
 import assert from 'node:assert/strict'
 import { readdirSync } from 'node:fs'
 import { ROUTE_CLASS_BY_FILE, classifyPath, classifyRouteFile, routeFilePattern, routePattern } from './analyticsRoutes.ts'

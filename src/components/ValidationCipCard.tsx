@@ -26,7 +26,7 @@ async function api<T = any>(path: string, init?: { method?: string; json?: unkno
   return body as T
 }
 
-const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '—')
+const fmt = (d?: string | null) => (d ? new Date(d).toLocaleDateString() : '–')
 
 export function ValidationCipCard() {
   const [plans, setPlans] = useState<Plan[] | null>(null)
@@ -100,7 +100,7 @@ function ActionRow({ a, editable, base, act }: { a: Action; editable: boolean; b
           <Input label="Due date" type="date" value={due} onChange={(e) => setDue(e.target.value)} />
           <Button size="sm" variant="outline" onClick={() => void act(() => api(`${base}/cip-actions/${a.id}`, { method: 'PUT', json: { owner, dueDate: due || null } }), 'Action saved')}>Save</Button>
         </div>
-      ) : <p className="text-slate-600">Owner {a.owner ?? '—'} · due {fmt(a.dueDate)}</p>}
+      ) : <p className="text-slate-600">Owner {a.owner ?? '–'} · due {fmt(a.dueDate)}</p>}
       {editable && !done && (
         <div className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end">
           <Input label="Proof it was done (document reference or link)" value={proof} onChange={(e) => setProof(e.target.value)} />

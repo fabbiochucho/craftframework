@@ -20,7 +20,7 @@ const COUNTRY_LANG: Record<string, string> = {
 // Sets a readable (non-HttpOnly) `craft_lang_hint` cookie derived from the
 // visitor's IP geolocation. The client i18n layer reads it as a fallback when
 // the visitor has not already chosen a language. We never override an explicit
-// choice — that lives in localStorage on the client.
+// choice, that lives in localStorage on the client.
 export default async (_req: Request, context: Context) => {
   const country = context.geo?.country?.code?.toUpperCase()
   const lang = country ? COUNTRY_LANG[country] : undefined

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/validationLifecycle.test.ts`.
+// Self-check. Run directly with `node src/lib/validationLifecycle.test.ts`.
 import assert from 'node:assert/strict'
 import {
   addMonths, checkpointSyncPlan, cipActionProblems, cipDoneProblems, cipProgress, derivedStatusReason, isIsoDate, progressLine, addWorkingDays, dueReminders, effectiveExpiry, effectiveStatus, isStarred, issuedValidity, MATERIAL_EVENTS, nextFollowUp,

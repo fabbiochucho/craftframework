@@ -9,7 +9,7 @@ import { clientIp, overLimit } from '../lib/public-rate-limit.js'
 import { sendReminderEmail } from '../lib/reminder-email.js'
 import { CONCERN_CATEGORIES, normaliseVerificationId } from '../../src/lib/validationStatement.js'
 
-// /api/public/validation/:verificationId — the PUBLIC verification of an issued validation (PR 6).
+// /api/public/validation/:verificationId. The PUBLIC verification of an issued validation (PR 6).
 // No sign-in. There is NO list or search: a validation is found only by its random ID (or the QR on its PDF).
 //
 //   GET  /:id                 the public view (see netlify/lib/public-validation.ts for exactly what it holds)

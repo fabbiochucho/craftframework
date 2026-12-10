@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/dma.test.ts` — the ESRS double materiality assessment.
+// Self-check: `node src/lib/dma.test.ts`. The ESRS double materiality assessment.
 import assert from 'node:assert/strict'
 import {
   DMA_TOPICS, DEFAULT_THRESHOLDS, emptyAssessment, esrsMatters, impactScore, financialScore, isMaterial, dmaResult,

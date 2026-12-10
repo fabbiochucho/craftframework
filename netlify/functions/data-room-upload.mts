@@ -7,7 +7,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { encodeEvidence } from '../lib/evidence-storage.js'
 
 // ============================================================================
-// CRAFT v4.0 — Data Room evidence upload sink
+// CRAFT v4.0: Data Room evidence upload sink
 // ----------------------------------------------------------------------------
 // The companion to presigned-url.mts. After the client obtains a reserved key
 // from /api/presigned-url it PUTs the file bytes here. This function streams
@@ -17,12 +17,12 @@ import { encodeEvidence } from '../lib/evidence-storage.js'
 //
 // Multi-tenant isolation: the store name is derived from the org slug embedded
 // in the key (the first path segment), which presigned-url took from the trusted
-// `x-craft-org` edge header — a Kenyan NGO can never write into a Nigerian
+// `x-craft-org` edge header. A Kenyan NGO can never write into a Nigerian
 // ministry's store.
 // ============================================================================
 
 function storeNameForKey(key: string): string {
-  // Keys are `${orgSlug}/${category}/${stamp}-${fileName}` — the org slug is the
+  // Keys are `${orgSlug}/${category}/${stamp}-${fileName}`. The org slug is the
   // first segment and selects the tenant-scoped store.
   const orgSlug = key.split('/')[0] || 'unscoped'
   return `data-room-${orgSlug}`
@@ -54,7 +54,7 @@ const handleRequest = async (req: Request, _context: Context) => {
     return Response.json({ error: 'Unknown or expired upload key' }, { status: 404 })
   }
   if (meta.expiresAt && Date.now() > Date.parse(meta.expiresAt)) {
-    return Response.json({ error: 'Upload key has expired — request a new one' }, { status: 410 })
+    return Response.json({ error: 'Upload key has expired; request a new one' }, { status: 410 })
   }
   if (!meta.organizationId || !(await canAccessOrg(caller, meta.organizationId))) return forbidden()
 
@@ -72,7 +72,7 @@ const handleRequest = async (req: Request, _context: Context) => {
       return Response.json({ error: `File exceeds the ${MAX_UPLOAD_BYTES / (1024 * 1024)} MB limit` }, { status: 413 })
     }
     const contentType = req.headers.get('content-type') || 'application/octet-stream'
-    // Evidence is often photographed on-site — strip EXIF/GPS and embedded
+    // Evidence is often photographed on-site. Strip EXIF/GPS and embedded
     // editor metadata from images before they're stored.
     buf = stripImageMetadata(buf, contentType)
 

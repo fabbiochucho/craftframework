@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/staleChunk.test.ts`.
+// Self-check. Run directly with `node src/lib/staleChunk.test.ts`.
 import assert from 'node:assert/strict'
 import { isReloadingForStaleChunk, isStaleChunkError, reloadForStaleChunk } from './staleChunk.ts'
 

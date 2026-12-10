@@ -19,7 +19,7 @@ import {
 } from '../../src/lib/validationLifecycle.js'
 import { FRAMEWORKS, knownIndicatorIds } from '../../src/lib/validationReview.js'
 
-// /api/validations — the issued validation's lifecycle (validator system PR 5).
+// /api/validations. The issued validation's lifecycle (validator system PR 5).
 //
 //   GET    /                          validations the caller is party to
 //   GET    /:id                       detail: status, validity, follow-ups, material events, history

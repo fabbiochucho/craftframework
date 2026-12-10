@@ -208,16 +208,16 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
             </>
           ) : (
             <>
-              <p className="mt-2 text-3xl font-bold text-slate-300">—</p>
+              <p className="mt-2 text-3xl font-bold text-slate-300">–</p>
               <p className="mt-1 text-xs text-slate-400">Answer an indicator to begin</p>
             </>
           )}
         </Card>
-        <Stat label="Composite Score" value={answered === 0 ? '—' : `${composite.toFixed(2)} / 5`} hint="Mean across answered indicators" accent={compositeAccent} />
+        <Stat label="Composite Score" value={answered === 0 ? '–' : `${composite.toFixed(2)} / 5`} hint="Mean across answered indicators" accent={compositeAccent} />
         <Card className="p-5">
           <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Areas to strengthen</p>
           <p className={cn('mt-2 text-3xl font-bold', band?.weakLinks.length ? 'text-rose-600' : 'text-slate-800')}>
-            {band ? band.weakLinks.length : '—'}
+            {band ? band.weakLinks.length : '–'}
           </p>
           <p className="mt-1 text-xs text-slate-400">Dimensions below {m.weakestLinkFloor.toFixed(1)} / 5</p>
         </Card>
@@ -294,7 +294,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
                       <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-100">
                         <div className={cn('h-full rounded-full transition-[width]', st.bar)} style={{ width: `${((r.score ?? 0) / 5) * 100}%` }} />
                       </div>
-                      <span className="font-mono text-xs text-slate-600">{r.score == null ? '—' : r.score.toFixed(1)}</span>
+                      <span className="font-mono text-xs text-slate-600">{r.score == null ? '–' : r.score.toFixed(1)}</span>
                     </div>
                     {r.weakest && r.status !== 'holds' && (
                       <p className="mt-1.5 text-xs text-slate-500">

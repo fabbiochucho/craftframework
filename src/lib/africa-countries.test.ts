@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/africa-countries.test.ts`.
+// Self-check. Run directly with `node src/lib/africa-countries.test.ts`.
 import assert from 'node:assert/strict'
 import { AFRICA_COUNTRIES, countriesBy } from './africa-countries.ts'
 

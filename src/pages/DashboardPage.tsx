@@ -133,7 +133,7 @@ export function DashboardPage() {
             <p className="font-semibold text-amber-900">Next step: show your policies at work</p>
             <p className="text-sm text-amber-800">
               Implementation Evidence is <strong>{implementationEvidence}%</strong>, below the{' '}
-              {PAPER_COMPLIANCE_THRESHOLD}% threshold, so accreditation stays at Level C for now. Evidence that your
+              {PAPER_COMPLIANCE_THRESHOLD}% threshold, so accreditation {accred.capped ? 'stays at Level C for now' : 'cannot go above Level C yet'}. Evidence that your
               systems are in use (records, approvals, reconciliations) lifts the cap.
             </p>
           </div>
@@ -151,7 +151,7 @@ export function DashboardPage() {
             <p className="font-semibold text-emerald-800">Your Climate &amp; ESG Lens is active</p>
             <p className="text-sm text-emerald-700">
               0 of {lensQuestionCount('climate')} Climate &amp; ESG questions are complete. Begin the module to populate
-              the Climate &amp; ESG radar axis and unlock your Article 6 readiness signals.
+              the Climate &amp; ESG radar axis and see your Article 6 readiness signals.
             </p>
           </div>
           <Link to="/assessment" className="shrink-0 self-center text-sm font-semibold text-emerald-700 hover:underline">

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/screening.test.ts`.
+// Self-check. Run directly with `node src/lib/screening.test.ts`.
 import assert from 'node:assert/strict'
 import { classify, cleanSubjects, listName, screeningState, summarise } from './screening.ts'
 

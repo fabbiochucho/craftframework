@@ -130,7 +130,7 @@ function Overview({ d }: { d: Detail }) {
             {BANDS_ORDER.map((b) => (
               <div key={b} className="rounded-md border border-slate-200 p-2">
                 <p className={`inline-block rounded px-1.5 py-0.5 text-xs font-semibold ${BAND_STYLE[b]}`}>{BAND_LABEL[b]}</p>
-                <p className="mt-1 text-sm text-slate-800">{s.lists[b].join(', ') || '—'}</p>
+                <p className="mt-1 text-sm text-slate-800">{s.lists[b].join(', ') || '–'}</p>
               </div>
             ))}
           </div>
@@ -148,7 +148,7 @@ function Overview({ d }: { d: Detail }) {
                 <tr key={u.nodeId} className="border-t border-slate-100">
                   <td className="py-1.5 pr-3 text-slate-800">{u.name}</td>
                   <td className="pr-3">{r ? <span className={`rounded px-1.5 py-0.5 text-xs font-semibold ${BAND_STYLE[r.band]}`}>{BAND_LABEL[r.band]}</span> : <span className="text-xs text-slate-400">Not entered</span>}</td>
-                  <td className="pr-3 tabular-nums">{cap?.median != null ? cap.median.toFixed(2) : <span className="text-xs text-slate-400">{cap?.members ? `fewer than 5 members (${cap.members})` : '—'}</span>}</td>
+                  <td className="pr-3 tabular-nums">{cap?.median != null ? cap.median.toFixed(2) : <span className="text-xs text-slate-400">{cap?.members ? `fewer than 5 members (${cap.members})` : '–'}</span>}</td>
                   <td className="text-xs text-slate-500">{cap?.round ? `${cap.round} · ${cap.instrument}` : ''}</td>
                 </tr>
               )

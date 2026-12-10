@@ -4,7 +4,7 @@ import { onboardingOptouts } from '../../db/schema.js'
 import { logger, monitored } from '../lib/logger.js'
 import { optOutSecret, verifyOptOutToken } from '../lib/onboarding-nudge.js'
 
-// /api/onboarding-optout?t=<signed token> — the one-click 'stop these reminders' link in the nudge email.
+// /api/onboarding-optout?t=<signed token>. The one-click 'stop these reminders' link in the nudge email.
 // No sign-in: the HMAC-signed token (made only by the server, for one address) is the proof. A GET records
 // the opt-out so the link works from any mail client in a single click; a mail scanner that opens it only
 // ever stops reminders, which is the safe direction to fail in. A POST (RFC 8058 one-click) does the same.

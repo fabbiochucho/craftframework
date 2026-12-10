@@ -1,6 +1,6 @@
 // Strips EXIF/GPS and embedded-editor metadata from uploaded images before they
 // are stored. A photo taken on a phone commonly carries GPS coordinates, device
-// serial numbers, and author/software tags in its metadata — for Data Room
+// serial numbers, and author/software tags in its metadata, for Data Room
 // evidence (often photographed on-site at an institution) that's a real privacy
 // leak if the raw file is ever shared or exported.
 //
@@ -10,8 +10,8 @@
 // are simple enough to walk directly.
 //
 // Covers: JPEG (strips APP1/EXIF+XMP and APP13/Photoshop-IPTC segments) and PNG
-// (strips tEXt/zTXt/iTXt/eXIf/tIME chunks). PDF/DOC/DOCX/XLS/XLSX/CSV — the rest
-// of the upload allow-list — are passed through unchanged; stripping their
+// (strips tEXt/zTXt/iTXt/eXIf/tIME chunks). PDF/DOC/DOCX/XLS/XLSX/CSV. The rest
+// of the upload allow-list. Are passed through unchanged; stripping their
 // metadata needs a format-specific library (pdf-lib for PDF, zip/XML surgery
 // for Office formats) and is a separate, larger piece of work.
 //
@@ -25,11 +25,11 @@ function stripJpeg(buf: Buffer): Buffer {
   const STRIP_MARKERS = new Set([0xe1, 0xed]) // APP1 (EXIF/XMP), APP13 (Photoshop/IPTC)
 
   while (pos + 4 <= buf.length) {
-    if (buf[pos] !== 0xff) return buf // malformed — bail out unchanged
+    if (buf[pos] !== 0xff) return buf // malformed. Bail out unchanged
     const marker = buf[pos + 1]
 
     if (marker === 0xd9) {
-      // EOI with nothing after — done.
+      // EOI with nothing after. Done.
       out.push(buf.subarray(pos, pos + 2))
       return Buffer.concat(out)
     }
@@ -42,14 +42,14 @@ function stripJpeg(buf: Buffer): Buffer {
 
     const length = buf.readUInt16BE(pos + 2) // includes these 2 length bytes
     const segmentEnd = pos + 2 + length
-    if (segmentEnd > buf.length) return buf // malformed — bail out unchanged
+    if (segmentEnd > buf.length) return buf // malformed. Bail out unchanged
 
     if (!STRIP_MARKERS.has(marker)) {
       out.push(buf.subarray(pos, segmentEnd))
     }
     pos = segmentEnd
   }
-  // Ran out of bytes before hitting SOS or EOI — truncated/malformed input.
+  // Ran out of bytes before hitting SOS or EOI. Truncated/malformed input.
   return buf
 }
 
@@ -64,7 +64,7 @@ function stripPng(buf: Buffer): Buffer {
     const length = buf.readUInt32BE(pos)
     const type = buf.toString('ascii', pos + 4, pos + 8)
     const chunkEnd = pos + 12 + length // length + type(4) + data + crc(4)
-    if (chunkEnd > buf.length) return buf // malformed — bail out unchanged
+    if (chunkEnd > buf.length) return buf // malformed. Bail out unchanged
 
     if (!STRIP_TYPES.has(type)) {
       out.push(buf.subarray(pos, chunkEnd))
@@ -72,7 +72,7 @@ function stripPng(buf: Buffer): Buffer {
     pos = chunkEnd
     if (type === 'IEND') return Buffer.concat(out)
   }
-  // Ran out of bytes before hitting IEND — truncated/malformed input.
+  // Ran out of bytes before hitting IEND. Truncated/malformed input.
   return buf
 }
 

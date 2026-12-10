@@ -1,4 +1,4 @@
-// Multi-factor sign-in: TOTP (RFC 6238, SHA-1, 30-second steps, 6 digits — what authenticator
+// Multi-factor sign-in: TOTP (RFC 6238, SHA-1, 30-second steps, 6 digits; what authenticator
 // apps expect), one-time recovery codes, and the signed MFA session cookie that proves a code was
 // entered. Self-check: `node netlify/lib/mfa.test.ts`.
 import { createHash, createHmac, hkdfSync, randomBytes, timingSafeEqual } from 'node:crypto'

@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/trainingBaseline.test.ts` — pre- and post-tests for the explainer videos.
+// Self-check: `node src/lib/trainingBaseline.test.ts`. Pre- and post-tests for the explainer videos.
 // The real bank is private (craft-internal/training/baselineBank.ts checks its own shape); this uses a synthetic one.
 import assert from 'node:assert/strict'
 import { askQuestions, learnerView, scoreAttempt, summarise, type AttemptRow, type BaselineBank, type BaselineQuestion } from './trainingBaseline.ts'

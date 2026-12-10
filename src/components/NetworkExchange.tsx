@@ -61,7 +61,7 @@ export function ExchangeLog({ networkId, nodes, coordinates, named, myOrgNames }
                 <div>
                   <p className="font-medium text-slate-900">{x.title}</p>
                   <p className="text-xs text-slate-600">{EXCHANGE_LABEL[x.type]} · {x.heldOn}{x.location ? ` · ${x.location}` : ''} · {nodes.find((n) => n.id === x.nodeId)?.name ?? ''}</p>
-                  <p className="text-xs text-slate-600">Areas: {x.areas.map((a) => instrumentById(x.instrument)?.dimensions.find((d) => d.key === a)?.name ?? a).join(', ') || '—'}</p>
+                  <p className="text-xs text-slate-600">Areas: {x.areas.map((a) => instrumentById(x.instrument)?.dimensions.find((d) => d.key === a)?.name ?? a).join(', ') || '–'}</p>
                   <p className="text-xs text-slate-600">{x.organisations} member organisation{x.organisations === 1 ? '' : 's'}{x.people ? `, ${x.people} people` : ''}{x.named.length ? ` · named: ${x.named.join(', ')}` : ''}</p>
                   {x.followUp && <p className="mt-1 text-xs text-slate-700">Follow-up: {x.followUp}</p>}
                 </div>
@@ -144,7 +144,7 @@ export function PlanAndProgress({ roundId, nodeId, networkId }: { roundId: strin
     const p = new URLSearchParams(); if (nodeId) p.set('nodeId', nodeId); if (baseline) p.set('baseline', baseline)
     void api<Progress>(`/api/network-results/${roundId}/progress?${p}`).then(setProg, () => setProg(null))
   }, [roundId, nodeId, baseline])
-  const sign = (x: number | null) => (x == null ? '—' : x > 0 ? `+${x}` : `${x}`)
+  const sign = (x: number | null) => (x == null ? '–' : x > 0 ? `+${x}` : `${x}`)
   return (
     <div className="space-y-5 border-t border-slate-200 pt-4">
       <section className="space-y-2">

@@ -35,7 +35,7 @@ import { clearOfflineSession } from './offline/session'
 // ============================================================================
 // This used to be a single AppContext exposing 40+ values through one object,
 // recreated (and thus re-rendered to every one of its ~25 consumers) on every
-// state change anywhere in the app — typing one assessment score re-rendered
+// state change anywhere in the app. Typing one assessment score re-rendered
 // the admin team directory, the audit log, everything mounted. It's now split
 // into focused contexts grouped by how often they actually change together:
 // Scores (changes every keystroke) is isolated from Workspace/Auth/Team/etc.
@@ -43,7 +43,7 @@ import { clearOfflineSession } from './offline/session'
 // longer re-renders when someone elsewhere is filling out an assessment.
 //
 // All state/effects/callbacks still live in ONE AppProvider component body
-// (below) — they're genuinely interdependent internally (nearly everything
+// (below). They're genuinely interdependent internally (nearly everything
 // reads currentUser and calls appendAudit). Only how the final values are
 // grouped and exposed to consumers has changed. Each exported hook
 // (useAuthCtx, useWorkspace, useScoresCtx, etc.) reads its own memoized
@@ -702,10 +702,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     (orgId: string, qId: string, score: number) => {
       // A reviewer drilled into a client's workspace is read-only.
       if (readOnlyRef.current) return
-      // Layer 1 — instant, in-memory UI update (zero latency, no spinner).
+      // Layer 1. Instant, in-memory UI update (zero latency, no spinner).
       setScores(prev => ({ ...prev, [orgId]: { ...(prev[orgId] || {}), [qId]: score } }))
       if (currentUser && !currentUser.isDemo) {
-        // Layer 2 — local-first persistence. Mirror the value into the drafts
+        // Layer 2. Local-first persistence. Mirror the value into the drafts
         // store so it survives reload, then queue the authoritative write to the
         // mutations queue. queueAndSync drains immediately when online and holds
         // the write safely in IndexedDB when offline. The dedupeKey collapses
@@ -1240,7 +1240,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   // When a reviewer has drilled into a client, resolve to that client's org so
   // every working surface (Dashboard, Findings, Evidence, CIP) renders it.
   // Deliberately does NOT embed `.scores` (unlike the old single-context
-  // version) — nothing reads it (confirmed: no component accesses
+  // version). Nothing reads it (confirmed: no component accesses
   // `currentOrg.scores` anywhere), and embedding it here would recouple the
   // Workspace context to every scores change, defeating the point of the split.
   // Callers needing the current org's scores read them from useScoresCtx().

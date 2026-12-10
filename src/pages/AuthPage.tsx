@@ -50,7 +50,7 @@ export function AuthPage() {
   const router = useRouter()
   // The app session, hydrated by IdentityBridge from the Identity auth events.
   // Navigation into the vault is driven off THIS (see the effect below) rather
-  // than fired the instant login() resolves — otherwise the redirect can race
+  // than fired the instant login() resolves. Otherwise the redirect can race
   // ahead of session hydration and the route guard bounces straight back here.
   const { currentUser, authReady, onboardingComplete } = useAuthCtx()
   const { entityProfile, profileSaveStatus } = useEntityProfileCtx()
@@ -78,7 +78,7 @@ export function AuthPage() {
   const [confirmPassword, setConfirmPassword] = useState('')
   // Which external OAuth providers are actually enabled on this site's Identity
   // config. `null` = not yet loaded (or settings unreadable). A provider button
-  // is only rendered once we KNOW it is enabled — showing a button for a
+  // is only rendered once we KNOW it is enabled. Showing a button for a
   // provider that isn't configured is exactly what makes "GitHub sign-in" dead:
   // the click redirects to /.netlify/identity/authorize?provider=github, which
   // bounces straight back with an error. See getSettings() below.

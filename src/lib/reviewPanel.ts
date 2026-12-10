@@ -1,4 +1,4 @@
-// Validator system PR 7b — the Independent Review Panel (spec: "Independent Review Panel (disputes and
+// Validator system PR 7b. The Independent Review Panel (spec: "Independent Review Panel (disputes and
 // complaints only)"). Pure rules, no I/O: what cases exist, who may sit, how a majority decides, the clocks.
 // The server (netlify/functions/review-panel.mts) loads facts and enforces every rule here.
 
@@ -56,7 +56,7 @@ export function isDismissal(d: Decision): boolean {
   return (d.validation === 'none' || d.validation === 'stands') && d.validator === 'none' && (d.feedback === 'none' || d.feedback === 'keep')
 }
 export function decisionLabel(d: Decision): string {
-  if (isDismissal(d)) return d.validation === 'stands' ? 'Dismissed — the validation stands' : 'Dismissed'
+  if (isDismissal(d)) return d.validation === 'stands' ? 'Dismissed. The validation stands' : 'Dismissed'
   const parts: string[] = []
   if (d.validation !== 'none') parts.push(VALIDATION_OUTCOME_LABEL[d.validation])
   if (d.validator !== 'none') parts.push(VALIDATOR_OUTCOME_LABEL[d.validator])

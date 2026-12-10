@@ -10,7 +10,7 @@ import { PROMPT_VERSION } from '../lib/translation.js'
 import { networkStrings } from '../../src/lib/networkStrings.js'
 import { toCsv } from '../../src/lib/networkExchange.js'
 
-// /api/translation-review — professional review of translations (Super Admin, with MFA).
+// /api/translation-review. Professional review of translations (Super Admin, with MFA).
 //   GET  export.csv?lang=fr       every network-assessment string: English, current translation, and whether it is
 //                                 reviewed, machine-translated or not yet translated
 //   POST { lang, entries: [{ english, translation }] }   store reviewed translations; they win on every screen and export

@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/nphi-registry.test.ts`.
+// Self-check. Run directly with `node src/lib/nphi-registry.test.ts`.
 import assert from 'node:assert/strict'
 import { NPHI_REGISTRY, nphiForEmail } from './nphi-registry.ts'
 import { AFRICA_COUNTRIES } from './africa-countries.ts'

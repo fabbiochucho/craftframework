@@ -8,7 +8,7 @@ import { logger, monitored } from '../lib/logger.js'
 import { sendWelcomeEmailOnce } from '../lib/welcome-email.js'
 import { onboardingStepName } from '../../src/lib/onboardingProgress.js'
 
-// /api/onboarding-progress — records how far the signed-in person got in /onboarding: the step number and
+// /api/onboarding-progress. Records how far the signed-in person got in /onboarding: the step number and
 // name and when, never what they typed. The person is always the verified caller, never a body field.
 //   PUT { step: 1..3, completed?: true }
 const bodySchema = z.object({ step: z.number().int().min(1).max(3), completed: z.boolean().optional() }).strict()

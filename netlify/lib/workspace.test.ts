@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/workspace.test.ts`.
+// Self-check. Run directly with `node netlify/lib/workspace.test.ts`.
 import assert from 'node:assert/strict'
 import { consolidatedEvidenceKey, evidenceManifestSchema, legacyEvidenceStore } from './evidence-consolidation.ts'
 import {

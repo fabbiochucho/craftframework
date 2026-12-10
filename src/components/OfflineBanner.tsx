@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT v4.0 — Offline status banner + PWA bootstrap
+// CRAFT v4.0: Offline status banner + PWA bootstrap
 // ----------------------------------------------------------------------------
 // A single, non-intrusive floating pill (bottom-right) that tells field users
 // what the app is doing with their data: working offline, syncing to the secure
@@ -8,7 +8,7 @@
 //   • starts the SyncEngine so queued writes drain when a signal returns
 //
 // Client-only: renders nothing during SSR and until mounted, so it never
-// mismatches the server HTML. Colours follow the DiBadili palette — rose for
+// mismatches the server HTML. Colours follow the DiBadili palette. Rose for
 // offline, amber for syncing, emerald for synced.
 // ============================================================================
 

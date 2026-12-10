@@ -55,7 +55,7 @@ export function FeaturesPanel() {
                         <li key={`${s.scope}:${s.scopeId}`} className="flex flex-wrap items-center gap-2 text-xs">
                           <span className={cn('rounded px-1.5 py-0.5 font-semibold', s.enabled ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800')}>{s.enabled ? 'On' : 'Off'}</span>
                           <span className="text-slate-800">{target(s)}</span>
-                          <span className="text-slate-500">— {s.reason} · {s.setBy}, {day(s.setAt)}{s.expiresAt && ` · until ${day(s.expiresAt)}`}</span>
+                          <span className="text-slate-500">,  {s.reason} · {s.setBy}, {day(s.setAt)}{s.expiresAt && ` · until ${day(s.expiresAt)}`}</span>
                           <button type="button" onClick={() => void remove(s)} className="font-semibold text-rose-700 hover:underline">Remove</button>
                         </li>
                       ))}

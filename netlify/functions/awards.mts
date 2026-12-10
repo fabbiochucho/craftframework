@@ -15,7 +15,7 @@ import {
 import { FUNDING_MODALITIES } from '../../src/lib/data.js'
 import { awardReadiness, dashboard, effectiveNotAssessed, READINESS_LABEL, type CcaModule } from '../../src/lib/cca/engine.js'
 
-// /api/awards — grants and contracts, funder measures, the organisation's issue register and consented sharing.
+// /api/awards. Grants and contracts, funder measures, the organisation's issue register and consented sharing.
 //   GET    ?orgId=                         organisation members: awards, measures, issues, shares, track record
 //   GET    funder                          the signed-in funder: its own awards (with measures and issues), and the
 //                                          track records organisations have shared with it

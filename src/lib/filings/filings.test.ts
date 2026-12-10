@@ -1,4 +1,4 @@
-// Self-check: `node src/lib/filings/filings.test.ts` — recurring statutory filings by country.
+// Self-check: `node src/lib/filings/filings.test.ts`. Recurring statutory filings by country.
 import assert from 'node:assert/strict'
 import { FILINGS, filingsFor, nextDue, toObligation, type EntityKind } from './index.ts'
 

@@ -8,16 +8,16 @@ import { logger, monitored } from '../lib/logger.js'
 import { mfaRequired } from '../lib/auth.js'
 
 // ============================================================================
-// /api/response-notes — threaded, multi-author rationale on assessment answers.
+// /api/response-notes. Threaded, multi-author rationale on assessment answers.
 // ----------------------------------------------------------------------------
 // This endpoint NEVER trusts the client about who is asking. The caller's
 // identity, organization and role are derived from the VERIFIED Netlify Identity
 // session (the signed `nf_jwt` cookie), then three boundaries are enforced on
 // every request:
 //
-//   1. Organization — a caller may only read/write notes for their own tenant.
-//   2. Author ownership — a note's author is the verified caller, never the body.
-//   3. Read filtering — a read returns the caller's own notes plus notes that
+//   1. Organization. A caller may only read/write notes for their own tenant.
+//   2. Author ownership. A note's author is the verified caller, never the body.
+//   3. Read filtering. A read returns the caller's own notes plus notes that
 //      were explicitly shared. Belonging to the same org is not enough. Admins
 //      are the one explicit, server-enforced exception and see all org notes.
 // ============================================================================
@@ -45,7 +45,7 @@ function stamp(d: Date | null): string {
 type Caller = { email: string; name: string; orgId: string; role: string }
 
 // Resolve the verified caller. Returns null when there is no valid Identity
-// session — the client helper then degrades to an empty thread. Org + role are
+// session. The client helper then degrades to an empty thread. Org + role are
 // read from the user directory (assigned by an admin), exactly as sign-in does;
 // a self-registrant with no row falls back to their isolated per-email tenant.
 async function resolveCaller(): Promise<Caller | null> {
@@ -86,7 +86,7 @@ const handleRequest = async (req: Request) => {
       const questionId = params.get('questionId')
       if (!orgId) return Response.json({ error: 'orgId required' }, { status: 400 })
       // Boundary 1: only your own tenant. This also makes the guessable
-      // `self_<email>` org ids harmless — org identity comes from the token.
+      // `self_<email>` org ids harmless. Org identity comes from the token.
       // The organisation's independent assessor (and the Super Admin) may also read; the assessor sees only shared notes.
       const outsider = orgId !== caller.orgId
       if (outsider && caller.role !== 'super_admin' && !(await isIndependentAssessorOf(caller, orgId))) return Response.json({ error: 'Forbidden' }, { status: 403 })

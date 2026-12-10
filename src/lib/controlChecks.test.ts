@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/controlChecks.test.ts`.
+// Self-check. Run directly with `node src/lib/controlChecks.test.ts`.
 import assert from 'node:assert/strict'
 import { parseSampling, samplingText, isComplete, isFinding, riskBand, scoreCap, scoreProblem, suggestedDeficiency, type ControlChecks } from './controlChecks.ts'
 

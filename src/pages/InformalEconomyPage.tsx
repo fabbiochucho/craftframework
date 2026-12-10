@@ -29,8 +29,8 @@ type Answers = Record<string, number>
 
 function classify(index: number): { label: string; tone: string; chip: string; note: string } {
   if (index >= 3.25) return { label: 'Formalization-Ready', tone: 'text-emerald-600', chip: 'bg-emerald-100 text-emerald-700', note: 'Strong candidate for DFI grant / micro-finance onboarding.' }
-  if (index >= 2.25) return { label: 'Developing', tone: 'text-amber-600', chip: 'bg-amber-100 text-amber-700', note: 'Building blocks in place — strengthen record keeping and repayment history.' }
-  return { label: 'Emerging', tone: 'text-rose-600', chip: 'bg-rose-100 text-rose-700', note: 'Early stage — focus on membership register and group savings first.' }
+  if (index >= 2.25) return { label: 'Developing', tone: 'text-amber-600', chip: 'bg-amber-100 text-amber-700', note: 'Building blocks in place. Strengthen record keeping and repayment history.' }
+  return { label: 'Emerging', tone: 'text-rose-600', chip: 'bg-rose-100 text-rose-700', note: 'Early stage. Focus on membership register and group savings first.' }
 }
 
 export function InformalEconomyPage() {
@@ -78,14 +78,14 @@ export function InformalEconomyPage() {
   }
 
   function syncNow() {
-    if (isDemo) { setToast('Demo only — no live data saved.'); return }
+    if (isDemo) { setToast('Demo only, no live data saved.'); return }
     if (!currentUser || saveStatus === 'loading' || saveStatus === 'read-only' || ((saveStatus === 'error' || saveStatus === 'signed-out') && !Object.keys(answers).length)) return
     if (!navigator.onLine) {
-      setToast('No connection — changes are only in this session. Reconnect and retry before leaving.')
+      setToast('No connection; changes are only in this session. Reconnect and retry before leaving.')
       return
     }
     setAnswers(prev => ({ ...prev }))
-    setToast('Saving to workspace — wait for backend confirmation.')
+    setToast('Saving to workspace; wait for backend confirmation.')
   }
 
   function reset() {
@@ -115,7 +115,7 @@ export function InformalEconomyPage() {
         <span className={cn('inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold',
           online ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-600')}>
           {online ? <Wifi className="h-3.5 w-3.5" /> : <WifiOff className="h-3.5 w-3.5" />}
-          {online ? 'Online' : 'Offline — session only'}
+          {online ? 'Online' : 'Offline, session only'}
         </span>
         {savedAt && (
           <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-500">
@@ -132,7 +132,7 @@ export function InformalEconomyPage() {
         <CardContent className="flex items-center justify-between py-4">
           <div>
             <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">Readiness</p>
-            <p className={cn('mt-0.5 text-2xl font-bold', band.tone)}>{index ? index.toFixed(2) : '—'}<span className="text-sm text-slate-400">/4</span></p>
+            <p className={cn('mt-0.5 text-2xl font-bold', band.tone)}>{index ? index.toFixed(2) : '–'}<span className="text-sm text-slate-400">/4</span></p>
           </div>
           <div className="text-right">
             <span className={cn('rounded-full px-2.5 py-1 text-xs font-semibold', band.chip)}>{band.label}</span>

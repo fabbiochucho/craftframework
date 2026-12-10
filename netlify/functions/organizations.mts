@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { db } from '../../db/index.js'
 import {
   organizations, responses, capacityActions, complianceItems, auditLogs, assessmentRevisions,
-  accessGrants, networkMembers, users,
+  accessGrants, networkMembers, users, ccaAssessments, ccaScreens, copilotRequests,
 } from '../../db/schema.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import { canAccessOrg, resolveCaller, forbidden, tenantOrgId, unauthorized, mfaRequired } from '../lib/auth.js'
@@ -25,7 +25,7 @@ const orgFieldsSchema = z.object({
   subsector: z.string().max(200).nullable().optional(),
 })
 
-// /api/organizations — institutions (tenants) a reviewer/admin administers. The
+// /api/organizations. Institutions (tenants) a reviewer/admin administers. The
 // caller is resolved from the verified Identity session; the `createdBy` used to
 // scope lists and stamp new rows comes from that session, never the client, and
 // every mutation of an existing institution is gated by tenant access.
@@ -92,7 +92,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row, { status: 201 })
     }
 
-    // PUT — edit an existing institution's profile fields. Only the keys present
+    // PUT. Edit an existing institution's profile fields. Only the keys present
     // in the body are written, so a partial edit never blanks other columns.
     if (req.method === 'PUT') {
       const parsed = orgFieldsSchema.safeParse(await req.json())
@@ -119,7 +119,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row ?? null)
     }
 
-    // PATCH — soft-archive or restore an institution (status only). Keeps the
+    // PATCH. Soft-archive or restore an institution (status only). Keeps the
     // record and all its data; it is simply hidden from the working surfaces.
     if (req.method === 'PATCH') {
       const body = await req.json()
@@ -137,7 +137,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(row ?? null)
     }
 
-    // DELETE — permanently remove an institution and CASCADE across every record
+    // DELETE. Permanently remove an institution and CASCADE across every record
     // scoped to it. The join table (portfolio_orgs) and assessments cascade at
     // the database level via foreign keys; the remaining org-scoped tables carry
     // a plain text org_id (no FK), so they are cleaned up explicitly here. This
@@ -168,6 +168,12 @@ const handleRequest = async (req: Request) => {
       // Also the workspace state and network memberships kept under this institution's id.
       await db.delete(legacyWorkspaceState).where(eq(legacyWorkspaceState.orgId, id))
       await db.delete(networkMembers).where(eq(networkMembers.orgId, id))
+      // Its capacity assessments, quick screens and Copilot requests are the institution's own working data.
+      // ponytail: the validation, award, network-round and lifecycle tables that carry org_id are not cleaned here;
+      // decide with the DPO which of those are kept as records before adding them.
+      await db.delete(ccaAssessments).where(eq(ccaAssessments.orgId, id))
+      await db.delete(ccaScreens).where(eq(ccaScreens.orgId, id))
+      await db.delete(copilotRequests).where(eq(copilotRequests.orgId, id))
       await db.delete(organizations).where(eq(organizations.id, id))
       await db.insert(auditLogs).values({ actor: caller.email, action: 'Deleted institution', target: id.replace(new RegExp(EMAIL_RE, 'g'), '[removed]'), category: 'Config' })
       return Response.json({ ok: true })

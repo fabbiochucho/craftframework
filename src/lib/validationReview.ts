@@ -1,5 +1,5 @@
 // ============================================================================
-// CRAFT validator system — review, Trust Delta, outcome and freeze (PR 3)
+// CRAFT validator system. Review, Trust Delta, outcome and freeze (PR 3)
 // ----------------------------------------------------------------------------
 // Pure rules shared by /api/validation-reviews and the review page. Framework
 // agnostic: a framework is registered by key with its indicators, levels and

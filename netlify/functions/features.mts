@@ -8,7 +8,7 @@ import { clearSwitchCache, effectiveFor, loadSwitches, whoFor } from '../lib/fea
 import { logger, monitored } from '../lib/logger.js'
 import { decide, FEATURE_KEYS, FEATURES, SCOPES } from '../../src/lib/features.js'
 
-// /api/features — feature switches (rules in src/lib/features.ts).
+// /api/features. Feature switches (rules in src/lib/features.ts).
 //   GET                    anyone (signed out: settings for everyone only): which features are on for them { features: { key: { enabled, reason } } }
 //   GET    admin           Super Admin (MFA): the features, every switch, and the values each scope can take
 //   PUT    admin           Super Admin (MFA): set a switch { feature, scope, scopeId, enabled, reason, expiresAt? }

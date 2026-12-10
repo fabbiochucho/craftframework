@@ -390,7 +390,7 @@ export function FinanceTriangulationPage() {
         </div>
         {baselineQuery.isError && <p role="alert" className="text-sm text-rose-700">Unable to load the saved reconciliation. Editing is disabled to protect existing data.</p>}
         {saveMutation.isError && <p role="alert" className="text-sm text-rose-700">Unable to persist reconciliation. Reconnect and retry before leaving.</p>}
-        <p role="status" className="text-xs text-slate-500">{isDemo ? 'Demo — no live writes.' : saveMutation.isPending ? 'Saving locally and queuing backend sync…' : saveMutation.isSuccess ? 'Queued for sync — backend verification is not implied.' : 'Saved backend data loaded when available.'}</p>
+        <p role="status" className="text-xs text-slate-500">{isDemo ? 'Demo, no live writes.' : saveMutation.isPending ? 'Saving locally and queuing backend sync…' : saveMutation.isSuccess ? 'Queued for sync, backend verification is not implied.' : 'Saved backend data loaded when available.'}</p>
         <Badge className={cn('border', statusStyle[record.status])}>
           {locked ? <Lock className="h-3.5 w-3.5" /> : <Unlock className="h-3.5 w-3.5" />}
           {statusLabel[record.status]}

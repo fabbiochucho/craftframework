@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/craft-governance.test.ts`.
+// Self-check. Run directly with `node src/lib/craft-governance.test.ts`.
 import assert from 'node:assert/strict'
 import {
   activeCriteria, craftScorecard, validationDelta, criterionById, DEFAULT_PILLAR_WEIGHTS, GOVERNANCE_CRITERIA, GOVERNANCE_PILLARS, METHODOLOGY, validateScoringInputs,

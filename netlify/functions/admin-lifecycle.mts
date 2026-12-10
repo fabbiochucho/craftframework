@@ -10,7 +10,7 @@ import { logger } from '../lib/logger.js'
 import { LIFECYCLE_VARIANTS, renderSample } from '../../src/lib/lifecycleEmail.js'
 import { SEND_WEEKDAYS } from '../../src/lib/lifecycle.js'
 
-// /api/admin-lifecycle — Super Admin controls for the lifecycle emails (the server allowlist, never a client field,
+// /api/admin-lifecycle: Super Admin controls for the lifecycle emails (the server allowlist, never a client field,
 // with the same multi-factor rule as /api/admin-analytics).
 //   GET  /                      status: paused?, configuration, counts per kind, survey response rate, engagement
 //   GET  schedule               what falls due in the next 30 days, per kind

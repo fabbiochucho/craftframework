@@ -77,7 +77,7 @@ import {
 } from '../lib/support-bot.js'
 
 // ============================================================================
-// Workspace platform API — orgs, governance, ESG, CAP, evidence, reports,
+// Workspace platform API. Orgs, governance, ESG, CAP, evidence, reports,
 // support bot and audit. One route table; every route declares the minimum org
 // role it needs and every query is filtered by the org id resolved from the
 // workspace row (never from the request body).
@@ -1523,7 +1523,7 @@ const routes: Route[] = [
       const items = await db.select().from(qaCheckInstances).where(and(eq(qaCheckInstances.orgId, orgId), eq(qaCheckInstances.periodId, prev.id)))
       if (items.length) await db.insert(qaCheckInstances).values(items.map((i) => ({
         orgId, periodId: p.id, checkId: i.checkId, owner: i.owner, reviewer: i.reviewer,
-        notes: i.notes ? `Carried forward from ${prev.label} — reconfirm: ${i.notes}`.slice(0, 4000) : '', updatedBy: caller.email,
+        notes: i.notes ? `Carried forward from ${prev.label}. Reconfirm: ${i.notes}`.slice(0, 4000) : '', updatedBy: caller.email,
       })))
     }
     await audit(c, orgId, wsId, 'org', p.id, 'create', { qaPeriod: label, jurisdiction: profile.jurisdiction, copyFrom: c.body.copyFrom ?? null })
@@ -1780,7 +1780,7 @@ const routes: Route[] = [
         .where(and(eq(governanceFindings.id, sourceId), eq(governanceFindings.orgId, orgId), eq(governanceAssessments.workspaceId, wsId)))
       if (!f) throw bad('sourceId not found in this workspace')
       // A sensitive finding stays encrypted in its assessment; the CAP only references it.
-      description ??= f.f.sensitive ? `Sensitive governance finding #${f.f.id} (${f.f.domain}) — see the assessment for details` : f.f.description
+      description ??= f.f.sensitive ? `Sensitive governance finding #${f.f.id} (${f.f.domain}). See the assessment for details` : f.f.description
       severity ??= f.f.severity
       // Inherit the finding's context so the action keeps its provenance.
       c.body.correctiveAction ??= f.f.recommendation

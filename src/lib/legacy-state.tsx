@@ -134,14 +134,14 @@ export const combinedStatus = (statuses: SaveStatus[]): SaveStatus =>
 export function LegacySaveStatus({ status: given }: { status: SaveStatus | SaveStatus[] }) {
   const status = Array.isArray(given) ? combinedStatus(given) : given
   const label = {
-    loading: 'Loading saved assessment — editing will be available when loaded.',
+    loading: 'Loading saved assessment. Editing will be available when loaded.',
     ready: 'Assessment loaded. Changes save to your workspace.',
     saving: 'Saving to workspace…',
     saved: 'Saved to workspace.',
     error: 'Could not save to the workspace just now. Your answers are kept on this computer and will be saved when you come back to this page.',
     'signed-out': 'Your sign-in has expired, so this was not saved. Your answers are kept on this computer: sign in again and open this page, and they will be saved.',
-    demo: 'Illustrative demo — changes are not saved.',
-    'read-only': 'Client workspace — read-only.',
+    demo: 'Illustrative demo. Changes are not saved.',
+    'read-only': 'Client workspace. Read-only.',
   }[status]
   return <p role="status" className={status === 'error' || status === 'signed-out' ? 'text-sm text-rose-700' : 'text-xs text-slate-500'}>{label}</p>
 }

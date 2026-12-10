@@ -180,8 +180,8 @@ export function NarrativeReportPage() {
           Sustainability &amp; Regulatory Implementation Plan
         </h1>
         <p className="mt-2 max-w-3xl text-sm text-slate-600">
-          Assembles a submission-ready implementation-plan document from this entity's own CRAFT assessment data —
-          ESG gaps, CIP findings and the statutory citations for the jurisdictions below — rather than a blank template.
+          Assembles a submission-ready implementation-plan document from this entity's own CRAFT assessment data
+          ESG gaps, CIP findings and the statutory citations for the jurisdictions below, rather than a blank template.
         </p>
       </header>
 

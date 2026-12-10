@@ -1,4 +1,4 @@
-// Self-check — run directly with `node src/lib/supportTickets.test.ts`.
+// Self-check. Run directly with `node src/lib/supportTickets.test.ts`.
 import assert from 'node:assert/strict'
 import { defaultDue, describeChanges, inboxOrder, isOverdue, matchesSearch, type TicketSummary } from './supportTickets.ts'
 

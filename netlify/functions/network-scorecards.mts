@@ -11,7 +11,7 @@ import { instrumentById, roundState, validWindow } from '../../src/lib/networkRo
 import { capacity } from '../../src/lib/networkResults.js'
 import { TEMPLATES, changeSince, componentsOf, scoreUnit, summarise, templateById, validEntry, type UnitResult } from '../../src/lib/programmeScorecard.js'
 
-// /api/network-scorecards — Programme Response Scorecards (src/lib/programmeScorecard.ts).
+// /api/network-scorecards: Programme Response Scorecards (src/lib/programmeScorecard.ts).
 //   GET    ?networkId=      templates, and scorecards I coordinate or whose units I coordinate
 //   POST   { networkId, nodeId, unitLevel, template, name, opensOn, closesOn }   coordinator of nodeId
 //   GET    :id              coordinators of the scorecard's level: every unit's results, NACA-style summaries, change
@@ -103,7 +103,7 @@ const handleRequest = async (req: Request) => {
 
     if (req.method === 'GET' && sub.length === 1) {
       const entries = await db.select().from(programmeScorecardEntries).where(eq(programmeScorecardEntries.scorecardId, sc.id))
-      const groupOf = (n: NetworkNode) => nodes.find((x) => x.id === n.parentId)?.name ?? '—'
+      const groupOf = (n: NetworkNode) => nodes.find((x) => x.id === n.parentId)?.name ?? '–'
       const base = { id: sc.id, name: sc.name, unitLevel: sc.unitLevel, opensOn: sc.opensOn, closesOn: sc.closesOn, state, template: t }
       const myUnits = units.filter((u) => coord.has(u.id))
       const mine = myUnits.map((u) => {

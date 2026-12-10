@@ -1,4 +1,4 @@
-// Self-check — run directly with `node netlify/lib/evidence-content.test.ts`.
+// Self-check. Run directly with `node netlify/lib/evidence-content.test.ts`.
 import assert from 'node:assert/strict'
 import { deflateRawSync } from 'node:zlib'
 import { PDFDocument, StandardFonts } from 'pdf-lib'

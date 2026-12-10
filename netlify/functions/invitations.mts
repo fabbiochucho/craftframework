@@ -48,7 +48,7 @@ const createSchema = z.object({
 })
 const acceptSchema = z.object({ token: z.string().min(8).max(100), orgName: z.string().trim().max(200).optional() })
 
-// /api/invitations — tokenised invitations by email (netlify/lib/invitations.ts).
+// /api/invitations. Tokenised invitations by email (netlify/lib/invitations.ts).
 //   GET  ?token=           the invitation behind an accept link (no session: the token is the capability)
 //   GET  ?inviter=<me>     invitations I sent (Super Admin: anyone's, or all with no param)
 //   POST                   create { kind: 'member' | 'organization', email, ... } (+ send: true to email it now)
@@ -83,7 +83,7 @@ const handleRequest = async (req: Request) => {
       const token = params.get('token')
       const inviter = params.get('inviter')
       // A lookup by token is a capability check (the token itself is the secret,
-      // needed by a not-yet-signed-in invitee following the accept link) — no
+      // needed by a not-yet-signed-in invitee following the accept link), no
       // session required. Every other GET shape needs an authenticated caller.
       if (token) {
         if (await overLimit(`invitation-token:${clientIp(req)}`, TOKEN_LIMIT_PER_MINUTE)) return tooMany()
@@ -157,7 +157,7 @@ const handleRequest = async (req: Request) => {
       )
     }
 
-    // POST — create an invitation; with `send: true` the email goes out too.
+    // POST. Create an invitation; with `send: true` the email goes out too.
     if (req.method === 'POST') {
       const caller = await resolveCaller()
       if (!caller) return unauthorized()
@@ -230,7 +230,7 @@ const handleRequest = async (req: Request) => {
       return Response.json(email ? { ...row, email: email.body } : row, { status: 201 })
     }
 
-    // PATCH — the invitee declines ({ token, status: 'revoked' }). Accepting goes through POST /accept,
+    // PATCH. The invitee declines ({ token, status: 'revoked' }). Accepting goes through POST /accept,
     // which needs the invitee's signed-in session. Token-as-capability: only a pending, unexpired
     // invitation holding exactly this token can change; anything else gets the same 404.
     if (req.method === 'PATCH') {

@@ -1,13 +1,13 @@
-// Self-check for stripImageMetadata — run directly with `node netlify/lib/stripImageMetadata.test.ts`
+// Self-check for stripImageMetadata. Run directly with `node netlify/lib/stripImageMetadata.test.ts`
 // (Node 22.6+ strips TS types natively; no build step or test runner needed).
 import assert from 'node:assert/strict'
 // NB: imports the .ts extension directly (not the project's usual .js-referring-
 // to-.ts convention) so this standalone script runs under plain `node` without
-// a bundler — this file is a dev-time check only, never bundled into a function.
+// a bundler. This file is a dev-time check only, never bundled into a function.
 import { stripImageMetadata } from './stripImageMetadata.ts'
 
 // The real call site (data-room-upload.mts) hands stripImageMetadata a Fetch
-// API ArrayBuffer from req.arrayBuffer(), not a Node Buffer — convert test
+// API ArrayBuffer from req.arrayBuffer(), not a Node Buffer. Convert test
 // fixtures the same way so the signature under test matches production.
 function toAB(buf: Buffer): ArrayBuffer {
   const copy = new Uint8Array(buf.byteLength)

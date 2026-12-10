@@ -6,7 +6,7 @@ import { computeMetrics } from '../lib/obligations'
 import { cn } from '../lib/utils'
 
 // Surfaces upcoming/overdue compliance deadlines in the app chrome, not just
-// the daily reminder email — a user who signs in has no in-app signal that
+// the daily reminder email. A user who signs in has no in-app signal that
 // something is due until they happen to open the Compliance Calendar. Renders
 // nothing when there's nothing urgent, so it never adds noise to a clean
 // workspace. Reuses computeMetrics (same function ObligationsPage uses) rather
@@ -18,7 +18,7 @@ export function ComplianceDeadlineBadge({ orgId, isDemo }: { orgId: string | und
 
   useEffect(() => {
     // Demo sessions are fully in-memory and never touch the API (there is no
-    // real Identity session for the server to authenticate) — every other
+    // real Identity session for the server to authenticate). Every other
     // mutation/fetch in the app gates on this; this one didn't, and always
     // 401'd during a demo walkthrough.
     if (!orgId || isDemo) {
