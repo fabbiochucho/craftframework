@@ -100,7 +100,10 @@ describe('Super Admin deletes', () => {
       ($1,'staff@riverbend.example','Invited helper@riverbend.example','staff@riverbend.example','Config','{"email":"old@riverbend.example"}','{}'),
       ($1,$2,'Reviewed the assessment','x','Assessment',NULL,NULL),
       (NULL,'staff@riverbend.example','Signed in','','Auth',NULL,NULL)`, [ADA_ORG, SUPER])
+    await rows(`INSERT INTO cca_assessments(id,org_id,module,year,created_by) VALUES('cca_del',$1,'cso',2026,$2)`, [ADA_ORG, SUPER])
+    await rows(`INSERT INTO copilot_requests(org_id,asked_by,module,domain_id,domain_name,status) VALUES($1,$2,'cso','gov','Governing body','queued')`, [ADA_ORG, SUPER])
     assert.equal((await call(orgsApi, SUPER, 'DELETE', `organizations?id=${ADA_ORG}`)).status, 200)
+    assert.deepEqual([await count('cca_assessments', 'org_id=$1', [ADA_ORG]), await count('copilot_requests', 'org_id=$1', [ADA_ORG])], [0, 0], 'its capacity assessments and Copilot requests go with it')
     const kept = await rows(`SELECT actor, action, target, before, after FROM audit_logs WHERE action <> 'Deleted institution' ORDER BY id`)
     assert.deepEqual(kept.slice(-3).map((r: any) => [r.actor, r.action, r.target, r.before, r.after]), [
       ['removed person', 'Invited [removed]', '[removed]', null, null],

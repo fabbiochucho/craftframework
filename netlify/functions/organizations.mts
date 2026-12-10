@@ -4,7 +4,7 @@ import { z } from 'zod'
 import { db } from '../../db/index.js'
 import {
   organizations, responses, capacityActions, complianceItems, auditLogs, assessmentRevisions,
-  accessGrants, networkMembers, users,
+  accessGrants, networkMembers, users, ccaAssessments, ccaScreens, copilotRequests,
 } from '../../db/schema.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import { canAccessOrg, resolveCaller, forbidden, tenantOrgId, unauthorized, mfaRequired } from '../lib/auth.js'
@@ -168,6 +168,12 @@ const handleRequest = async (req: Request) => {
       // Also the workspace state and network memberships kept under this institution's id.
       await db.delete(legacyWorkspaceState).where(eq(legacyWorkspaceState.orgId, id))
       await db.delete(networkMembers).where(eq(networkMembers.orgId, id))
+      // Its capacity assessments, quick screens and Copilot requests are the institution's own working data.
+      // ponytail: the validation, award, network-round and lifecycle tables that carry org_id are not cleaned here;
+      // decide with the DPO which of those are kept as records before adding them.
+      await db.delete(ccaAssessments).where(eq(ccaAssessments.orgId, id))
+      await db.delete(ccaScreens).where(eq(ccaScreens.orgId, id))
+      await db.delete(copilotRequests).where(eq(copilotRequests.orgId, id))
       await db.delete(organizations).where(eq(organizations.id, id))
       await db.insert(auditLogs).values({ actor: caller.email, action: 'Deleted institution', target: id.replace(new RegExp(EMAIL_RE, 'g'), '[removed]'), category: 'Config' })
       return Response.json({ ok: true })
