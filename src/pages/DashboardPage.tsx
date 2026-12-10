@@ -133,7 +133,7 @@ export function DashboardPage() {
             <p className="font-semibold text-amber-900">Next step: show your policies at work</p>
             <p className="text-sm text-amber-800">
               Implementation Evidence is <strong>{implementationEvidence}%</strong>, below the{' '}
-              {PAPER_COMPLIANCE_THRESHOLD}% threshold, so accreditation stays at Level C for now. Evidence that your
+              {PAPER_COMPLIANCE_THRESHOLD}% threshold, so accreditation {accred.capped ? 'stays at Level C for now' : 'cannot go above Level C yet'}. Evidence that your
               systems are in use (records, approvals, reconciliations) lifts the cap.
             </p>
           </div>

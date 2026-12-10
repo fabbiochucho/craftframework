@@ -211,14 +211,15 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-4 bg-slate-50 px-6 text-center">
         <Logo className="h-10 w-10" />
-        <h1 className="font-display text-xl font-bold text-slate-900">Sign in to continue</h1>
-        <p className="max-w-sm text-sm text-slate-500">
-          This CRAFT workspace is part of a secure, multi-tenant assessment platform. Sign in or start a demo
-          session to view it.
+        <h1 className="font-display text-xl font-bold text-slate-900">{authReady ? 'Sign in to continue' : 'Opening your workspace…'}</h1>
+        <p className="max-w-sm text-sm text-slate-500" role={authReady ? undefined : 'status'}>
+          {authReady
+            ? 'This CRAFT workspace is part of a secure, multi-tenant assessment platform. Sign in or start a demo session to view it.'
+            : 'Checking your sign-in. This CRAFT workspace is part of a secure, multi-tenant assessment platform.'}
         </p>
-        <Link to="/auth">
-          <Button variant="primary" size="sm">Sign in</Button>
-        </Link>
+        {authReady
+          ? <Link to="/auth"><Button variant="primary" size="sm">Sign in</Button></Link>
+          : <Link to="/auth" className="text-sm font-medium text-emerald-700 underline">Not signed in? Sign in</Link>}
       </div>
     )
   }
@@ -439,7 +440,7 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {isViewingClient && currentOrg && (
             <div className="flex flex-wrap items-center justify-center gap-2 bg-blue-600 px-4 py-1.5 text-center text-xs font-semibold text-white print:hidden">
               <Eye className="h-3.5 w-3.5" />
-              Viewing <strong>{currentOrg.name}</strong>. Read-only client workspace.
+              Viewing <strong>{currentOrg.name}</strong>, a client workspace. Its 5-tier assessment is read-only here.
               <button
                 onClick={() => setActiveClient(null)}
                 className="ml-1 inline-flex items-center gap-1 rounded bg-white/20 px-2 py-0.5 font-semibold hover:bg-white/30"
