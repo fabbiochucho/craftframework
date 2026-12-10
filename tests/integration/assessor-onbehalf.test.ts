@@ -122,6 +122,17 @@ describe('independent assessor on-behalf invitations', () => {
     assert.equal(seen.body.assessedOn, '2026-11-13')
     assert.equal(seen.body.assessor.email, MARTIN)
 
+    // The organisation can withdraw its own answer: the question is unanswered again and the assessor's score stays.
+    const own = (body: object) => call(responsesApi, COORD, 'POST', 'responses', { orgId: COORD_ORG, questionId: 'GOV-01', ...body })
+    const mine = async () => (await call(responsesApi, COORD, 'GET', `responses?orgId=${COORD_ORG}`)).body
+    assert.equal((await own({ score: 2 })).status, 200)
+    assert.equal((await mine()).scores['GOV-01'], 2)
+    assert.equal((await score({ assessorScore: 3, clear: true })).status, 403, 'the assessor cannot withdraw it')
+    assert.equal((await own({ clear: true })).status, 200)
+    const cleared = await mine()
+    assert.ok(!('GOV-01' in cleared.scores), 'no longer answered')
+    assert.equal(cleared.details['GOV-01'].assessorScore, 3)
+
     // The name printed on this organisation's reports can be set on the grant, by the organisation or the assessor.
     const rename = (who: string, body: object) => call(grantsApi, who, 'PATCH', 'access-grants', { orgId: COORD_ORG, grantee: MARTIN, ...body })
     assert.equal((await rename(COORD, { reportName: 'Martin Mary Consult' })).status, 200)
