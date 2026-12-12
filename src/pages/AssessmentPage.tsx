@@ -103,11 +103,10 @@ export function AssessmentPage() {
       {/* One line for the answers and the organisation's own settings (scope, mandate, profile). */}
       <LegacySaveStatus status={[evidenceStatus, statementStatus, ...[lensSaveStatus, mandateSaveStatus, profileSaveStatus].filter(s => s !== 'read-only')]} />
       <Link to="/assessment-archive" className="text-xs text-emerald-700 underline">My timestamped assessment revisions</Link>
-      {[lensSaveStatus, mandateSaveStatus, profileSaveStatus].includes('read-only') && (
+      {/* Other read-only viewers already get "Client workspace. Read-only." from the line above. */}
+      {isIndependent && [lensSaveStatus, mandateSaveStatus, profileSaveStatus].includes('read-only') && (
         <p role="status" className="text-xs text-slate-500">
-          {isIndependent
-            ? `You are assessing ${currentOrg?.name ?? 'this organisation'}. Its own answers and settings cannot be changed here; your independent scores and notes are saved as you enter them.`
-            : 'Client workspace. Read-only.'}
+          {`You are assessing ${currentOrg?.name ?? 'this organisation'}. Its own answers and settings cannot be changed here; your independent scores and notes are saved as you enter them.`}
         </p>
       )}
       <p className="text-xs text-slate-500">Evidence matrix entries are self-reported confidence, not verified uploads.</p>

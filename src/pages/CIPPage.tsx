@@ -55,10 +55,10 @@ export function CIPPage() {
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-500">
-            <TrendingUp className="h-4 w-4 text-emerald-600" /> Capacity Development Plan
+            <TrendingUp className="h-4 w-4 text-emerald-600" /> Capacity Plan
           </p>
           <h1 className="mt-1 font-display text-3xl font-bold text-emerald-900">
-            {plan.length ? `${t.planMonths}-Month Strengthening Plan` : 'Strengthening Plan'}
+            {plan.length ? `${t.planMonths}-Month Capacity Plan` : 'Capacity Plan'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
             Every gap from your assessment, converted into an owned action. Dates are suggested from each gap's severity, the kind of
@@ -75,7 +75,7 @@ export function CIPPage() {
             <ClipboardList className="h-12 w-12 text-slate-300" />
             <h2 className="mt-4 font-display text-xl font-bold text-emerald-900">Your plan is empty</h2>
             <p className="mt-2 max-w-md text-sm text-slate-500">
-              The Capacity Development Plan is built from the gaps in your assessment. Complete the
+              The Capacity Plan is built from the gaps in your assessment. Complete the
               Assessment Wizard and any control scored 2 or below will be scheduled here with an
               owner and a due date.
             </p>
