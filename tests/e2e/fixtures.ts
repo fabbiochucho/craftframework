@@ -28,8 +28,8 @@ export async function forwardApi(context: BrowserContext) {
       const response = await route.fetch({ url: `${API_ORIGIN}${url.pathname}${url.search}`, headers: await req.allHeaders() })
       await route.fulfill({ response })
     } catch (error) {
-      // A short test can end while a background request is still in flight; that is not a failure.
-      if (!/Test ended|Target page, context or browser has been closed|Request context disposed/.test(String(error))) throw error
+      // A short test can end, or move to the next page, while a background request is still in flight; that is not a failure.
+      if (!/Test ended|Target page, context or browser has been closed|Request context disposed|Fetch response has been disposed/.test(String(error))) throw error
     }
   })
 }
