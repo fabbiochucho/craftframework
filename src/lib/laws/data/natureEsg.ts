@@ -36,7 +36,7 @@ export const NATURE_ESG_LAWS: LawEntry[] = finalize([
     regulator: 'Federal Ministry of Environment (permits); enforced by the National Environmental Standards and Regulations Enforcement Agency',
     source: S('https://placng.org/lawsofnigeria/laws/E9.pdf'),
     reformNote: 'A replacement Endangered Species Conservation and Protection Bill has passed the National Assembly and, when last checked, was awaiting assent; it would repeal this Act. Confirm which law is in force.',
-  }, 'Bans hunting, capturing or trading the animal species in its First Schedule, and allows dealing in Second Schedule species only under licence, with a permit for each import, export or re-export. It gives effect to the international convention on trade in endangered species. Anyone handling wildlife or wildlife products should check whether the species is listed and what licence or permit is needed.'),
+  }, 'Bans hunting, capturing or trading the animal species in its First Schedule, and allows dealing in Second Schedule species only under licence, with a permit for each import, export or re-export. Anyone handling wildlife or wildlife products should check whether the species is listed and what licence or permit is needed.'),
   E('NG', 'sustainability', {
     title: 'National Park Service Act', citation: 'Cap. N65, LFN 2004 (Act No. 46 of 1999), as amended in 2006', regulator: 'National Park Service',
     source: S('https://placng.org/lawsofnigeria/laws/N65.pdf'),
