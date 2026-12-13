@@ -22,7 +22,7 @@ import {
 } from '../lib/foundationModules'
 import { CATEGORY_LABEL, esScreening, SCREENING_QUESTIONS, type EsScreeningAnswers } from '../lib/indices/safeguards'
 import { useModuleProfile } from '../lib/moduleProfile'
-import { effectivePathway, natureScreening } from '../lib/indices/nature'
+import { natureScreening } from '../lib/indices/nature'
 import { CertificationPathways, NatureScreening, NatureToolkit } from '../components/NatureReference'
 import { SmeEsgTools } from '../components/SmeEsgTools'
 import { useAuthCtx, useCIPCtx, useScoresCtx, useWorkspace } from '../lib/context'
@@ -536,7 +536,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
       </>}
 
       {m.id === 'craft-nature' && <NatureToolkit />}
-      {m.id === 'craft-nature' && <CertificationPathways category={effectivePathway(profile)} />}
+      {m.id === 'craft-nature' && <CertificationPathways category={profile.naturePathway} />}
       {m.id === 'craft-sme-esg' && (
         <SmeEsgTools summary={{
           org: currentOrg?.name ?? 'Our business',

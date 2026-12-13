@@ -119,7 +119,7 @@ export function CertificationPathways({ category }: { category?: OrgCategory }) 
       </CardHeader>
       <CardContent className="space-y-2">
         {list.map(p => (
-          <Accordion key={p.id} title={`${p.name} (${KIND_LABEL[p.kind]})`}>
+          <Accordion key={p.id} title={p.kind === 'certification' ? p.name : `${p.name} (${KIND_LABEL[p.kind].toLowerCase()}, not a certification)`}>
             <div className="space-y-2">
               <p><span className="font-semibold text-slate-800">Run by:</span> {p.owner}</p>
               <p><span className="font-semibold text-slate-800">Suits:</span> {p.suits.map(c => ORG_CATEGORY_LABEL[c]).join('; ')}</p>
