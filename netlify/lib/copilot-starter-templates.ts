@@ -479,4 +479,197 @@ Changes
 Records to keep
 The budget timetable, activity plans and workings, the board-approved budget and minute, monthly budget-versus-actual reports with written explanations, approvals for changes and minutes of management and board reviews.`,
   },
+  {
+    title: 'Environmental management policy',
+    kind: 'policy',
+    keywords: ['environmental management', 'environment', 'environmental', 'waste', 'energy', 'pollution'],
+    gold: { domainName: 'Environmental management' },
+    body: `Purpose
+To use energy, water and materials carefully, dispose of waste lawfully, and prevent pollution from our work.
+
+Scope
+All sites, vehicles, staff and contractors of [organisation].
+
+Our commitments
+- We know the environmental rules, permits and standards that apply to each site, and we keep them current.
+- We measure electricity, fuel, water and waste every month and set targets to reduce them.
+- We separate waste where it is produced, store hazardous waste apart, and hand all waste to a lawful handler.
+- We keep wastewater, oil and chemicals out of drains, streams and neighbouring land.
+- We consider the environment before we buy equipment, open a site or change a process.
+- We tell neighbours in advance about changes that may affect them and answer their complaints.
+
+Who does what
+- The head of the organisation is accountable for this policy and provides the resources.
+- [Role] leads on environmental matters, keeps the records and reports progress every [months].
+- Site and operations leads carry out the controls and report incidents.
+- Everyone follows the site rules and reports spills, leaks and waste problems.
+
+How we work
+1. List the environmental rules and permits that apply, with renewal dates, and check the list every [months].
+2. Record monthly figures for electricity, fuel, water and waste.
+3. Each year, choose the largest causes of waste and cost and agree actions, owners and dates.
+4. Record every spill, leak or complaint, what was done and when it was closed.
+5. Review results with management every [months] and report to the board or owner once a year.
+
+Review
+This policy is reviewed every [months], and sooner after an incident or a change in operations.
+
+Records to keep
+The list of rules and permits with renewal dates, monthly figures for electricity, fuel, water and waste, waste handler contracts and receipts, the incident and complaints log, the yearly action plan, and review notes.`,
+  },
+  {
+    title: 'Worker health and safety policy',
+    kind: 'policy',
+    keywords: ['health and safety', 'occupational health', 'workplace safety', 'injury', 'injuries', 'accident'],
+    gold: { domainName: 'Occupational health and safety' },
+    body: `Purpose
+To make sure nobody is injured or made ill by working for [organisation].
+
+Scope
+All employees, casual workers, volunteers, contractors and visitors, at every site and while travelling for work.
+
+Our commitments
+- We identify the hazards in each job and site and reduce the risks before work starts.
+- We provide the protective equipment each job needs, free of charge, and require its use.
+- We train every worker in their job and its hazards before they start, and again at least every [months].
+- We report, record and investigate every injury, illness and near miss.
+- Workers may stop work they believe is dangerous, without penalty.
+- We consult workers on safety and act on what they tell us.
+
+Who does what
+- The head of the organisation is accountable for safety.
+- [Role] is the safety lead: keeps the hazard list, arranges training, inspects the workplace and keeps the records.
+- Supervisors brief their teams, check equipment and enforce the rules.
+- Workers follow the rules, use the equipment provided and report hazards at once.
+
+How we work
+1. Keep a list of hazards for each site and job, with the control for each. Review it every [months] and after any incident.
+2. Hold a short safety briefing every [period].
+3. Inspect each workplace every [period] using a checklist; record what was found and when it was fixed.
+4. Keep first-aid supplies and emergency contacts at each site and practise the emergency procedure every [months].
+5. Investigate every injury and serious near miss within [days], find the cause and put it right.
+6. Apply the same rules to contractors and check that they follow them.
+
+Review
+Management reviews injuries, near misses, inspection results and training coverage every [months].
+
+Records to keep
+The hazard list and controls, records of protective equipment issued, training and briefing attendance, inspection checklists, the injury and near-miss log, investigation reports, and review notes.`,
+  },
+  {
+    title: 'Complaints and grievance procedure',
+    kind: 'sop',
+    keywords: ['complaints', 'complaint', 'grievance', 'grievances', 'feedback from communities'],
+    gold: { domainName: 'Complaints and grievances' },
+    body: `Purpose
+To give workers, customers, suppliers and neighbours a safe way to raise a concern, and a fair answer.
+
+Principles
+- Raising a concern costs nothing and never leads to punishment.
+- A person may complain without giving their name.
+- Details are shared only with those who need them to resolve the matter.
+- A person who is unhappy with the answer may appeal.
+- Nothing here limits anyone's right to go to a regulator or a court.
+
+How to raise a concern
+Through any of: [named person], [telephone or message number], [suggestion box location], or a supervisor. The channels are displayed where workers and visitors can see them, in the languages they use.
+
+What happens next
+1. Receive. Whoever receives a complaint records it in the register the same day.
+2. Acknowledge. The person is told within [days] that it has been received and who is handling it.
+3. Sort. Urgent matters involving danger, abuse or a possible crime go at once to the head of the organisation and, where required, to the authorities.
+4. Look into it. Someone not involved in the matter gathers the facts and hears both sides.
+5. Answer. The person receives a clear answer and, where the complaint is upheld, what will be done and by when, within [days].
+6. Appeal. If unhappy, the person may ask [role or committee] to review the answer.
+7. Close. The case is closed when the agreed action is done and, where possible, the person confirms it.
+
+Learning
+[Role] reports the number, type and time taken to resolve complaints to management every [months], without naming complainants, and proposes changes where the same problem recurs.
+
+Records to keep
+The complaints register (date, channel, issue, who handled it, answer, dates of acknowledgement and closure), investigation notes, appeal decisions, the periodic summary to management, and evidence of changes made.`,
+  },
+  {
+    title: 'Supplier code of conduct',
+    kind: 'policy',
+    keywords: ['supplier code', 'supplier conduct', 'suppliers', 'supply chain', 'contractors'],
+    gold: { domainName: 'Supplier conduct' },
+    body: `Purpose
+To set out what [organisation] expects of the businesses that supply it, so that our purchases do not cause harm.
+
+Who it applies to
+Every supplier and contractor, and the sub-suppliers they use for our work.
+
+What we expect
+Lawful business
+- Hold the registrations, licences and permits your business needs, and pay taxes due.
+- Offer no bribe, gift or favour to win or keep our business, and declare any connection with our staff.
+
+Fair treatment of workers
+- Use no child labour and no forced labour.
+- Pay at least the legal minimum, on time, with written terms.
+- Provide a safe workplace and the protective equipment the work needs.
+- Allow no harassment, abuse or discrimination.
+
+Care for the environment
+- Meet the environmental rules that apply to you.
+- Dispose of waste lawfully and prevent pollution.
+- Tell us where materials come from when we ask, and do not supply materials taken unlawfully or from protected areas.
+
+Quality and honesty
+- Supply what was agreed and tell us promptly about problems.
+- Keep records that show the above and let us check them.
+
+How we apply it
+1. New suppliers above [amount] sign this code before the first order.
+2. We rank suppliers by risk and ask higher-risk suppliers for evidence.
+3. Where a supplier falls short, we agree an improvement plan with dates.
+4. We end the relationship for a serious breach, or where a supplier will not improve.
+5. Suppliers and their workers may raise concerns through our complaints procedure.
+
+Review
+This code is reviewed every [months].
+
+Records to keep
+Signed codes, the supplier risk list, evidence received from suppliers, checks carried out, improvement plans and their outcome, and any decision to suspend or end a supplier.`,
+  },
+  {
+    title: 'Nature and biodiversity policy',
+    kind: 'policy',
+    keywords: ['biodiversity', 'nature', 'habitat', 'ecosystem', 'wildlife'],
+    gold: { domainName: 'Biodiversity and nature' },
+    body: `Purpose
+To understand how [organisation] depends on and affects nature, to prevent harm, and to report honestly on results.
+
+Scope
+Our sites, our supply chain and, where we lend or invest, the activities we finance. Exclusions: [list, with reasons].
+
+Our commitments
+- We meet every law, permit and contract term on nature that applies to us.
+- We know where our sites and main supply sources are, and whether they are in or near protected areas, important habitats or places where water is scarce.
+- We avoid harm first. Where harm cannot be avoided we reduce it, then restore what was affected. We consider an offset only for what remains, never for harm that is unlawful or could have been avoided.
+- We do not convert natural forest, wetland, mangrove or savanna, and we do not buy from suppliers who do so after [cut-off date].
+- We respect the access, livelihoods and cultural values of people who depend on the same land, water and living resources, and we share benefits fairly.
+- We make no public claim about nature that we cannot support with a baseline, a measure and evidence.
+
+Who does what
+- The board or owner approves this policy, the risk appetite and the targets.
+- [Executive role] is accountable for carrying it out.
+- [Role] leads the assessment, the plan and the reporting.
+- Site, buying and lending teams apply the controls in their own decisions.
+
+How we work
+1. Screen every site and main supply source and record the result as needing specialist study, targeted assessment or routine management.
+2. Stop and obtain specialist advice and a senior decision where a protected area, critical habitat, threatened species or a community's access to resources may be affected.
+3. Name our top pressures on nature and the natural services we rely on, with an owner for each.
+4. Set targets for named places with a baseline and a date, and cost the plan to reach them.
+5. Track at least [number] indicators, record every incident and complaint, and review results every year.
+6. Report progress, shortfalls and limitations together.
+
+Review
+This policy is reviewed every [months] and after any significant incident or change in operations.
+
+Records to keep
+The legal and permit list, the site and supplier screening register, specialist reports and decision records, the list of pressures and dependencies with owners, targets and the costed plan, indicator data, the incident and complaints log, the register of public claims with their evidence, and the yearly review.`,
+  },
 ]

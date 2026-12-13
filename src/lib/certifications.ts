@@ -2,6 +2,9 @@
 // Small Business ESG Starter or the Nature and Biodiversity index, with the steps to attain each, in CRAFT's own words.
 // CRAFT does not certify, and a CRAFT score does not grant, or count towards, any of these. Scheme rules, fees and
 // timelines change: check the scheme owner's current requirements before relying on anything here.
+// Cycles, owners and steps were checked against each scheme owner's own pages on 13 December 2026, except the
+// lender-standards entry (general practice, not a scheme rule). B Lab's site could not be opened directly, so the
+// B Corp entry rests on B Lab Africa's pages and search extracts of B Lab's own.
 
 export const CERTIFICATION_NOTE =
   'CRAFT is not a certification and does not award any of these. They are run by other bodies, whose rules, fees and timelines change, so confirm the current requirements with the scheme owner before you commit. The steps below are a plain summary to help you choose and prepare.'
@@ -39,13 +42,13 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
     steps: [
       'Check eligibility: a legally incorporated for-profit business that has been operating for at least 12 months.',
       'Meet the foundation requirements, including a baseline risk assessment.',
-      'Adopt stakeholder governance: amend the governing documents so directors are accountable to all stakeholders, not only shareholders. In Nigeria this means changing the memorandum and articles and filing the change with the Corporate Affairs Commission.',
+      'Meet the legal requirement on stakeholder governance. In some countries this means amending the governing documents so directors must consider all stakeholders, not only shareholders. B Lab\'s current guidance for Nigeria does not require a change to the memorandum and articles: the company signs the B Corp Agreement and commits to adopt a legal mechanism if one becomes available. Confirm the position for your country with B Lab Africa.',
       'Meet the minimum criteria, tailored to size and sector, in each of seven impact topics: purpose and stakeholder governance; climate action; environmental stewardship and circularity; fair work; justice, equity, diversity and inclusion; human rights; government affairs and collective action.',
-      'Have performance verified by an accredited independent assurance provider. Under the standards in force from 2026 every topic has to be met; a strong area no longer makes up for a weak one.',
-      'Sign the agreement, pay the annual fee (scaled to revenue) and publish the company profile in the public B Corp directory.',
+      'Have performance verified by an independent assurance provider approved by B Lab.',
+      'Sign the B Corp Agreement and publish the company profile in the public B Corp directory. There are three fees: an application and scoping fee to B Lab, an audit fee paid to the assurance provider, and an annual fee to B Lab scaled to revenue.',
     ],
-    cycle: 'Five-year cycle with continuous-improvement milestones and checks at year three and year five.',
-    byCategory: 'Requirements are scaled by company size and sector, so a small business faces fewer and simpler criteria than a large one. Large and multinational groups have extra scoping and governance steps. Not open to charities, government bodies or businesses younger than 12 months.',
+    cycle: 'Certificate valid for five years, with audits at the start, in year three and in year five, and surveillance audits whose frequency depends on size and sector.',
+    byCategory: 'Requirements are scaled by company size and sector, so a small business faces fewer and simpler criteria than a large one. Large and multinational groups have extra scoping steps. Open to for-profit businesses that have been operating for at least 12 months.',
     prepare: 'Small Business ESG Starter (fair work, ethics, records, complaints) for the foundations; Nature and Biodiversity and the ESG Self-Assessment for climate and environmental stewardship; the Capacity Plan for the improvement milestones.',
   },
   {
@@ -61,7 +64,7 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Close any non-conformities to receive the certificate.',
     ],
     cycle: 'Three-year certificate with a surveillance audit each year and recertification in year three.',
-    byCategory: 'The standard is the same for every size; a small business applies it with a short manual and a few procedures. Often asked of suppliers to multinationals.',
+    byCategory: 'The standard is the same for every size; a small business applies it with a short manual and a few procedures. Often asked of suppliers to multinationals. A new edition was published in 2026, so ask the certification body which edition it audits against.',
     prepare: 'Small Business ESG Starter (energy, waste, water, environmental rules) and Nature and Biodiversity stages 0, 1, 6 and 7.',
   },
   {
@@ -80,7 +83,7 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
     prepare: 'Small Business ESG Starter (health and safety, working conditions, training, complaints).',
   },
   {
-    id: 'sa8000', name: 'SA8000 decent work standard', owner: 'Social Accountability International, audited by accredited bodies', kind: 'certification',
+    id: 'sa8000', name: 'SA8000 decent work standard', owner: 'Social Accountability International; audited by certification bodies accredited by SAAS', kind: 'certification',
     suits: ['sme', 'corporate', 'producer'],
     verifies: 'Decent working conditions at a workplace: no child or forced labour, health and safety, freedom of association, no discrimination, fair discipline, hours and pay, and a management system.',
     steps: [
@@ -89,7 +92,8 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Independent audit by an accredited certification body, including confidential worker interviews.',
       'Correct findings to receive the certificate.',
     ],
-    cycle: 'Three-year certificate with regular surveillance audits, some unannounced.',
+    cycle: 'Three-year certificate with surveillance visits typically twice a year, a mix of announced and unannounced.',
+    byCategory: 'The 2026 edition has replaced the 2014 one; sites certified to the older edition have a transition period.',
     prepare: 'Small Business ESG Starter (fair pay, working conditions, health and safety, complaints).',
   },
   {
@@ -102,8 +106,8 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Correct non-conformities to receive permission to trade or the certificate.',
       'Set up democratic decisions on the use of the premium, and keep traceability records.',
     ],
-    cycle: 'Certification cycle of several years with regular audits.',
-    byCategory: 'Small farmers certify as a group through their cooperative; estates and traders follow their own standards.',
+    cycle: 'Three-year cycle for producers and five years for traders, with an initial or renewal audit and confirmation audits in between, some unannounced.',
+    byCategory: 'Small farmers certify as a group through their cooperative; estates and traders follow their own standards. A trader can receive a temporary permission to trade before its first audit.',
     prepare: 'Nature and Biodiversity (supplier tracing, avoid first, site controls) and Small Business ESG Starter (fair pay, working conditions).',
   },
   {
@@ -116,8 +120,8 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Independent audit against the farm or supply-chain requirements.',
       'Close non-conformities; record volumes in the traceability platform.',
     ],
-    cycle: 'Three-year cycle with yearly audits.',
-    byCategory: 'Smallholders certify together as a managed group. The farm mapping also supports the European Union deforestation rules for cocoa and coffee.',
+    cycle: 'Three-year certificate with yearly audits, plus unannounced audits on a sample of certificate holders.',
+    byCategory: 'Smallholders certify together as a managed group, with a share of farms inspected each year so that all are covered within three years. Farm locations are recorded, with plot boundaries for larger cocoa and coffee plots. The farm mapping also supports the European Union deforestation rules for cocoa and coffee.',
     prepare: 'Nature and Biodiversity stages 1, 2 and 6 (screening, location register, suppliers) and the agriculture sector playbook.',
   },
   {
@@ -144,7 +148,7 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Independent audit against the principles and criteria or the supply-chain standard.',
       'Correct findings and report volumes.',
     ],
-    cycle: 'Five-year certificate with yearly surveillance audits.',
+    cycle: 'Five-year certificate with yearly surveillance audits. It stays valid only while the yearly licence, renewed after each audit, is active.',
     prepare: 'Nature and Biodiversity (escalation, sensitive places, avoid first, people and fairness).',
   },
   {
@@ -157,20 +161,20 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Full assessment by an accredited independent body, with public consultation.',
       'Chain-of-custody certification for each company handling the product.',
     ],
-    cycle: 'Multi-year certificate with yearly surveillance.',
+    cycle: 'MSC fishery certificate: up to five years with a surveillance audit every year. ASC farm certificate: up to three years with surveillance at least yearly. Chain of custody: three years with regular surveillance.',
     prepare: 'Nature and Biodiversity and the fisheries sector playbook.',
   },
   {
-    id: 'edge', name: 'EDGE and LEED green building certification', owner: 'EDGE: International Finance Corporation. LEED: US Green Building Council', kind: 'certification',
+    id: 'edge', name: 'EDGE and LEED green building certification', owner: 'EDGE: International Finance Corporation. LEED: US Green Building Council, certified by GBCI', kind: 'certification',
     suits: ['project', 'corporate', 'sme'],
     verifies: 'That a building is designed and built to use less energy and water and lower-impact materials than a local baseline (EDGE), or meets a wider points-based green building standard (LEED).',
     steps: [
       'Register the building project and model the design in the scheme\'s software or scorecard.',
-      'Design audit by an accredited auditor or reviewer for a preliminary certificate.',
+      'Design review. EDGE issues a preliminary certificate after a design audit; LEED has a design review but no preliminary certificate. An existing building goes straight to the final stage.',
       'Build as designed and keep evidence of what was installed.',
       'Site audit after construction for the final certificate.',
     ],
-    cycle: 'Awarded per building at completion; some levels need renewal.',
+    cycle: 'EDGE Certified and EDGE Advanced are one-time awards; EDGE Zero Carbon has to be renewed every two or four years. LEED design-and-construction certification does not expire; LEED operations-and-maintenance certification is renewed every three years.',
     prepare: 'Small Business ESG Starter (energy, water) and the infrastructure sector playbook.',
   },
   {
@@ -180,9 +184,9 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
     steps: [
       'Apply through the national operator or the international office.',
       'Meet the required criteria and document them.',
-      'On-site audit, then a decision by an independent jury.',
+      'Third-party on-site audit, then a decision by the certification body.',
     ],
-    cycle: 'Awarded for one year at a time, with regular audits.',
+    cycle: 'Awarded for two years at a time under the process in force from October 2026, with updated documentation checked about a year in.',
     prepare: 'Small Business ESG Starter and the tourism sector playbook.',
   },
   {
@@ -204,13 +208,13 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
     suits: ['corporate', 'sme', 'fi'],
     verifies: 'That a company\'s emissions-reduction target is in line with climate science. It validates the target, not performance.',
     steps: [
-      'Commit, then measure scope 1, 2 and relevant scope 3 emissions.',
+      'Measure scope 1, 2 and relevant scope 3 emissions. A public commitment beforehand is optional.',
       'Set targets with the published criteria.',
       'Submit for validation and pay the fee.',
       'Announce the target and report progress each year.',
     ],
-    cycle: 'Targets are reviewed and, where needed, revalidated at least every five years.',
-    byCategory: 'A streamlined route exists for small and medium enterprises. Financial institutions follow their own criteria.',
+    cycle: 'Under the current standard, targets are reviewed at least every five years. A new version of the corporate standard takes effect on 31 January 2027, with a transition year; it moves to five-year target cycles and adds a progress assessment at the end of each cycle, so check which version applies to you.',
+    byCategory: 'A streamlined route exists for small and medium enterprises under the current standard; the new version replaces it with company categories. Financial institutions follow their own criteria.',
     prepare: 'ISSB disclosures (scope 1, 2 and 3) and the ESG Self-Assessment.',
   },
   {
@@ -221,10 +225,10 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
       'Board decision to adopt, and a gap analysis against the principles.',
       'Put policies, an environmental and social risk process and training in place.',
       'Sign and become a member.',
-      'Publish the required reporting each year, with assurance or review where the framework asks for it.',
+      'Publish the required reporting each year. Under the Principles for Responsible Banking the first report is due within 18 months of signing. Independent assurance is encouraged, not required.',
     ],
     cycle: 'Yearly public reporting.',
-    byCategory: 'In Nigeria these sit alongside the Central Bank\'s Sustainable Banking Principles, which are a regulatory expectation and not optional.',
+    byCategory: 'In Nigeria these sit alongside the Nigerian Sustainable Banking Principles (July 2012), which banks are required to apply and report on.',
     prepare: 'Nature and Biodiversity, financial institution pathway (sector policies, portfolio screening, client due diligence, stewardship).',
   },
   {
@@ -243,14 +247,14 @@ export const CERTIFICATION_PATHWAYS: CertificationPathway[] = [
   {
     id: 'report-assurance', name: 'Independent assurance of a sustainability report', owner: 'An independent assurance provider, under an assurance standard', kind: 'assurance',
     suits: ['corporate', 'fi'],
-    verifies: 'An assurance conclusion on stated information in a sustainability report, at limited or reasonable level. In Nigeria it supports reporting under the Financial Reporting Council roadmap: public-interest entities from 2028 and SMEs from 2030.',
+    verifies: 'An assurance conclusion on stated information in a sustainability report, at limited or reasonable level. In Nigeria the Financial Reporting Council roadmap (amended 2026) makes sustainability reporting mandatory for public-interest entities for accounting periods beginning on or after 1 January 2028, and for SMEs from 1 January 2030. Assurance is phased in: it starts in the third year of reporting, at limited level, and reaches reasonable assurance later.',
     steps: [
       'Agree the subject matter, criteria, boundary and level of assurance.',
       'Prepare: documented methods, data controls and an evidence trail for every figure.',
       'The provider tests controls and data and reports findings.',
       'Publish the assurance statement with the report, including any qualification.',
     ],
-    cycle: 'Each reporting year.',
+    cycle: 'Each reporting year once assurance applies.',
     prepare: 'Nature and Biodiversity stage 7 (data controls, assurance, disclosure) and the ISSB disclosures screen.',
   },
 ]

@@ -24,6 +24,7 @@ import { CATEGORY_LABEL, esScreening, SCREENING_QUESTIONS, type EsScreeningAnswe
 import { useModuleProfile } from '../lib/moduleProfile'
 import { effectivePathway, natureScreening } from '../lib/indices/nature'
 import { CertificationPathways, NatureScreening, NatureToolkit } from '../components/NatureReference'
+import { SmeEsgTools } from '../components/SmeEsgTools'
 import { useAuthCtx, useCIPCtx, useScoresCtx, useWorkspace } from '../lib/context'
 import { CountryLaws, NhocatReading } from '../components/OncExtras'
 import {
@@ -536,6 +537,17 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
 
       {m.id === 'craft-nature' && <NatureToolkit />}
       {m.id === 'craft-nature' && <CertificationPathways category={effectivePathway(profile)} />}
+      {m.id === 'craft-sme-esg' && (
+        <SmeEsgTools summary={{
+          org: currentOrg?.name ?? 'Our business',
+          band: band?.band.label ?? null,
+          composite: answered ? composite : null,
+          answered, total,
+          dimensions: dims.map(d => ({ name: d.name, score: dimensionScore(m, d.key, scores, p) })),
+          strengths: strong.map(i => i.domain),
+          priorities: gaps.map(i => ({ topic: i.domain, action: i.recommendation })),
+        }} />
+      )}
       {m.id === 'craft-sme-esg' && <CertificationPathways category="sme" />}
     </div>
   )
