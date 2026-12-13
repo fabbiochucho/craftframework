@@ -31,10 +31,13 @@ import { FIDUCIARY_CONTROLS } from './indices/fiduciaryControls.ts'
 import { SAFEGUARDS } from './indices/safeguards.ts'
 import { CRAFT_ONC } from './indices/craftOnc.ts'
 import { NETWORK_CAPACITY } from './indices/networkCapacity.ts'
+import { SME_ESG } from './indices/smeEsg.ts'
+import { NATURE } from './indices/nature.ts'
 
 export type FoundationModuleId =
   | 'craft-resilience' | 'craft-transformation' | 'craft-legacy'
   | 'craft-health' | 'craft-change' | 'craft-fiduciary' | 'craft-safeguards' | 'craft-onc' | 'craft-network'
+  | 'craft-sme-esg' | 'craft-nature'
 
 export interface ModuleDimension {
   key: string
@@ -48,6 +51,8 @@ export type ActionType = 'policy' | 'process' | 'system' | 'people' | 'practice'
 export type CrosswalkRef = { framework: string; ref: string }
 export type EsCategory = 'low' | 'moderate' | 'high'
 export type EsFlag = 'land' | 'biodiversity' | 'heritage' | 'intermediary'
+/** The four pathways of the Nature and Biodiversity Index (see indices/nature.ts). */
+export type NaturePathway = 'corporate' | 'fi' | 'project' | 'sme'
 /** What the organisation has told CRAFT about itself; decides which indicators apply. */
 export interface ModuleProfile {
   publicBody?: boolean
@@ -55,9 +60,15 @@ export interface ModuleProfile {
   esFlags?: EsFlag[]
   /** High-risk operations only: an independently prepared E&S impact assessment exists. */
   esIndependentAssessment?: boolean
+  /** Nature index: the pathway chosen in the quick-start test. */
+  naturePathway?: NaturePathway
+  /** Nature index: a high-risk trigger applies, so a small business is assessed at full depth. */
+  natureEscalated?: boolean
+  /** Nature index: an unresolved legal breach, no-go trigger, rights violation or misleading claim caps the band. */
+  natureOpenBreach?: boolean
 }
 /** When an indicator applies. Absent = always. */
-export type Applicability = { publicBody?: true; esCategories?: EsCategory[]; esFlag?: EsFlag }
+export type Applicability = { publicBody?: true; esCategories?: EsCategory[]; esFlag?: EsFlag; naturePathways?: NaturePathway[] }
 
 export interface ModuleIndicator extends RubricQuestion {
   dimension: string
@@ -784,6 +795,7 @@ const LEGACY: FoundationModule = {
 export const FOUNDATION_MODULES: FoundationModule[] = [
   RESILIENCE, TRANSFORMATION, LEGACY,
   ORGANISATIONAL_HEALTH, CHANGE_READINESS, FIDUCIARY_CONTROLS, SAFEGUARDS, CRAFT_ONC, NETWORK_CAPACITY,
+  SME_ESG, NATURE,
 ]
 
 export function getFoundationModule(id: string): FoundationModule | undefined {
@@ -808,6 +820,11 @@ export function applies(i: ModuleIndicator, p?: ModuleProfile): boolean {
   if (w.publicBody && !p.publicBody) return false
   if (w.esFlag) return (p.esFlags ?? []).includes(w.esFlag)
   if (w.esCategories) return !!p.esCategory && w.esCategories.includes(p.esCategory)
+  if (w.naturePathways) {
+    // Escalation overrides proportionality: a small business with a high-risk trigger answers the full set.
+    const pathway = p.naturePathway === 'sme' && p.natureEscalated ? 'corporate' : p.naturePathway
+    return !!pathway && w.naturePathways.includes(pathway)
+  }
   return true
 }
 

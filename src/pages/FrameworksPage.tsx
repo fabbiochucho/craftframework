@@ -4,12 +4,12 @@ import { canSeePreview, FRAMEWORKS } from '../lib/frameworks'
 import { useAuthCtx } from '../lib/context'
 import {
   Network, Banknote, Cpu, ShieldCheck, TrendingUp, ArrowRight, Layers, Radar, Leaf, Mountain,
-  ShieldHalf, Sprout, Landmark, HeartPulse, Repeat,
+  ShieldHalf, Sprout, Landmark, HeartPulse, Repeat, Store, TreePine,
 } from 'lucide-react'
 
 // Icon resolver for the framework registry's `icon` field.
 const ICONS: Record<string, typeof Network> = {
-  Network, Radar, Banknote, Cpu, ShieldCheck, TrendingUp, Leaf, Mountain, ShieldHalf, Sprout, Landmark, HeartPulse, Repeat,
+  Network, Radar, Banknote, Cpu, ShieldCheck, TrendingUp, Leaf, Mountain, ShieldHalf, Sprout, Landmark, HeartPulse, Repeat, Store, TreePine,
 }
 
 const THEME: Record<string, { ring: string; chip: string; icon: string }> = {
@@ -57,7 +57,7 @@ export function FrameworksPage() {
                       <Icon className="h-5 w-5" />
                     </div>
                     <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${f.preview ? 'bg-slate-200 text-slate-700' : t.chip}`}>
-                      {f.preview ? 'In review · v1 (102026)' : SCALE_LABEL[f.scale]}
+                      {f.preview ? 'In review' : SCALE_LABEL[f.scale]}
                     </span>
                   </div>
                   <h3 className="mt-4 font-display text-lg font-bold leading-tight text-slate-900">{f.name}</h3>

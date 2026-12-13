@@ -11,7 +11,7 @@ import {
 } from 'recharts'
 import {
   ShieldHalf, Sprout, Landmark, HeartPulse, Repeat, ShieldCheck, Leaf, CheckCircle2, FileText, AlertTriangle, TrendingUp, Sparkles,
-  Gauge, Lock, CloudCheck, Eye, ArrowRight, Info, Users, Network,
+  Gauge, Lock, CloudCheck, Eye, ArrowRight, Info, Users, Network, Store, TreePine,
 } from 'lucide-react'
 import { cn } from '../lib/utils'
 import { FIDUCIARY_LEVELS, type FrameworkId } from '../lib/frameworks'
@@ -22,6 +22,8 @@ import {
 } from '../lib/foundationModules'
 import { CATEGORY_LABEL, esScreening, SCREENING_QUESTIONS, type EsScreeningAnswers } from '../lib/indices/safeguards'
 import { useModuleProfile } from '../lib/moduleProfile'
+import { effectivePathway, natureScreening } from '../lib/indices/nature'
+import { CertificationPathways, NatureScreening, NatureToolkit } from '../components/NatureReference'
 import { useAuthCtx, useCIPCtx, useScoresCtx, useWorkspace } from '../lib/context'
 import { CountryLaws, NhocatReading } from '../components/OncExtras'
 import {
@@ -38,6 +40,8 @@ const MODULE_ICONS: Record<FoundationModuleId, typeof ShieldHalf> = {
   'craft-safeguards': Leaf,
   'craft-onc': Users,
   'craft-network': Network,
+  'craft-sme-esg': Store,
+  'craft-nature': TreePine,
 }
 
 const BAND_TONE: Record<ModuleBand['tone'], string> = {
@@ -108,7 +112,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
   // What the organisation has told CRAFT about itself (public body, E&S screening): decides which indicators apply.
   const [profile, setProfile] = useModuleProfile()
   const p: ModuleProfile = profile
-  const needsScreening = m.id === 'craft-safeguards' && !profile.esCategory
+  const needsScreening = (m.id === 'craft-safeguards' && !profile.esCategory) || (m.id === 'craft-nature' && !profile.naturePathway)
   const total = applicableIndicators(m, p).length
   const answered = answeredIn(m, scores, p)
   const completionPct = total ? Math.round((answered / total) * 100) : 0
@@ -189,6 +193,27 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
               onChange={e => setProfile({ ...profile, esIndependentAssessment: e.target.checked })}
             />
             An independently prepared environmental and social impact assessment has been completed
+          </label>
+        </Card>
+      )}
+
+      {m.id === 'craft-nature' && (
+        <NatureScreening
+          key={JSON.stringify(profile.natureAnswers ?? null)}
+          answers={profile.natureAnswers} readOnly={readOnly}
+          onSave={answers => setProfile({ ...profile, natureAnswers: answers, naturePathway: natureScreening(answers).pathway, natureEscalated: natureScreening(answers).escalated })}
+        />
+      )}
+
+      {m.id === 'craft-nature' && profile.naturePathway && (
+        <Card className="p-4">
+          <label className="flex items-start gap-3 text-sm text-slate-700">
+            <input
+              type="checkbox" className="mt-0.5 h-4 w-4 accent-emerald-700" disabled={readOnly}
+              checked={!!profile.natureOpenBreach}
+              onChange={e => setProfile({ ...profile, natureOpenBreach: e.target.checked })}
+            />
+            There is an unresolved legal breach, no-go trigger, rights violation or misleading claim. A high score cannot make up for one of these, so the result is held at Developing until it is put right.
           </label>
         </Card>
       )}
@@ -508,6 +533,10 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
         })}
       </div>
       </>}
+
+      {m.id === 'craft-nature' && <NatureToolkit />}
+      {m.id === 'craft-nature' && <CertificationPathways category={effectivePathway(profile)} />}
+      {m.id === 'craft-sme-esg' && <CertificationPathways category="sme" />}
     </div>
   )
 }

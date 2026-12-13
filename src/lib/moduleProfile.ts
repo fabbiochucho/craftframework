@@ -6,8 +6,9 @@ import { fetchLegacyState } from './api'
 import { useTenantState } from './legacy-state'
 import type { ModuleProfile } from './foundationModules'
 import type { EsScreeningAnswers } from './indices/safeguards'
+import type { NatureScreeningAnswers } from './indices/nature'
 
-export type StoredModuleProfile = ModuleProfile & { esAnswers?: EsScreeningAnswers }
+export type StoredModuleProfile = ModuleProfile & { esAnswers?: EsScreeningAnswers; natureAnswers?: NatureScreeningAnswers }
 
 export function useModuleProfile() {
   const { currentUser } = useAuthCtx()

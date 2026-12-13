@@ -130,3 +130,67 @@ import { NETWORK_CAPACITY } from './networkCapacity.ts'
   assert.ok(!m.preview, 'live for organisations (founder sign-off 2026-10-31)')
   console.log('indices (Network Capacity): ok')
 }
+
+// Small Business ESG Starter and Nature and Biodiversity (December 2026): in preview until founders sign off
+import { SME_ESG } from './smeEsg.ts'
+import { NATURE, natureScreening, effectivePathway, ESCALATION_TRIGGERS, PATHWAYS } from './nature.ts'
+import { NATURE_TOOLKIT, SECTOR_PLAYBOOKS } from '../natureToolkit.ts'
+import { CERTIFICATION_PATHWAYS, pathwaysFor } from '../certifications.ts'
+{
+  for (const [m, prefix, n] of [[SME_ESG, 'SME', 15], [NATURE, 'NAT', 34]] as const) {
+    assert.equal(m.indicators.length, n, `${m.id}: indicator count`)
+    assert.equal(m.version, 'v1 (122026)')
+    assert.ok(m.preview && FRAMEWORKS.find((f) => f.id === m.id)?.preview, `${m.id}: Super Admin only until sign-off`)
+    assert.ok(FOUNDATION_MODULES.includes(m))
+    const dims = new Set(m.dimensions.map((d) => d.key))
+    m.indicators.forEach((i, k) => {
+      assert.equal(i.id, `CRAFT-${prefix}-${String(k + 1).padStart(2, '0')}`, 'ids sequential')
+      assert.ok(dims.has(i.dimension), `${i.id}: known dimension`)
+      for (const s of [0, 1, 2, 3, 4, 5]) assert.ok((i.soe as Record<number, string>)[s]?.length > 10, `${i.id}: descriptor ${s}`)
+      assert.ok(i.evidence && i.recommendation && i.whyItMatters && (i.minWeeks ?? 0) >= 2 && i.actionType, `${i.id}: complete`)
+      assert.equal(i.version, 'v1 (122026)')
+      assert.ok(!/\b(certif|complian)/i.test(`${i.question} ${i.soe[5]}`), `${i.id}: no certification/compliance claims`)
+      assert.ok(!/—/.test(JSON.stringify(i)), `${i.id}: no em dash`)
+    })
+    for (const d of m.dimensions) assert.ok(m.indicators.some((i) => i.dimension === d.key), `${d.key}: has indicators`)
+    for (const l of m.lenses) for (const x of l.indicatorIds) assert.ok(m.indicators.some((i) => i.id === x), `${l.key}: ${x}`)
+    assert.deepEqual(crosswalkProblems(m.indicators.map((i) => ({ indicatorId: i.id, refs: i.crosswalk ?? [] }))), [])
+  }
+  assert.deepEqual(SME_ESG.dimensions.map((d) => SME_ESG.indicators.filter((i) => i.dimension === d.key).length), [4, 5, 6], 'environment 4, people 5, running the business 6')
+
+  // Eight stages, four pathways; nothing scores before the quick-start test.
+  assert.equal(NATURE.dimensions.length, 8)
+  assert.deepEqual(PATHWAYS.map((p) => p.key), ['corporate', 'fi', 'project', 'sme'])
+  assert.equal(applicableIndicators(NATURE, {}).length, 0)
+  const count = (p: object) => applicableIndicators(NATURE, p).length
+  assert.deepEqual([count({ naturePathway: 'sme' }), count({ naturePathway: 'corporate' }), count({ naturePathway: 'project' }), count({ naturePathway: 'fi' })], [15, 28, 30, 32])
+  // The small-business minimum: legal register, boundary, screen, top pressures, controls, suppliers, two indicators, incidents, yearly review.
+  const sme = applicableIndicators(NATURE, { naturePathway: 'sme' }).map((i) => i.id)
+  for (const k of [3, 5, 6, 13, 14, 23, 24, 29, 30, 31]) assert.ok(sme.includes(`CRAFT-NAT-${String(k).padStart(2, '0')}`), `SME pathway includes ${k}`)
+  assert.ok(!sme.includes('CRAFT-NAT-33'), 'no independent assurance asked of a small business')
+  // Escalation overrides proportionality.
+  assert.equal(ESCALATION_TRIGGERS.length, 7)
+  assert.deepEqual(natureScreening({ pathway: 'sme', triggers: {} }), { pathway: 'sme', escalated: false })
+  assert.deepEqual(natureScreening({ pathway: 'sme', triggers: { protectedArea: true } }), { pathway: 'sme', escalated: true })
+  assert.equal(effectivePathway({ naturePathway: 'sme', natureEscalated: true }), 'corporate')
+  assert.equal(count({ naturePathway: 'sme', natureEscalated: true }), 28, 'an escalated small business answers the full corporate set')
+  assert.equal(count({ naturePathway: 'fi', natureEscalated: true }), 32, 'other pathways keep their own set')
+  // Pathway-specific indicators appear only on their pathway.
+  const only = (p: string) => NATURE.indicators.filter((i) => i.appliesWhen?.naturePathways?.length === 1 && i.appliesWhen.naturePathways[0] === p).length
+  assert.deepEqual([only('fi'), only('project')], [4, 2])
+  // A high score cannot make up for an open breach.
+  const fives = Object.fromEntries(NATURE.indicators.map((x) => [x.id, 5]))
+  assert.equal(bandFor(NATURE, fives, { naturePathway: 'corporate' })?.band.label, 'Exemplary')
+  assert.equal(bandFor(NATURE, fives, { naturePathway: 'corporate', natureOpenBreach: true })?.band.label, 'Developing')
+  // Avoid first: offsets are the last step, and the integrity gate has ten tests.
+  assert.deepEqual(NATURE_TOOLKIT.find((t) => t.id === 'hierarchy')!.rows.map((r) => r[0]), ['1 Avoid', '2 Minimise', '3 Restore or rehabilitate', '4 Offset what remains'])
+  assert.equal(NATURE_TOOLKIT.find((t) => t.id === 'integrity')!.rows.length, 10)
+  assert.deepEqual([NATURE_TOOLKIT.find((t) => t.id === 'gates')!.rows.length, NATURE_TOOLKIT.find((t) => t.id === 'sme')!.rows.length, NATURE_TOOLKIT.find((t) => t.id === 'national')!.rows.length, NATURE_TOOLKIT.find((t) => t.id === 'appendices')!.rows.length], [5, 7, 14, 20])
+  assert.equal(SECTOR_PLAYBOOKS.length, 8)
+  for (const t of NATURE_TOOLKIT) for (const r of t.rows) assert.equal(r.length, t.columns.length, `${t.id}: every row fills every column`)
+  // Certification pathways: each has steps, and every type of organisation has at least one.
+  for (const c of CERTIFICATION_PATHWAYS) assert.ok(c.steps.length >= 3 && c.cycle && c.prepare && c.suits.length, c.id)
+  for (const c of ['sme', 'corporate', 'fi', 'project', 'producer'] as const) assert.ok(pathwaysFor(c).length >= 2, c)
+  assert.ok(pathwaysFor('sme').some((c) => c.id === 'b-corp') && !pathwaysFor('fi').some((c) => c.id === 'b-corp'))
+  console.log('indices (Small Business ESG, Nature and Biodiversity): ok')
+}

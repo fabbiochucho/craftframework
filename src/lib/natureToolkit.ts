@@ -1,0 +1,348 @@
+// Reference tables for the Nature and Biodiversity Index, summarised in CRAFT's own words from the
+// Nigeria Business Action Plan for Biodiversity: Implementation Manual and Corporate Toolkit 2026-2030
+// (Business Advisory Group, Nigeria, Version 2.0, 22 July 2026), which permits reproduction for non-commercial
+// implementation, training and education with full acknowledgement. Read the Manual itself for the full text,
+// the blank templates and any later amendment. Nothing here is a legal requirement or a certification.
+
+export const NATURE_SOURCE =
+  'Summarised from the Nigeria Business Action Plan for Biodiversity: Implementation Manual and Corporate Toolkit 2026-2030 (Business Advisory Group, Nigeria, Version 2.0, 22 July 2026), which implements the business side of the National Biodiversity Strategy and Action Plan 2025-2030 and the Kunming-Montreal Global Biodiversity Framework. Guidance only: where a law, permit, loan covenant or contract applies, that comes first.'
+
+export interface ToolkitTable {
+  id: string
+  title: string
+  note?: string
+  columns: string[]
+  rows: string[][]
+}
+
+export const NATURE_TOOLKIT: ToolkitTable[] = [
+  {
+    id: 'gates', title: 'Board decision gates (G0 to G4)',
+    note: 'Each stage ends at a gate with a decision, minimum evidence and an accountable owner.',
+    columns: ['Gate', 'Decision', 'Minimum evidence'],
+    rows: [
+      ['G0 Mobilise', 'Approve scope, governance and resources', 'Policy mandate, plan for the legal register, named owners, budget'],
+      ['G1 Prioritise', 'Confirm priority locations, value chains or portfolio segments', 'Location register, sensitivity screen, data-gap plan, stakeholder plan'],
+      ['G2 Risk response', 'Approve how risks are treated and the conditions on projects or transactions', 'Register of dependencies, impacts, risks and opportunities; alternatives; materiality; escalation review'],
+      ['G3 Commit', 'Approve targets and the transition or action plan', 'Baseline, target method, financing, responsibilities, safeguards'],
+      ['G4 Disclose', 'Approve external statements', 'Control sign-offs, variance analysis, limitations, assurance conclusion, claims review'],
+    ],
+  },
+  {
+    id: 'triage', title: 'Triage: red, amber, green',
+    note: 'A score helps to order the work. It never overrides a legal restriction, a no-go trigger, a critical-habitat requirement or community rights.',
+    columns: ['Level', 'When', 'What is required'],
+    rows: [
+      ['Red: specialist escalation', 'Legal breach or no-go trigger; possible critical habitat or irreversible loss; major pollution; rights risk; a credit or offset claim', 'Qualified specialist studies, alternatives, engagement with the regulator or lender, and a senior decision'],
+      ['Amber: targeted assessment', 'Material pressure or dependency; incomplete traceability; a sensitive receptor; moderate uncertainty', 'Focused baseline, stakeholder input, controls and a monitored improvement plan'],
+      ['Green: proportionate management', 'Low sensitivity and pressure; lawful; evidence sufficient', 'Standard controls, basic indicators and periodic rescreening'],
+    ],
+  },
+  {
+    id: 'triggers', title: 'No-go and escalation triggers',
+    columns: ['Trigger', 'Required response'],
+    rows: [
+      ['The activity looks illegal, unpermitted or against a binding condition', 'Stop or do not approve; refer to legal and the competent authority; put right before going on'],
+      ['Possible material impact on critical habitat, a protected area, threatened, endemic or migratory species, or an ecological corridor', 'Commission a qualified specialist assessment; apply strict alternatives and lender or regulator requirements; escalate to the board or investment committee'],
+      ['Conversion of a natural ecosystem or irreversible loss', 'Show alternatives and avoidance; do not rely on future restoration to justify avoidable conversion'],
+      ['Significant effect on community ecosystem services, tenure, cultural heritage or safety', 'Rights-aware social assessment and meaningful engagement; grievance and benefit arrangements; lender standards where relevant'],
+      ['Access to, trade in or release of wildlife or genetic resources', 'Verify permits and the rules on protected species, access and benefit sharing, biosafety and chain of custody first'],
+      ['A proposed biodiversity credit, offset or "nature-positive" claim', 'Apply the integrity checklist with legal, ecological and claims review; refuse the claim if any test fails'],
+      ['A material data gap or contradictory evidence', 'Use conservative assumptions; do targeted baseline work; disclose uncertainty; award no positive score early'],
+    ],
+  },
+  {
+    id: 'evidence', title: 'Evidence grades (A to D)',
+    columns: ['Grade', 'Evidence standard', 'Use'],
+    rows: [
+      ['A High', 'Recent, site-specific, method documented, quality controlled, independently verifiable', 'May support material decisions and outcome claims'],
+      ['B Moderate', 'Credible proxy or partial site data; limitations known; some validation', 'Supports prioritisation and provisional decisions, with follow-up'],
+      ['C Low', 'Generic model, old data, coarse scale or an unverified supplier statement', 'Screening only; use conservative assumptions and close the gap'],
+      ['D Unknown', 'No reliable evidence, or sources contradict each other', 'Make no positive claim; escalate if the risk could be material'],
+    ],
+  },
+  {
+    id: 'hierarchy', title: 'The mitigation hierarchy, in order',
+    columns: ['Step', 'Rule', 'Examples'],
+    rows: [
+      ['1 Avoid', 'Prevent the impact before it happens; show the alternatives considered', 'Change location, design or timing; use the existing footprint; exclude no-go suppliers; cancel an unacceptable option'],
+      ['2 Minimise', 'Reduce duration, intensity, extent and likelihood', 'Buffers, crossing design, closed-loop water, spill prevention, less pesticide, seasonal controls'],
+      ['3 Restore or rehabilitate', 'Repair affected biodiversity at the place of impact as early as possible', 'Native habitat restoration, hydrology repair, soil recovery, invasive species control'],
+      ['4 Offset what remains', 'Only for eligible significant residual impact after steps 1 to 3, with equivalence, additionality, durability, safeguards and verification', 'A like-for-like or better outcome under an approved, funded and independently verified plan'],
+    ],
+  },
+  {
+    id: 'sme', title: 'The small-business minimum standard (seven steps)',
+    note: 'For SMEs and suppliers with none of the escalation triggers.',
+    columns: ['Step', 'What to do'],
+    rows: [
+      ['1', 'Identify the permits, licences and prohibited activities that apply, and correct any material breach'],
+      ['2', 'List operating sites, products, key raw materials and the most important suppliers and customers'],
+      ['3', 'Screen locations and sourcing for protected areas, natural ecosystems, threatened species, wetlands, water stress, conversion, pollution and community dependence'],
+      ['4', 'Choose the top three pressures on nature or dependencies and give each an owner'],
+      ['5', 'Adopt practical controls and supplier or contract actions; escalate any high-risk trigger'],
+      ['6', 'Track at least two decision-useful indicators, plus incidents and grievances'],
+      ['7', 'Review results each year and give evidence to customers, lenders or the Business Advisory Group on the simplified template'],
+    ],
+  },
+  {
+    id: 'sme-evidence', title: 'Minimum evidence by type of small business',
+    columns: ['Type', 'Minimum evidence'],
+    rows: [
+      ['Low-impact service or office', 'Location, utility and waste controls, procurement screen, legal standing, two indicators'],
+      ['Manufacturing or processing', 'Inputs, water, effluent, waste, site screen, supplier risk and permits'],
+      ['Farm or primary producer', 'Farm boundary, land-use history, water and chemical use, habitat and lawful sourcing'],
+      ['Contractor on a major project', "Induction on the client's biodiversity management plan, method statement, boundaries, incidents, competent supervision"],
+    ],
+  },
+  {
+    id: 'hundred-days', title: 'The 100-day start',
+    columns: ['Days', 'Action', 'What shows it is done'],
+    rows: [
+      ['0 to 15', 'Name a board sponsor, an executive owner and a cross-functional team', 'Written mandate; roles accepted'],
+      ['0 to 30', 'Approve scope, update the legal register, and freeze and review high-risk claims', 'Boundary note; register plan; claims inventory'],
+      ['15 to 45', 'Compile sites, routes, suppliers and commodities, and portfolio exposure', 'Registers with unique identifiers, locations and data quality'],
+      ['30 to 60', 'Screen for sensitivity, pressures, community dependence and no-go triggers', 'Red, amber and green results, with escalations'],
+      ['45 to 75', 'Choose priority locations and value chains and commission work on data gaps', 'Gate G1 decision and scoped baseline work'],
+      ['60 to 90', 'Draft the policy, the register of dependencies and impacts, interim controls and incident thresholds', 'Management-approved drafts and working controls'],
+      ['75 to 100', 'Approve the 12-month assessment and action plan, budget, indicators and disclosure readiness plan', 'Board or executive decision record and a funded plan'],
+    ],
+  },
+  {
+    id: 'integrity', title: 'Credit and offset integrity gate (ten tests)',
+    note: 'A biodiversity credit or offset is used only if every test passes. A credit is not automatically an offset.',
+    columns: ['Test', 'Pass condition'],
+    rows: [
+      ['Legality', 'The activity, tenure, permits, species rules and claims are lawful; the credit does not stand in for a legal duty'],
+      ['Hierarchy and need', "The buyer has disclosed its own impacts and action; avoid, minimise and restore are evidenced; an offset covers only eligible residual impact"],
+      ['Biodiversity outcome', 'The measure is ecologically relevant and tied to a place, and can show condition or species outcome, not only activity'],
+      ['Additionality', 'The outcome goes beyond what would credibly have happened anyway and is not already required or fully funded'],
+      ['Durability', 'Tenure, finance, management, risks of reversal, buffer and remedy are set for the whole claim period'],
+      ['Leakage', 'Whether pressure simply moves elsewhere is assessed and controlled'],
+      ['Equity and rights', 'Meaningful participation, consent where required, benefit sharing, labour and grievance arrangements are credible'],
+      ['Quantification and verification', 'Baseline, method, uncertainty, monitoring, independent validation and registry controls are open to view'],
+      ['No double counting', 'Each unit and project is uniquely identified; issue, transfer, retirement and shared claims are controlled'],
+      ['Claims', 'Public wording matches the unit and the outcome; no whole-company "nature-positive" claim is implied without evidence'],
+    ],
+  },
+  {
+    id: 'claims', title: 'Claims guardrails',
+    columns: ['Rule'],
+    rows: [
+      ['Do not use "nature positive", "biodiversity neutral", "net gain", "no net loss", "restored" or similar without a defined boundary, baseline, measure, time period and evidence'],
+      ['Do not treat trees planted, money committed, hectares enrolled or certificates bought as ecological outcomes'],
+      ['Do not offset legal non-compliance, avoidable harm, rights violations, or impacts where equivalence and durability cannot be shown'],
+      ['Say whether a claim is about an activity, a financed contribution, a project outcome, a product, a site or the whole enterprise'],
+      ['Disclose limitations, reversals, underperformance, leakage risk, shared attribution and any reliance on future delivery'],
+    ],
+  },
+  {
+    id: 'supplier', title: 'Supplier due-diligence questions',
+    columns: ['No.', 'Ask the supplier to provide'],
+    rows: [
+      ['1', 'Legal entity, operating and sourcing locations, and relevant permits and licences'],
+      ['2', 'Plot or site coordinates for high-risk commodities, with land-use history and cut-off evidence'],
+      ['3', 'Whether operations or sub-suppliers are in or near protected areas, wetlands, critical habitat or threatened-species range, with the screening'],
+      ['4', 'The risks from land or sea conversion, water withdrawal, pollution, extraction, invasive species and wildlife'],
+      ['5', 'Material incidents, enforcement actions and unresolved grievances in the last three years'],
+      ['6', 'How the mitigation hierarchy is applied, the management plan, monitoring and the responsible person'],
+      ['7', 'Community engagement, tenure and access, livelihood and benefit-sharing arrangements'],
+      ['8', 'Traceability and chain-of-custody evidence for relevant materials and products'],
+      ['9', 'Subcontractors and sub-suppliers, and how their performance is controlled'],
+      ['10', 'Permission for risk-based verification, and prompt notice of material changes and incidents'],
+    ],
+  },
+  {
+    id: 'fi', title: 'Financial-institution due-diligence checklist',
+    columns: ['Gate', 'Question'],
+    rows: [
+      ['Eligibility', 'Is the activity legal, within sector policy and outside prohibited and no-go categories?'],
+      ['Location', 'Are assets or supply chains in priority or sensitive locations, and has critical-habitat screening been done where relevant?'],
+      ['Management', 'Does the client have an adequate management system, expertise, permits, and incident and grievance systems?'],
+      ['Hierarchy', 'Are alternatives, avoidance and minimisation evidenced before restoration or offset?'],
+      ['People', 'Are users of ecosystem services, tenure, livelihoods, rights and benefit sharing addressed?'],
+      ['Performance', 'Are the baseline, targets, indicators, budget, thresholds and monitoring credible?'],
+      ['Supply chain', 'Are high-risk commodities and contractors traceable and controlled?'],
+      ['Claims and finance', 'Is any green, nature or credit claim matched to verified use and outcome?'],
+      ['Covenants', 'Which conditions precedent, action-plan dates, reporting, audit, default or remedy terms are needed?'],
+      ['Monitoring', 'What risk-based monitoring, site review and escalation will continue through the life of the facility?'],
+    ],
+  },
+  {
+    id: 'grievance', title: 'Community engagement and grievance minimum',
+    columns: ['Requirement'],
+    rows: [
+      ['Several accessible channels, in local languages and usable by people with disabilities, at no cost, with an anonymous option'],
+      ['No retaliation, confidentiality, handling of conflicts of interest, and urgent escalation where harm is imminent'],
+      ['Set times for acknowledgement, triage, investigation, response and appeal'],
+      ['Remedy agreed with the people affected, and their confirmation that the case is closed'],
+      ['Trends analysed by group without exposing complainants'],
+      ['No limit on access to regulators, courts or other legitimate mechanisms'],
+    ],
+  },
+  {
+    id: 'kpi', title: 'Balanced indicators',
+    columns: ['Class', 'Shows', 'Examples'],
+    rows: [
+      ['Pressure', 'Whether the drivers of loss are falling', 'Natural habitat converted; water abstracted; nutrient and pollutant loads; extraction; invasive pathways'],
+      ['State', 'Ecological condition and outcome', 'Habitat condition; species presence or abundance; connectivity; water ecological status; soil condition'],
+      ['Response', 'Controls and action', 'Avoidance decisions; suppliers traced; management plan actions; finance disbursed; incidents closed'],
+      ['Benefit and equity', 'Effects on people', 'Access to ecosystem services; livelihoods; benefit sharing; grievances; participation'],
+      ['Risk and financial', 'Exposure of the enterprise', 'Assets and revenue at priority locations; expected financial effects; capital at risk; portfolio exposure'],
+      ['Data and control', 'Reliability', 'Coverage; evidence grade; exceptions; control failures; assurance scope and findings'],
+    ],
+  },
+  {
+    id: 'return', title: 'Annual return to the Business Advisory Group: sections',
+    columns: ['Section', 'What is submitted'],
+    rows: [
+      ['Organisation and boundary', 'Entities, sites, value-chain or portfolio coverage, changes and exclusions'],
+      ['Governance', 'Policy, board and executive oversight, competence, decisions and incentives'],
+      ['Priority locations', 'Register summary, locations added or removed, sensitivity and evidence grade'],
+      ['Dependencies, impacts, risks and opportunities', 'The most important ones and what changed'],
+      ['Targets and action', 'Baseline, target, current value, variance, hierarchy step, budget and corrective action'],
+      ['Incidents and grievances', 'Material events, enforcement, remedy, open actions and trends'],
+      ['Finance', 'Amounts committed, approved, mobilised and disbursed; safeguards and outcome status'],
+      ['Supply chain or portfolio', 'Coverage, traceability, high-risk exposure, engagement and exceptions'],
+      ['Claims, credits and offsets', 'Claims register, units and transactions, retirements, verification and limitations'],
+      ['Data and assurance', 'Methods, data quality, restatements, control failures, assurance scope and findings'],
+      ['Outlook', 'Priorities, resources and dependencies for next year, and enabling action requested'],
+      ['Sign-off', 'Chief executive and data-owner sign-off; date of board review'],
+    ],
+  },
+  {
+    id: 'national', title: 'National indicator set (BAP-01 to BAP-14)',
+    note: 'Used to add up business evidence nationally without double counting.',
+    columns: ['ID', 'Indicator', 'Type'],
+    rows: [
+      ['BAP-01', 'Share of participating entities with a board-approved nature policy and accountable executive', 'Response'],
+      ['BAP-02', 'Share of entities, portfolio exposure or high-risk spend screened for priority locations and value chains', 'Coverage'],
+      ['BAP-03', 'Share of priority sites and value chains with a baseline, a register and a funded plan', 'Response'],
+      ['BAP-04', 'Natural ecosystem conversion within scope since the approved cut-off', 'Pressure'],
+      ['BAP-05', 'Area under verified avoidance or protection, restoration and improved condition, reported separately', 'State and response'],
+      ['BAP-06', 'Interactions with threatened or protected species, and recovery actions', 'Pressure and state'],
+      ['BAP-07', 'Water withdrawal and pollutant or nutrient loads in priority basins', 'Pressure'],
+      ['BAP-08', 'Share of high-risk supply volume or spend that is mapped and traceable', 'Response'],
+      ['BAP-09', 'Material biodiversity incidents and grievances, remedy and time to close', 'Accountability'],
+      ['BAP-10', 'Private biodiversity finance committed, approved, mobilised and disbursed, each shown separately', 'Finance'],
+      ['BAP-11', 'Finance with verified ecological and social outcomes and safeguard compliance', 'Outcome'],
+      ['BAP-12', 'Share of public disclosures covered by internal control and independent assurance', 'Control'],
+      ['BAP-13', 'Entities exposed to harmful incentives that have a responsible-advocacy and transition plan', 'Response'],
+      ['BAP-14', 'Community participation, benefit sharing, and livelihood and ecosystem-service outcomes', 'Equity and outcome'],
+    ],
+  },
+  {
+    id: 'targets', title: 'Global targets the Plan concentrates on',
+    columns: ['Target', 'What it means for a business', 'How the Plan responds'],
+    rows: [
+      ['Target 14: mainstreaming', 'Bring biodiversity and its values into policies, planning, assessment and accounting', 'Board policy; investment and credit gates; procurement; valuation for decisions'],
+      ['Target 15: business assessment, disclosure and action', 'Monitor, assess and disclose dependencies and impacts, and steadily reduce negative impacts', 'Assessment of dependencies, impacts, risks and opportunities; transition plan; value-chain and portfolio coverage; evidence-based disclosure'],
+      ['Target 18: harmful incentives', 'Identify and reform incentives that harm biodiversity; scale positive ones with social safeguards', 'Register of exposure to subsidies and incentives; responsible advocacy; transition planning'],
+      ['Target 19: resource mobilisation', 'Increase finance from all sources, with safeguards and transparency', 'Finance pipeline; eligibility screen; results-based funding; integrity rules for credits and offsets'],
+    ],
+  },
+  {
+    id: 'legal', title: 'Starting map of Nigerian law to check',
+    note: 'A starting list, not legal advice. Confirm current titles, amendments, regulators and state requirements before relying on it.',
+    columns: ['Instrument', 'Why it matters'],
+    rows: [
+      ['Environmental Impact Assessment Act', 'Prior assessment of environmental effects for projects it covers, with alternatives, public participation, mitigation and monitoring'],
+      ['NESREA (Establishment) Act and national environmental regulations', 'Standards and enforcement on wetlands, catchments, pollution, waste, chemicals, construction, mining and other pressures'],
+      ['Endangered Species (Control of International Trade and Traffic) Act', 'Controls trade in protected species'],
+      ['National Park Service Act', 'Protects national parks, species and habitats and restricts activities in and around them'],
+      ['National Biosafety Management Agency Act', 'Governs modern biotechnology and related biosecurity risks'],
+      ['NOSDRA Act and petroleum-sector environmental requirements', 'Oil-spill preparedness, reporting, response and remediation'],
+      ['Financial Reporting Council Act and its roadmap for IFRS sustainability disclosure (amended 2026)', 'Phased sustainability reporting: voluntary to 2027, public-interest entities from 2028, SMEs from 2030'],
+      ['Central Bank, Securities and Exchange Commission and Nigerian Exchange sustainability instruments', 'Sector expectations on governance, risk, sustainable finance and disclosure'],
+      ['State and local laws on land, water, forestry, wildlife, fisheries and planning', 'May add licences, restrictions, levies, protected areas and community obligations'],
+    ],
+  },
+  {
+    id: 'appendices', title: 'The Corporate Toolkit (Appendices A to T)',
+    note: 'The blank templates are in the Manual. This list says what each is for.',
+    columns: ['Appendix', 'Tool'],
+    rows: [
+      ['A', 'Corporate biodiversity maturity diagnostic: 16 criteria scored 0 to 3, total 0 to 48 (Foundational, Developing, Established, Advanced)'],
+      ['B', '100-day corporate implementation plan'],
+      ['C', 'Model corporate nature policy'],
+      ['D', 'Site and value-chain screening register'],
+      ['E', 'Register of dependencies, impacts, risks and opportunities'],
+      ['F', 'Nature-related risk and opportunity assessment, with a scenario assumptions log'],
+      ['G', 'Target-setting sheet'],
+      ['H', 'Biodiversity management action plan, with a log of adaptive-management triggers'],
+      ['I', 'Indicator definition and data-quality sheet'],
+      ['J', 'Disclosure and standards crosswalk (FRC and IFRS S1, TNFD, GRI 101, NBSAP and the global framework)'],
+      ['K', 'Supplier biodiversity due-diligence questionnaire'],
+      ['L', 'Financial-institution due-diligence checklist'],
+      ['M', 'Biodiversity credit and offset transaction checklist'],
+      ['N', 'Community engagement and grievance protocol'],
+      ['O', 'Annual corporate return to the Business Advisory Group'],
+      ['P', 'Assurance and reviewer protocol'],
+      ['Q', 'Acronyms and glossary'],
+      ['R', 'Authoritative sources and further guidance'],
+      ['S', 'Final publication and annual review checklist'],
+      ['T', 'Controlled implementation execution package matrix (T1 to T20)'],
+    ],
+  },
+]
+
+/** Sector playbooks: priority issue, minimum action, example indicator. Site-specific assessment still applies. */
+export const SECTOR_PLAYBOOKS: Array<{ id: string; sector: string; rows: Array<[issue: string, action: string, indicator: string]> }> = [
+  { id: 'agri', sector: 'Agriculture, forestry and food', rows: [
+    ['Conversion of natural ecosystems', 'Map farm, estate and supplier boundaries; set a cut-off date and a no-conversion rule; protect high-value areas and corridors', 'Share of high-risk volume mapped and traceable; hectares converted since cut-off'],
+    ['Soil and nutrients', 'Baseline soil condition; reduce erosion and nutrient surplus', 'Soil organic carbon or condition; nitrogen and phosphorus surplus per hectare'],
+    ['Water and pesticides', 'Work from the river-basin context; improve irrigation; use integrated pest management; remove prohibited chemicals', 'Water withdrawn per tonne in stressed basins; buffer compliance'],
+    ['Pollinators and crop diversity', 'Protect habitat, flowering resources, crop diversity and local genetic resources', 'Pollinator habitat condition; crop and variety diversity'],
+    ['Smallholders and livelihoods', 'Give data support, finance, training, fair terms and grievance access; do not exclude smallholders only because traceability is weak', 'Share of suppliers supported; grievances resolved'],
+    ['Restoration claims', 'Use native, site-suitable species; restore ecological function; monitor beyond the planting season', 'Area by condition class; survival and condition after three years or more'],
+    ['Commodities sold into the European Union', 'For cocoa, rubber, cattle and leather, palm oil, timber, coffee and soy, align supplier data with the deforestation regulation and buyer specifications', 'Share of relevant volume with plot location and legal-production evidence'],
+  ] },
+  { id: 'fish', sector: 'Fisheries, aquaculture and the blue economy', rows: [
+    ['Stock pressure and illegal catch', 'Verify legality and stock status; trace vessel, farm and product; prohibit endangered species', 'Share of product traceable; exceptions for illegal, unreported or unregulated catch'],
+    ['Bycatch and habitat damage', 'Use gear, area and seasonal controls; protect nursery and spawning areas, seagrass, mangroves and reefs', 'Bycatch per unit of effort; protected-species interactions'],
+    ['Aquaculture footprint', 'Avoid converting mangroves and wetlands; control feed sourcing, escapes, disease and effluent', 'Conversion since baseline; nutrient load; escape and disease events'],
+    ['Coastal communities', 'Assess customary access, food security and livelihoods; set up grievance and co-management arrangements', 'Access and livelihood trend; agreements implemented'],
+  ] },
+  { id: 'extractive', sector: 'Oil, gas, mining and quarrying', rows: [
+    ['Location and critical habitat', 'Complete alternatives and critical-habitat screening before licence, acquisition and design commitments', 'Share of projects screened before the gate; no-go decisions'],
+    ['Footprint and fragmentation', 'Minimise new footprint, roads and corridors; share infrastructure; keep connectivity and buffers', 'Permanent and temporary footprint; corridor crossings'],
+    ['Spills, tailings and pollution', 'Prevention, integrity management, emergency response, root-cause investigation, open remediation and recovery monitoring', 'Material incidents; area and water affected; time to contain'],
+    ['Water and dewatering', 'Catchment water balance; assessment of competing users; protection of ecological flow', 'Net withdrawal; ecological-flow compliance'],
+    ['Closure and restoration', 'Design for closure from the start; fund progressive rehabilitation; use reference ecosystems', 'Share of disturbed area rehabilitated; condition against reference; funded liability'],
+    ['Community dependence and legacy', 'Assess access to ecosystem services, cumulative impacts and legacy liabilities; put harm right', 'Legacy sites closed; grievances and agreements'],
+  ] },
+  { id: 'infra', sector: 'Infrastructure, construction, real estate and transport', rows: [
+    ['Alternatives and cumulative impacts', 'Bring biodiversity into strategic planning and impact assessment; compare routes, footprints and the no-project option', 'Share of projects screened before the site is fixed; alternatives changed'],
+    ['Wetlands and hydrology', 'Avoid wetland loss; model flow, flood, sediment and tidal connection; design adequate crossings and drainage', 'Wetland area and condition; threshold exceedances'],
+    ['Construction controls', 'Mark limits; manage topsoil, erosion, waste, noise, light, wildlife encounters, invasive species and contractors', 'Unauthorised clearance; incidents; rehabilitation closed'],
+    ['Linear infrastructure', 'Keep wildlife and fish movement; manage collision and electrocution; monitor high-risk sections', 'Crossing effectiveness; mortality rate'],
+    ['Materials and supply', 'Trace lawful sand, timber and aggregates; favour reuse and lower-impact sources', 'Share of high-risk material traceable; recycled content'],
+  ] },
+  { id: 'manufacturing', sector: 'Manufacturing and consumer goods', rows: [
+    ['Water and effluent', 'Prioritise stressed basins; reduce withdrawal and pollution loads; maintain treatment; engage other water users', 'Withdrawal per unit produced; pollutant load; receiving-water status'],
+    ['Raw materials', 'Map high-impact inputs to source; apply legality, conversion, species and community safeguards; support supplier transition', 'Share of material by traceability tier; high-risk suppliers with plans'],
+    ['Chemicals, plastics and waste', 'Prevent hazardous releases and plastic leakage; redesign products and packaging; track where waste goes', 'Priority substance load; plastic loss; verified waste destination'],
+    ['Product claims', 'Substantiate biodiversity, natural, sustainable and restoration claims with a defined boundary and chain of custody', 'Share of claims reviewed; claims withdrawn or corrected'],
+    ['Site footprint', 'Protect remaining habitat on and near industrial sites; use native planting and safe lighting', 'Natural habitat and condition; invasive cover'],
+  ] },
+  { id: 'finance', sector: 'Financial institutions', rows: [
+    ['Portfolio screening', 'Screen sectors, commodities and places for sensitivity, dependency and impact', 'Share of exposure screened; exposure at priority locations'],
+    ['Sector policies and exclusions', 'Define prohibited and restricted activities, escalation triggers and minimum standards', 'Share of transactions applying policy; exceptions and breaches'],
+    ['Transaction due diligence', 'Assess client capacity, permits, location, critical habitat, supply chain, communities and hierarchy; apply covenants', 'Share of high-risk transactions enhanced; covenant breaches'],
+    ['Engagement and stewardship', 'Set dated client expectations; vote or escalate; support credible transition and small clients; exit responsibly', 'Engagement coverage; milestones achieved'],
+    ['Products and capital allocation', 'Define eligibility, safeguards, use of proceeds and outcome indicators; prevent greenwashing', 'Amount committed and disbursed; verified outcomes'],
+    ['Own disclosure', 'Report material portfolio risks, methods, concentration and limits; separate financed contribution from outcome', 'Portfolio coverage; assurance scope'],
+  ] },
+  { id: 'telecoms', sector: 'Telecommunications, digital infrastructure and utilities', rows: [
+    ['Sites and linear routes', 'Screen towers, substations, cable and pipeline routes and access roads before siting; avoid sensitive habitat', 'Share of new sites screened before acquisition; route changes'],
+    ['Wildlife interaction', 'Use bird and bat-safe design and monitoring where risk exists', 'Mortality or interaction rate; high-risk sites treated'],
+    ['Electronic waste and batteries', 'Lawful take-back, chain of custody and verified recycling or disposal', 'Share of equipment by verified destination'],
+    ['Water, energy and cooling', 'Assess the local water and land footprint of data centres and utility assets', 'Water use in stressed basins'],
+  ] },
+  { id: 'tourism', sector: 'Tourism and hospitality', rows: [
+    ['Location and carrying capacity', 'Avoid sensitive development; set visitor, boat and access limits from ecological evidence', 'Sensitive footprint; capacity exceedances'],
+    ['Wildlife interaction', 'Prohibit illegal wildlife products and harmful feeding or handling; use ethical viewing and trained guides', 'Incidents; protected-species interactions'],
+    ['Water, wastewater and waste', 'Match capacity to local infrastructure and ecosystem limits; prevent coastal and freshwater pollution', 'Withdrawal per guest-night; effluent load'],
+    ['Community benefit', 'Fair concessions, local enterprise and jobs, cultural safeguards, access and grievance mechanisms', 'Local value retained; benefit agreements'],
+  ] },
+]

@@ -192,3 +192,21 @@ EXTERNAL_FRAMEWORKS.push(
     elements: el([['CLM', 'Community-led monitoring'], ['CLRA', 'Community-led research and advocacy'], ['CBLD', 'Capacity building and leadership development'],
       ['CELC', 'Community engagement, linkages and coordination']]) },
 )
+
+// Nature, labour and human-rights references (Small Business ESG Starter and Nature and Biodiversity indices).
+// Stage, pathway and target names only, from the public sources; no text, checklists or scoring are reproduced.
+EXTERNAL_FRAMEWORKS.push(
+  { id: 'ng-bap', name: 'Nigeria Business Action Plan for Biodiversity: Implementation Manual and Corporate Toolkit 2026-2030', owner: 'Business Advisory Group, Nigeria, with the Federal Ministry of Environment', kind: 'guidance',
+    elements: el([['S0', 'Stage 0: Govern'], ['S1', 'Stage 1: Scope and screen'], ['S2', 'Stage 2: Locate'], ['S3', 'Stage 3: Evaluate'], ['S4', 'Stage 4: Assess'],
+      ['S5', 'Stage 5: Commit and plan'], ['S6', 'Stage 6: Act'], ['S7', 'Stage 7: Track, assure and disclose'],
+      ['FI', 'Financial institution pathway'], ['PRJ', 'Project or lender pathway'], ['SME', 'Proportionate pathway for SMEs and suppliers'], ['INTEG', 'Finance and market integrity: credits, offsets and claims']]) },
+  { id: 'gbf', name: 'Kunming-Montreal Global Biodiversity Framework, as taken up in the Nigeria NBSAP 2025-2030', owner: 'Convention on Biological Diversity; Federal Republic of Nigeria', kind: 'framework',
+    elements: el([['T14', 'Target 14: Biodiversity in decision-making'], ['T15', 'Target 15: Businesses assess, disclose and reduce impacts'],
+      ['T18', 'Target 18: Harmful incentives reduced'], ['T19', 'Target 19: Finance for biodiversity']]) },
+  { id: 'gri-101', name: 'GRI 101: Biodiversity 2024', owner: 'Global Reporting Initiative', kind: 'framework', elements: ms },
+  { id: 'ilo-core', name: 'ILO fundamental principles and rights at work', owner: 'International Labour Organization', kind: 'framework',
+    elements: el([['FOA', 'Freedom of association and collective bargaining'], ['FL', 'No forced labour'], ['CL', 'No child labour'],
+      ['DISC', 'No discrimination in employment and pay'], ['OSH', 'A safe and healthy working environment']]) },
+  { id: 'ungp', name: 'UN Guiding Principles on Business and Human Rights', owner: 'United Nations', kind: 'framework',
+    elements: el([['RESPECT', 'The responsibility to respect human rights'], ['DD', 'Human rights due diligence'], ['REMEDY', 'Access to remedy']]) },
+)
