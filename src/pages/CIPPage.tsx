@@ -2,7 +2,7 @@ import { useLegacyAssessment } from '../lib/legacy-assessment'
 import { IFC_PS_KEY, emptyIfc, type IfcAssessment } from '../lib/ifcPs'
 import { ResultExplainer } from '../components/ResultExplainer'
 import { useMemo, useState } from 'react'
-import { TrendingUp, CalendarRange, ClipboardList } from 'lucide-react'
+import { CalendarRange, ClipboardList } from 'lucide-react'
 import { Link } from '@tanstack/react-router'
 import { useWorkspace, useScoresCtx, useCIPCtx } from '../lib/context'
 import {
@@ -54,10 +54,7 @@ export function CIPPage() {
       <ValidationCipCard />
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-500">
-            <TrendingUp className="h-4 w-4 text-emerald-600" /> Capacity Plan
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold text-emerald-900">
+          <h1 className="font-display text-3xl font-bold text-emerald-900">
             {plan.length ? `${t.planMonths}-Month Capacity Plan` : 'Capacity Plan'}
           </h1>
           <p className="mt-1 text-sm text-slate-500">
