@@ -98,6 +98,8 @@ function renderEngine(id: string) {
     case 'craft-safeguards':
     case 'craft-onc':
     case 'craft-network':
+    case 'craft-sme-esg':
+    case 'craft-nature':
       return <FoundationModulePanel moduleId={id} />
     default:
       return null

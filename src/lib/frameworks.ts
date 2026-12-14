@@ -34,6 +34,8 @@ export type FrameworkId =
   | 'craft-safeguards'
   | 'craft-onc'
   | 'craft-network'
+  | 'craft-sme-esg'
+  | 'craft-nature'
   | 'ifc-ps'
 
 // Visual theme per framework - financial/compliance work stays in the DiBadili
@@ -240,6 +242,28 @@ export const FRAMEWORKS: FrameworkMeta[] = [
     theme: 'emerald',
     blurb: "For a network's secretariat or coordinating body at any level: 24 indicators on mandate, member services, coordination, representation, sustainability and accountability to members.",
     icon: 'Network',
+  },
+  {
+    id: 'craft-sme-esg',
+    name: 'CRAFT Small Business ESG Starter Index',
+    short: 'Small Business ESG',
+    authority: 'CRAFT · v1 (122026) · for micro, small and medium enterprises',
+    scale: 'fiduciary-0-5',
+    theme: 'emerald',
+    blurb: 'Fifteen indicators for a small business: energy, waste and water; safety, pay and working conditions; records, legal duties, ethics and complaints. Short by design.',
+    icon: 'Store',
+    preview: true,
+  },
+  {
+    id: 'craft-nature',
+    name: 'CRAFT Nature and Biodiversity Index',
+    short: 'Nature & Biodiversity',
+    authority: 'CRAFT · v1 (122026) · follows the Nigeria Business Action Plan for Biodiversity 2026-2030',
+    scale: 'fiduciary-0-5',
+    theme: 'emerald',
+    blurb: 'Eight stages from governance to disclosure, four pathways by type of organisation, avoid-first rules on offsets and claims, with sector playbooks and the toolkit checklists.',
+    icon: 'TreePine',
+    preview: true,
   },
   {
     id: 'ifc-ps',
