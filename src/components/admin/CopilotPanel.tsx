@@ -40,6 +40,16 @@ export function CopilotPanel() {
     if (r.ok) await load()
     return r.ok
   }
+  const notify = async () => {
+    const r = await fetch('/api/copilot/notify', { method: 'POST' })
+    const out = await r.json().catch(() => ({}))
+    const n = out.notified
+    setMessage(!r.ok ? out.error ?? 'Could not send.' : n.accepted
+      ? `Email sent to ${n.accepted} other curator${n.accepted === 1 ? '' : 's'}. A copy is in their CRAFT inbox.`
+      : n.not_configured ? 'Email is not set up on this site, so nothing was sent. A copy is in the other curator\'s CRAFT inbox.'
+      : n.failed ? 'The email provider did not accept the message. A copy is in the other curator\'s CRAFT inbox.'
+      : 'Nothing is waiting for the other curators.')
+  }
   // Several drafts at once. Each goes through the same call as its own button, so the server still refuses a draft
   // the caller wrote or last edited, and each change is recorded separately.
   const drafts = templates.filter((t) => t.status === 'draft')
@@ -112,6 +122,10 @@ export function CopilotPanel() {
           {status && templates.length < status.starterAvailable && (
             <p><Button size="sm" variant="outline" onClick={() => void send('/templates/starter', 'POST')}>Load starter templates (drafts)</Button>{' '}
               <span className="text-xs text-slate-500">{status.starterAvailable} common procedures and policies. They arrive as drafts; whoever loads them cannot approve them.</span></p>
+          )}
+          {(drafts.length > 0 || !!status?.waiting) && (
+            <p><Button size="sm" variant="outline" onClick={() => void notify()}>Email the other curators</Button>{' '}
+              <span className="text-xs text-slate-500">Sends each of them how many drafts and questions are waiting, and the steps to approve.</span></p>
           )}
           {drafts.length > 1 && (
             <div className="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">

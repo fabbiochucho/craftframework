@@ -77,3 +77,41 @@ Capacity area to strengthen: ${gap.domainName} (${gap.domainId}).${note ? `\nWha
 
 Draft a starting point from the documents.`
 }
+
+/**
+ * The email that tells a curator what is waiting for them. A curator cannot approve a draft they wrote or last
+ * edited, so those are left out of their count. Returns null when nothing is waiting for this person.
+ */
+export function curatorNotice(recipient: string, draftAuthors: string[], questions: number, adminUrl: string, from: string): { subject: string; text: string } | null {
+  const me = recipient.trim().toLowerCase()
+  const drafts = draftAuthors.filter((a) => a.trim().toLowerCase() !== me).length
+  if (!drafts && !questions) return null
+  const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
+  const parts = [drafts && `${plural(drafts, 'template')} to approve`, questions && `${plural(questions, 'question')} to answer`].filter(Boolean)
+  const steps = [
+    `1. Sign in at ${adminUrl} with this email address (${recipient}).`,
+    '2. Open Admin, then the Copilot tab.',
+    ...(drafts ? [
+      '3. Under Templates, read each draft. Use Edit to open the full text.',
+      '4. Tick "Select all drafts" (or tick only the ones you are happy with), then press "Approve selected".',
+      '5. Press "Retire selected" for any draft that should not be used.',
+    ] : []),
+    ...(questions ? [`${drafts ? 6 : 3}. Under Questions for an expert, write an answer to each question and send it.`] : []),
+  ]
+  return {
+    subject: `CRAFT Copilot: ${parts.join(' and ')}`,
+    text: [
+      'Hello,',
+      '',
+      `${from} asked for this note to be sent to you. You are a Copilot curator on CRAFT and there ${drafts + questions === 1 ? 'is' : 'are'} ${parts.join(' and ')}.`,
+      '',
+      ...(drafts ? ['Why it needs you: a template is given to Copilot only after a second person approves it. The person who loaded or last edited a draft cannot approve it, so these wait for you.', ''] : []),
+      'What to do:',
+      ...steps,
+      '',
+      'Approve a template only if you have read it and are content for organisations to receive drafts based on it. Each approval is recorded under your name.',
+      '',
+      'CRAFT, DiBadili Institute',
+    ].join('\n'),
+  }
+}
