@@ -89,8 +89,8 @@ export function curatorNotice(recipient: string, draftAuthors: string[], questio
   const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`
   const parts = [drafts && `${plural(drafts, 'template')} to approve`, questions && `${plural(questions, 'question')} to answer`].filter(Boolean)
   const steps = [
-    `1. Sign in at ${adminUrl} with this email address (${recipient}).`,
-    '2. Open Admin, then the Copilot tab.',
+    `1. Sign in at ${adminUrl} with this email address (${recipient}). If you do not have a CRAFT account yet, choose Register there first and use this same address.`,
+    `2. Open ${adminUrl}/curation. This is the curators' page. (The Super Admin reaches the same list under Admin, Copilot.)`,
     ...(drafts ? [
       '3. Under Templates, read each draft. Use Edit to open the full text.',
       '4. Tick "Select all drafts" (or tick only the ones you are happy with), then press "Approve selected".',
