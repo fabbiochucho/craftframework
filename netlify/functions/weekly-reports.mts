@@ -1,4 +1,5 @@
 import type { Config } from '@netlify/functions'
+import { reportMailProvider, sendReportMail, type MailAttachment } from '../lib/report-mail.js'
 import { getStore } from '@netlify/blobs'
 import { and, desc, eq, lte, sql } from 'drizzle-orm'
 import { db } from '../../db/index.js'
@@ -115,34 +116,28 @@ const handleRequest = async () => {
       // Nobody left to send to: record it and move on rather than retrying the same occurrence daily.
       const noRecipients = !delivered && recipients.length === 0
       if (noRecipients) logger.warn('weekly-reports', `schedule ${schedule.id}: no eligible recipients; report generated, not emailed`)
-      if (!delivered && !noRecipients && process.env.SENDGRID_API_KEY && process.env.SENDGRID_FROM_EMAIL) {
-        const attachments = []
+      if (!delivered && !noRecipients && reportMailProvider()) {
+        const attachments: MailAttachment[] = []
         if (schedule.format !== 'pdf') attachments.push({
           content: Buffer.from(JSON.stringify(snapshot, null, 2)).toString('base64'),
-          type: 'application/json', filename: `report-${report.id}.json`, disposition: 'attachment',
+          type: 'application/json', filename: `report-${report.id}.json`,
         })
         if (pdfBytes) attachments.push({
           content: Buffer.from(pdfBytes).toString('base64'),
-          type: 'application/pdf', filename: `report-${report.id}.pdf`, disposition: 'attachment',
+          type: 'application/pdf', filename: `report-${report.id}.pdf`,
         })
         try {
-          // Persist send intent first. SendGrid has no idempotent send endpoint;
+          // Persist send intent first. The send is not idempotent;
           // an interrupted/ambiguous send must be reconciled, not blindly retried.
           await db.insert(wsAuditLog).values({
             orgId: schedule.orgId, workspaceId, actorId: 'system', resourceType: 'report', resourceId: String(report.id),
             action: 'update', details: { ...deliveryDetails, scheduled: true, scheduleId: schedule.id, occurrence, deliveryAttempted: true },
           })
-          const sent = await fetch('https://api.sendgrid.com/v3/mail/send', {
-            method: 'POST',
-            signal: AbortSignal.timeout(15_000),
-            headers: { Authorization: `Bearer ${process.env.SENDGRID_API_KEY}`, 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              personalizations: [{ to: recipients.map((email) => ({ email })) }],
-              from: { email: process.env.SENDGRID_FROM_EMAIL },
-              subject: `CRAFT report: ${schedule.reportType} (${report.dataAsOfDate})`,
-              content: [{ type: 'text/html', value: `<p>Scheduled ${escapeHtml(schedule.reportType)} report for ${escapeHtml(organization?.name ?? 'Organization')}, as of ${report.dataAsOfDate}.</p>` }],
-              attachments,
-            }),
+          const sent = await sendReportMail({
+            to: recipients,
+            subject: `CRAFT report: ${schedule.reportType} (${report.dataAsOfDate})`,
+            html: `<p>Scheduled ${escapeHtml(schedule.reportType)} report for ${escapeHtml(organization?.name ?? 'Organization')}, as of ${report.dataAsOfDate}.</p>`,
+            attachments,
           })
           delivered = sent.ok
           await db.insert(wsAuditLog).values({

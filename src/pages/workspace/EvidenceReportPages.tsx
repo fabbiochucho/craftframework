@@ -209,7 +209,7 @@ export function ReportViewPage({ workspaceId, reportId }: { workspaceId: string;
         <div className="w-72"><Input placeholder="member@your-org.org (blank = CRAFT team)" value={to} onChange={e => setTo(e.target.value)} /></div>
         <Button onClick={() => run(() => api(wsPath(workspaceId, `/reports/${reportId}/email`), { method: 'POST', body: { recipients: to ? [to] : undefined } }))}>Email report</Button></div>
       <ErrorLine error={error} />
-      {error === 'Email not configured' && <p role="alert" className="text-sm text-amber-800">Email is not configured. An administrator must set SENDGRID_API_KEY, SENDGRID_FROM_EMAIL, and SUPPORT_EMAIL.</p>}
+      {error === 'Email not configured' && <p role="alert" className="text-sm text-amber-800">Email is not set up on this site, so the report was not sent. Ask CRAFT support to set up the email provider.</p>}
       <pre className="max-h-96 overflow-auto rounded-lg bg-slate-900 p-4 text-xs text-emerald-100">{JSON.stringify(rep.data.statusSnapshot, null, 2)}</pre>
       <p className="text-sm font-semibold">Version history</p>
       <ul className="text-sm text-slate-600">{versions.data?.map(v => <li key={v.id}>v{v.versionNum}{v.emailSentTo ? `; emailed to ${v.emailSentTo}` : ''}</li>)}</ul>
