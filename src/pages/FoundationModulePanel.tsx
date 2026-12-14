@@ -68,7 +68,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
   const m = getFoundationModule(moduleId)!
   const { currentUser } = useAuthCtx()
   const { currentOrg, readOnly } = useWorkspace()
-  const { scores: allScores, updateScore, assessorScores, updateAssessorScore } = useScoresCtx()
+  const { scores: allScores, updateScore, clearScore, assessorScores, updateAssessorScore } = useScoresCtx()
 
   const orgId = currentOrg?.id ?? currentUser?.orgId ?? ''
   // An independent assessor scores in their own column; the organisation's answers stay as they are.
@@ -458,6 +458,11 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
                             <p className="mt-3 text-xs text-slate-500">
                               Selected: <span className="font-semibold text-slate-700">{FIDUCIARY_LEVELS.find(l => l.value === selected)?.label}</span>
                               {' - '}{ind.soe[selected]}
+                              {!readOnly && !isIndependent && (
+                                <button type="button" onClick={() => clearScore(orgId, ind.id)} className="ml-2 font-medium text-slate-600 underline hover:text-slate-900">
+                                  Clear this answer
+                                </button>
+                              )}
                             </p>
                           )}
                           {!isIndependent && !readOnly && (
