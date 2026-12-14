@@ -440,7 +440,8 @@ export function AppLayout({ children }: { children: React.ReactNode }) {
           {isViewingClient && currentOrg && (
             <div className="flex flex-wrap items-center justify-center gap-2 bg-blue-600 px-4 py-1.5 text-center text-xs font-semibold text-white print:hidden">
               <Eye className="h-3.5 w-3.5" />
-              Viewing <strong>{currentOrg.name}</strong>, a client workspace. Its 5-tier assessment is read-only here.
+              {/* One item, so the row's gap does not open a space before the comma. */}
+              <span>Viewing <strong>{currentOrg.name}</strong>, a client workspace. Its 5-tier assessment is read-only here.</span>
               <button
                 onClick={() => setActiveClient(null)}
                 className="ml-1 inline-flex items-center gap-1 rounded bg-white/20 px-2 py-0.5 font-semibold hover:bg-white/30"
