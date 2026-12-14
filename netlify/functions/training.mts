@@ -8,8 +8,10 @@ import {
   trainingStaff, trainingSubmissions, trainingWatchSessions, validatorCredentials, validatorProfiles, validatorSpecialisms,
   type TrainingExercise,
 } from '../../db/schema.js'
-import { forbidden, isSuperAdmin, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
+import { forbidden, isSuperAdmin, mfaRequired, resolveCaller, SUPER_ADMIN_EMAILS, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
+import { approversFrom, tellApprovers } from '../lib/approval-notice.js'
+import { publicBaseUrl } from '../lib/public-validation.js'
 import {
   assessmentParts, audit, badgesFor, completedModuleIds, coreModules, ensureSeed, isMarker, isProgrammeTeam, maybeAccredit,
 } from '../lib/training.js'
@@ -48,6 +50,11 @@ import { HEARTBEAT_SECONDS, WATCHED_PCT, creditProgress, watchedPct } from '../.
 //   PUT/DELETE manage/staff/:email             platform admin: programme team / Lead Validators
 
 const json = (body: unknown, status = 200) => Response.json(body, { status, headers: { 'Cache-Control': 'private, no-store' } })
+// Markers are the programme team and Lead Validators; nobody marks their own work.
+const tellMarkers = async (learner: string, what: string, submissionId: string) => {
+  const staff = await db.select({ email: trainingStaff.email }).from(trainingStaff)
+  await tellApprovers(approversFrom([...SUPER_ADMIN_EMAILS, ...staff.map((s) => s.email)], learner), what, learner, `${publicBaseUrl()}/training/manage`, `training/${submissionId}`)
+}
 const notFound = () => json({ error: 'Not found' }, 404)
 const bad = (error: string) => json({ error }, 400)
 const conflict = (error: string) => json({ error }, 409)
@@ -555,6 +562,7 @@ const handleRequest = async (req: Request) => {
         const id = rid('sub')
         await db.insert(trainingSubmissions).values({ id, email, kind: 'case', contentId: cs.id, attempt: mine.length + 1, body: { text: p.data.text, words } })
         await audit(email, `submitted scenario case ${cs.id} (attempt ${mine.length + 1})`, id)
+        await tellMarkers(email, 'A validator training scenario case', id)
         return json({ id }, 201)
       }
     }
@@ -591,6 +599,7 @@ const handleRequest = async (req: Request) => {
         const id = rid('sub')
         await db.insert(trainingSubmissions).values({ id, email, kind: 'capstone', contentId: cp.id, attempt: mine.length + 1, body: parsed.data })
         await audit(email, `submitted capstone ${cp.id} (attempt ${mine.length + 1})`, id)
+        await tellMarkers(email, 'A validator training capstone', id)
         return json({ id }, 201)
       }
     }
