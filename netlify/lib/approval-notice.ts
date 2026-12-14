@@ -1,6 +1,6 @@
 // One email for every "a second person must approve this" rule: tells the people who can approve that something
 // is waiting, and never the person who submitted it (they are the one the rule stops).
-import { sendReminderEmail } from './reminder-email.js'
+import { recordInbox, sendReminderEmail } from './reminder-email.js'
 
 /** Recipients, lower-cased and de-duplicated, without the people who cannot approve (the submitter, the author). */
 export function approversFrom(candidates: Array<string | null | undefined>, ...cannotApprove: Array<string | null | undefined>): string[] {
@@ -27,20 +27,29 @@ export function approvalNotice(what: string, by: string, link: string): { subjec
   }
 }
 
+export const NOTICE_EVERY_DAYS = 7
+
 /**
  * Send the notice to each approver separately, so they do not see each other's addresses. A mail failure never
- * fails the action that caused it. `key` names the thing waiting: the same key on the same day sends once, so a
- * queue that fills up through the day (documents, evidence) produces one note per person, not one per item.
- * `inbox: false` for those queues, so the in-app inbox is not filled either.
+ * fails the action that caused it. `key` names the thing waiting: a person is told about the same key at most once
+ * every seven days, so a queue that fills up through the week (documents, evidence) produces one note per person,
+ * not one per item. The in-app inbox copy is the record of the last note (the email provider only remembers a
+ * repeat for a day), so each note also appears there.
  */
-export async function tellApprovers(to: string[], what: string, by: string, link: string, key: string, inbox = true): Promise<void> {
+export async function tellApprovers(to: string[], what: string, by: string, link: string, key: string): Promise<void> {
+  if (!to.length) return
   const notice = approvalNotice(what, by, link)
-  const day = new Date().toISOString().slice(0, 10)
-  for (const recipient of to) {
-    try {
-      await sendReminderEmail({ to: recipient, ...notice }, `approval/${key}/${recipient}/${day}`, 'approval_notice', inbox)
-    } catch {
-      /* best effort */
+  const kind = `approval:${key}`
+  try {
+    const [{ db }, { inboxMessages }, { and, eq, gte, inArray }] = await Promise.all([import('../../db/index.js'), import('../../db/schema.js'), import('drizzle-orm')])
+    const since = new Date(Date.now() - NOTICE_EVERY_DAYS * 86_400_000)
+    const told = new Set((await db.select({ recipient: inboxMessages.recipient }).from(inboxMessages)
+      .where(and(eq(inboxMessages.kind, kind), inArray(inboxMessages.recipient, to), gte(inboxMessages.createdAt, since)))).map((r) => r.recipient))
+    for (const recipient of to.filter((r) => !told.has(r))) {
+      await recordInbox(recipient, notice.subject, notice.text, kind)
+      await sendReminderEmail({ to: recipient, ...notice }, undefined, 'approval_notice', false)
     }
+  } catch {
+    /* best effort */
   }
 }

@@ -97,12 +97,12 @@ const handleRequest = async (req: Request) => {
         await db.insert(auditLogs).values({ orgId: d.orgId, actor: caller.email, action: `Desk review: ${id} set to ${d.status}`, target: id, category: 'Assessment' })
         if (d.status === 'uploaded' || d.status === 'not_available') {
           // Reviewers are the organisation's admins and anyone it gave write access (its assessor), never the provider.
-          // One note a day per person for the organisation, however many documents are provided.
+          // One note a week per person for the organisation, however many documents are provided.
           const writers = await db.select({ grantee: accessGrants.grantee, expiresAt: accessGrants.expiresAt }).from(accessGrants)
             .where(and(eq(accessGrants.orgId, d.orgId), eq(accessGrants.status, 'active'), eq(accessGrants.level, 'write')))
           const live = writers.filter((w) => !w.expiresAt || w.expiresAt > new Date()).map((w) => w.grantee)
           await tellApprovers(approversFrom([...(await orgContactsFor(d.orgId)), ...live], caller.email), 'A desk review document', caller.email,
-            `${publicBaseUrl()}/capacity`, `desk-review/${d.orgId}`, false)
+            `${publicBaseUrl()}/capacity`, `desk-review/${d.orgId}`)
         }
       }
       return json({ ok: true })

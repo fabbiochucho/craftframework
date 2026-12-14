@@ -2027,9 +2027,9 @@ const routes: Route[] = [
       await tellSupportAction(await wsOrgContacts(orgId), `Added the document "${e.documentName}" to your Evidence registry.`,
         `${publicBaseUrl()}/app/workspaces/${wsId}/evidence/${e.id}`, caller.email)
     }
-    // Owners and admins approve evidence; the uploader cannot. One note a day per person, however many are uploaded.
+    // Owners and admins approve evidence; the uploader cannot. One note a week per person, however many are uploaded.
     await tellApprovers(approversFrom(await wsOrgContacts(orgId), caller.email), 'Evidence in the registry', caller.email,
-      `${publicBaseUrl()}/app/workspaces/${wsId}/evidence`, `ws-evidence/${orgId}/${wsId}`, false)
+      `${publicBaseUrl()}/app/workspaces/${wsId}/evidence`, `ws-evidence/${orgId}/${wsId}`)
     return json(e, 201)
   } },
   { method: 'GET', pattern: `${W}/evidence/document-kinds`, access: 'viewer', scope: 'workspace', handler: async () =>
