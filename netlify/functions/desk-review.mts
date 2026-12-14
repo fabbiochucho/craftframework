@@ -3,9 +3,12 @@ import { randomUUID } from 'node:crypto'
 import { and, desc, eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
-import { auditLogs, deskReviewItems, fieldworkEntries, organizations } from '../../db/schema.js'
+import { accessGrants, auditLogs, deskReviewItems, fieldworkEntries, organizations } from '../../db/schema.js'
 import { canAccessOrg, mfaRequired, resolveCaller, unauthorized } from '../lib/auth.js'
 import { logger, monitored } from '../lib/logger.js'
+import { approversFrom, tellApprovers } from '../lib/approval-notice.js'
+import { publicBaseUrl } from '../lib/public-validation.js'
+import { orgContactsFor } from '../lib/validation-lifecycle.js'
 import { MASTER_COMPLIANCE_MATRIX } from '../../src/lib/dataroom.js'
 
 // /api/desk-review. The evidence request list and fieldwork log behind the Capacity Assessment desk review.
@@ -92,6 +95,15 @@ const handleRequest = async (req: Request) => {
       await db.insert(deskReviewItems).values(values).onConflictDoUpdate({ target: [deskReviewItems.orgId, deskReviewItems.requirementId], set: values })
       if (d.status !== prev?.status) {
         await db.insert(auditLogs).values({ orgId: d.orgId, actor: caller.email, action: `Desk review: ${id} set to ${d.status}`, target: id, category: 'Assessment' })
+        if (d.status === 'uploaded' || d.status === 'not_available') {
+          // Reviewers are the organisation's admins and anyone it gave write access (its assessor), never the provider.
+          // One note a day per person for the organisation, however many documents are provided.
+          const writers = await db.select({ grantee: accessGrants.grantee, expiresAt: accessGrants.expiresAt }).from(accessGrants)
+            .where(and(eq(accessGrants.orgId, d.orgId), eq(accessGrants.status, 'active'), eq(accessGrants.level, 'write')))
+          const live = writers.filter((w) => !w.expiresAt || w.expiresAt > new Date()).map((w) => w.grantee)
+          await tellApprovers(approversFrom([...(await orgContactsFor(d.orgId)), ...live], caller.email), 'A desk review document', caller.email,
+            `${publicBaseUrl()}/capacity`, `desk-review/${d.orgId}`, false)
+        }
       }
       return json({ ok: true })
     }

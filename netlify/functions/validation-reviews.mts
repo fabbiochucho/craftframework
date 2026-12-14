@@ -19,13 +19,14 @@ import { engagementLabel, GRANT_ROLE, type EngagementScope, type EngagementType 
 import { effectiveAccreditation } from '../../src/lib/validatorDirectory.js'
 import { FOLLOW_UP_MODES, issuedValidity, validityProblems } from '../../src/lib/validationLifecycle.js'
 import { generateVerificationId } from '../../src/lib/validationStatement.js'
-import { ensureStatement } from '../lib/public-validation.js'
+import { ensureStatement, publicBaseUrl } from '../lib/public-validation.js'
 import { loadModuleProfile, loadScopeSelfScores } from '../lib/validator-quality.js'
 import { missingSpecialismMessage } from '../../src/lib/specialisms.js'
 import type { ModuleProfile } from '../../src/lib/foundationModules.js'
 import { CHECK_VALUES, CONTROL_CHECKS, DEFICIENCY_CLASSES, RESULTS, isFinding, naNeedsApproval, parseSampling, scoreProblem, type ControlChecks, type ScoreResult } from '../../src/lib/controlChecks.js'
 import { recordStatusHistory, sendDebriefNotice, syncCheckpoints } from '../lib/validation-lifecycle.js'
 import { ruleChangeBlock } from '../lib/rule-changes.js'
+import { approversFrom, tellApprovers } from '../lib/approval-notice.js'
 import {
   allInScope, canonicalJson, isPrimaryFramework, cappedNegotiated, cleanScores, finalisationProblems, finalScores, FRAMEWORKS, impliedRung, indexResults, indicatorsInScope, levelConfirmations, levelsAchieved,
   METHODS, scopeIndices, OUTCOMES, paperCaps, SUFFICIENCY, supportsRung, trustDeltaWithCaps, type Outcome, type PaperCap, type Sufficiency,
@@ -243,6 +244,10 @@ const handleRequest = async (req: Request) => {
         await tx.update(validationReviews).set({ updatedAt: set.updatedAt }).where(eq(validationReviews.id, row.id))
         await tx.insert(auditLogs).values({ actor: caller.email, action: `scored ${who}: ${old ? old.score : '–'} → ${result === 'not_evidenced' ? 'not evidenced' : result === 'not_applicable' ? 'not applicable' : p.data.score} (${p.data.sufficiency})`, target: row.id, category: 'Validation', orgId: e.orgId })
         await archiveAssessment(tx, { source: 'review', orgId: e.orgId, assessmentId: id, recordKey: who, period: row.fieldworkStart && row.fieldworkEnd ? `${row.fieldworkStart} to ${row.fieldworkEnd}` : null, actor: caller.email, snapshot: set, savedAt: set.updatedAt })
+        if (result === 'not_applicable') {
+          await tellApprovers(approversFrom(leadsOf(ctx.members), caller.email), `A "not applicable" mark on ${who}`, caller.email,
+            `${publicBaseUrl()}/engagements/${encodeURIComponent(id)}/review`, `review-na/${row.id}/${who}`)
+        }
         return json({ ok: true, savedAt: set.updatedAt.toISOString() })
       })
     }

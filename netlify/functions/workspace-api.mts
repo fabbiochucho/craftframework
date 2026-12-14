@@ -33,6 +33,7 @@ import { escapeHtml, renderReportPdf } from '../lib/reports.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import { IFC_PS_KEY, ifcSnapshot } from '../../src/lib/ifcPs.js'
 import { isSupportAction, tellSupportAction, wsOrgContacts } from '../lib/support.js'
+import { approversFrom, tellApprovers } from '../lib/approval-notice.js'
 import { publicBaseUrl } from '../lib/public-validation.js'
 import { logger, monitored } from '../lib/logger.js'
 import { purgeExpiredRateLimits } from '../lib/public-rate-limit.js'
@@ -1289,7 +1290,7 @@ const routes: Route[] = [
       return { id: x.id, version: x.version, reportingPeriod: x.reportingPeriod, innovationSupport: x.innovationSupport, validation: v ? { outcome: v.outcome, validatorOrganisation: v.validatorOrganisation, at: v.createdAt } : null, status: x.status, startedAt: x.startedAt, overall: r.overall, rating: r.rating?.level ?? null, completeness: r.completeness, pillars: r.pillars.map((p) => ({ id: p.id, score: p.score })) }
     }))
   } },
-  { method: 'POST', pattern: `${A}/submit`, access: 'assessor', scope: 'workspace', handler: async (c, { orgId, wsId }) => {
+  { method: 'POST', pattern: `${A}/submit`, access: 'assessor', scope: 'workspace', handler: async (c, { orgId, wsId, caller }) => {
     const a = await loadAssessment(orgId, wsId, intParam(c.p[1]))
     if (a.status !== 'draft') throw new HttpError(409, 'Only draft assessments can be submitted')
     const cat = catalogueByType(a.assessmentType)
@@ -1306,6 +1307,9 @@ const routes: Route[] = [
     const [u] = await db.update(governanceAssessments).set({ status: 'in_review', completedAt: new Date() }).where(eq(governanceAssessments.id, a.id)).returning()
     await audit(c, orgId, wsId, 'assessment', a.id, 'update', { status: 'in_review' })
     await progressOf(orgId, a.assessmentType)
+    // Owners and admins approve; the creator cannot approve their own assessment.
+    await tellApprovers(approversFrom(await wsOrgContacts(orgId), caller.email, a.createdBy), 'A governance assessment', caller.email,
+      `${publicBaseUrl()}/app/workspaces/${wsId}/governance/assessments/${a.id}/review`, `ws-assessment/${a.id}`)
     return json(u)
   } },
   { method: 'POST', pattern: `${A}/approve`, access: 'admin', scope: 'workspace', handler: async (c, { orgId, wsId, caller }) => {
@@ -2023,6 +2027,9 @@ const routes: Route[] = [
       await tellSupportAction(await wsOrgContacts(orgId), `Added the document "${e.documentName}" to your Evidence registry.`,
         `${publicBaseUrl()}/app/workspaces/${wsId}/evidence/${e.id}`, caller.email)
     }
+    // Owners and admins approve evidence; the uploader cannot. One note a day per person, however many are uploaded.
+    await tellApprovers(approversFrom(await wsOrgContacts(orgId), caller.email), 'Evidence in the registry', caller.email,
+      `${publicBaseUrl()}/app/workspaces/${wsId}/evidence`, `ws-evidence/${orgId}/${wsId}`, false)
     return json(e, 201)
   } },
   { method: 'GET', pattern: `${W}/evidence/document-kinds`, access: 'viewer', scope: 'workspace', handler: async () =>
