@@ -216,6 +216,18 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
             />
             There is an unresolved legal breach, no-go trigger, rights violation or misleading claim. A high score cannot make up for one of these, so the result is held at Developing until it is put right.
           </label>
+          {!readOnly && (
+            <button
+              type="button" className="mt-3 text-sm font-medium text-slate-600 underline hover:text-slate-900"
+              onClick={() => {
+                if (!window.confirm('Clear the pathway and the quick-start answers? Scores already entered are kept.')) return
+                const { natureAnswers: _a, naturePathway: _p, natureEscalated: _e, natureOpenBreach: _b, ...rest } = profile
+                setProfile(rest)
+              }}
+            >
+              Clear the pathway and quick-start answers
+            </button>
+          )}
         </Card>
       )}
 
