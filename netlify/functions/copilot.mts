@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import type { Config } from '@netlify/functions'
 import { and, desc, eq, gte, sql } from 'drizzle-orm'
 import { z } from 'zod'
@@ -152,7 +153,7 @@ const handleRequest = async (req: Request) => {
       for (const to of others) {
         const notice = curatorNotice(to, authors, questions, publicBaseUrl(), caller.email)
         if (!notice) { results.nothing += 1; continue }
-        results[await sendReminderEmail({ to, ...notice, reply_to: caller.email }, `copilot-notify/${to}/${day}/${notice.subject}`, 'copilot_curator_notice')] += 1
+        results[await sendReminderEmail({ to, ...notice, reply_to: caller.email }, `copilot-notify/${to}/${day}/${createHash('sha256').update(notice.subject + notice.text).digest('hex').slice(0, 16)}`, 'copilot_curator_notice')] += 1
       }
       await db.insert(auditLogs).values({ actor: caller.email, action: `Notified ${results.accepted} Copilot curator(s) of work waiting`, target: 'copilot', category: 'Config' })
       return json({ notified: results })

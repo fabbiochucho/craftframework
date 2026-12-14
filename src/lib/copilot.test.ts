@@ -41,7 +41,7 @@ assert.ok(systemPrompt().includes(NOT_COVERED))
   assert.equal(curatorNotice('admin@x.org', authors, 0, 'https://c', 'a')?.subject, 'CRAFT Copilot: 1 template to approve')
   const n = curatorNotice('second@x.org', authors, 2, 'https://c', 'admin@x.org')
   assert.equal(n?.subject, 'CRAFT Copilot: 3 templates to approve and 2 questions to answer')
-  assert.ok(n?.text.includes('Select all drafts') && n.text.includes('6. Under Questions'))
+  assert.ok(n?.text.includes('Select all drafts') && n.text.includes('6. Under Questions') && n.text.includes('https://c/curation'))
   assert.ok(!curatorNotice('second@x.org', [], 1, 'https://c', 'a')?.text.includes('Select all drafts'))
 }
 console.log('copilot retrieval ok')
