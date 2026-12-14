@@ -9,7 +9,9 @@ import { draftFromTemplates, COPILOT_MODEL } from '../lib/copilot-model.js'
 import { STARTER_SOURCE, STARTER_TEMPLATES } from '../lib/copilot-starter-templates.js'
 import { logger, monitored } from '../lib/logger.js'
 import { sendTelegram } from '../lib/telegram.js'
-import { retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../src/lib/copilot.js'
+import { publicBaseUrl } from '../lib/public-validation.js'
+import { sendReminderEmail } from '../lib/reminder-email.js'
+import { curatorNotice, retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../src/lib/copilot.js'
 
 // /api/copilot. The Gap-to-Action Copilot (src/lib/copilot.ts).
 //   POST /draft                      an organisation asks for a starting point for a low-scoring domain
@@ -17,6 +19,7 @@ import { retrieve, TEMPLATE_KINDS, WATERMARK, type ActionTemplate } from '../../
 //   Curators (the super admin and COPILOT_CURATORS, comma-separated emails), who also answer as experts:
 //   GET/POST /templates, PUT /templates/:id, POST /templates/:id/approve|retire, GET /queue, POST /queue/:id/answer
 //   GET /status (is it on, how many templates and curators), POST /templates/starter (load the starter library as drafts)
+//   POST /notify (email the other curators what is waiting for them)
 // Drafting is OFF until COPILOT_ENABLED=true, which is set only after levels 1-2 of evals/copilot pass.
 const DAILY_LIMIT = 20
 // Approval needs a second person, so at least two curators must exist before any template can be used.
@@ -135,6 +138,24 @@ const handleRequest = async (req: Request) => {
         const [row] = await db.update(actionTemplates).set({ status: 'retired', updatedAt: new Date() }).where(eq(actionTemplates.id, templateId)).returning()
         return json(row)
       }
+    }
+    // Email every other curator what is waiting for them. The key holds the day and the counts, so pressing the
+    // button twice does not send the same note twice.
+    if (section === 'notify' && req.method === 'POST') {
+      const me = caller.email.trim().toLowerCase()
+      const others = [...new Set([...SUPER_ADMIN_EMAILS.map((e) => e.toLowerCase()), ...curatorList()])].filter((e) => e !== me)
+      if (!others.length) return json({ error: 'There is no other curator to notify. Add one to COPILOT_CURATORS.' }, 409)
+      const authors = (await db.select({ createdBy: actionTemplates.createdBy }).from(actionTemplates).where(eq(actionTemplates.status, 'draft'))).map((r) => r.createdBy)
+      const [{ questions }] = await db.select({ questions: sql<number>`count(*)::int` }).from(copilotRequests).where(eq(copilotRequests.status, 'routed'))
+      const day = new Date().toISOString().slice(0, 10)
+      const results = { accepted: 0, failed: 0, not_configured: 0, nothing: 0 }
+      for (const to of others) {
+        const notice = curatorNotice(to, authors, questions, publicBaseUrl(), caller.email)
+        if (!notice) { results.nothing += 1; continue }
+        results[await sendReminderEmail({ to, ...notice, reply_to: caller.email }, `copilot-notify/${to}/${day}/${notice.subject}`, 'copilot_curator_notice')] += 1
+      }
+      await db.insert(auditLogs).values({ actor: caller.email, action: `Notified ${results.accepted} Copilot curator(s) of work waiting`, target: 'copilot', category: 'Config' })
+      return json({ notified: results })
     }
     if (section === 'queue' && req.method === 'GET') {
       const rows = await db.select().from(copilotRequests).where(eq(copilotRequests.status, 'routed')).orderBy(copilotRequests.id).limit(100)

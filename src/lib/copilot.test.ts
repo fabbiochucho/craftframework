@@ -1,7 +1,7 @@
 // Level 1 of the Copilot's pre-deployment tests: retrieval accuracy. Each gold case names the template that must come
 // first (or none), so a change to matching that pulls the wrong document fails here before any model is involved.
 import assert from 'node:assert/strict'
-import { retrieve, systemPrompt, NOT_COVERED, type ActionTemplate } from './copilot.ts'
+import { curatorNotice, retrieve, systemPrompt, NOT_COVERED, type ActionTemplate } from './copilot.ts'
 
 const t = (id: number, over: Partial<ActionTemplate>): ActionTemplate => ({
   id, title: `T${id}`, kind: 'sop', domains: [], keywords: [], archetypes: [], countries: [], body: 'x', source: 's', status: 'approved', ...over,
@@ -34,4 +34,14 @@ for (const q of ['How do we do staff onboarding?', 'We need a keyboard for the o
 }
 assert.equal(retrieve(library, { domainId: '', domainName: 'Who sits on the board?', archetype: 'Civil Society', country: 'KE' })[0]?.title, 'Board charter (CSO)')
 assert.ok(systemPrompt().includes(NOT_COVERED))
+// Curator notice: a curator is never asked to approve their own drafts, and nothing is sent when nothing waits.
+{
+  const authors = ['admin@x.org', 'Admin@x.org', 'other@x.org']
+  assert.equal(curatorNotice('admin@x.org', ['admin@x.org'], 0, 'https://c', 'a'), null)
+  assert.equal(curatorNotice('admin@x.org', authors, 0, 'https://c', 'a')?.subject, 'CRAFT Copilot: 1 template to approve')
+  const n = curatorNotice('second@x.org', authors, 2, 'https://c', 'admin@x.org')
+  assert.equal(n?.subject, 'CRAFT Copilot: 3 templates to approve and 2 questions to answer')
+  assert.ok(n?.text.includes('Select all drafts') && n.text.includes('6. Under Questions'))
+  assert.ok(!curatorNotice('second@x.org', [], 1, 'https://c', 'a')?.text.includes('Select all drafts'))
+}
 console.log('copilot retrieval ok')
