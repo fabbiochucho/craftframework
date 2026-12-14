@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Badge, Button, Card, CardContent, CardHeader, CardTitle, Input, Select } from '../ui'
 import { TEMPLATE_KINDS } from '../../lib/copilot'
+import { useAuthCtx } from '../../lib/context'
 
 type Template = { id: number; title: string; kind: string; domains: string[]; keywords: string[]; archetypes: string[]; countries: string[]; body: string; source: string; status: string; createdBy: string; approvedBy: string | null }
 type Status = { enabled: boolean; model: string; templates: { draft: number; approved: number; retired: number }; curators: number; waiting: number; starterAvailable: number }
@@ -20,6 +21,10 @@ export function CopilotPanel() {
   const [form, setForm] = useState(blank)
   const [answers, setAnswers] = useState<Record<number, string>>({})
   const [message, setMessage] = useState<string | null>(null)
+  // Drafts ticked for approving or retiring together.
+  const [picked, setPicked] = useState<number[]>([])
+  const [busy, setBusy] = useState(false)
+  const me = useAuthCtx().currentUser?.email?.toLowerCase() ?? ''
   const load = useCallback(async () => {
     const [t, q, s] = await Promise.all([fetch('/api/copilot/templates'), fetch('/api/copilot/queue'), fetch('/api/copilot/status')])
     setDenied(t.status === 401 || t.status === 403)
@@ -34,6 +39,33 @@ export function CopilotPanel() {
     setMessage(!r.ok ? out.error ?? 'Could not save.' : typeof out.added === 'number' ? `${out.added} starter template(s) added as drafts${out.skipped ? `; ${out.skipped} already in the library` : ''}. Another curator must review and approve each one.` : 'Saved.')
     if (r.ok) await load()
     return r.ok
+  }
+  // Several drafts at once. Each goes through the same call as its own button, so the server still refuses a draft
+  // the caller wrote or last edited, and each change is recorded separately.
+  const drafts = templates.filter((t) => t.status === 'draft')
+  const mine = (t: Template) => t.createdBy.toLowerCase() === me
+  const approvable = drafts.filter((t) => !mine(t))
+  const bulk = async (action: 'approve' | 'retire') => {
+    const chosen = drafts.filter((t) => picked.includes(t.id))
+    const targets = action === 'approve' ? chosen.filter((t) => !mine(t)) : chosen
+    const skipped = chosen.length - targets.length
+    if (!targets.length) { setMessage('None of the selected drafts can be approved by you: a second curator must approve a draft you loaded or last edited.'); return }
+    const question = action === 'approve'
+      ? `Approve ${targets.length} template${targets.length === 1 ? '' : 's'}?\n\nDo this only if you have read each one. Approved templates are given to the Copilot model.`
+      : `Retire ${targets.length} template${targets.length === 1 ? '' : 's'}? Retired templates are no longer used.`
+    if (!window.confirm(question)) return
+    setBusy(true)
+    let done = 0
+    const failed: string[] = []
+    for (const t of targets) {
+      const r = await fetch(`/api/copilot/templates/${t.id}/${action}`, { method: 'POST', headers: { 'content-type': 'application/json' } })
+      if (r.ok) done += 1
+      else failed.push(`${t.title}: ${(await r.json().catch(() => ({}))).error ?? 'could not save'}`)
+    }
+    setBusy(false)
+    setPicked([])
+    await load()
+    setMessage(`${done} template${done === 1 ? '' : 's'} ${action === 'approve' ? 'approved' : 'retired'}.${skipped ? ` ${skipped} skipped: you loaded or last edited them, so another curator must approve them.` : ''}${failed.length ? ` Not done: ${failed.join('; ')}` : ''}`)
   }
   // One form adds a template or edits one. Saving an edit sends it back to draft with the editor as its author, so
   // a different curator has to approve it.
@@ -81,8 +113,28 @@ export function CopilotPanel() {
             <p><Button size="sm" variant="outline" onClick={() => void send('/templates/starter', 'POST')}>Load starter templates (drafts)</Button>{' '}
               <span className="text-xs text-slate-500">{status.starterAvailable} common procedures and policies. They arrive as drafts; whoever loads them cannot approve them.</span></p>
           )}
+          {drafts.length > 1 && (
+            <div className="flex flex-wrap items-center gap-3 rounded border border-slate-200 bg-slate-50 p-3">
+              <label className="flex items-center gap-2 font-medium text-slate-800">
+                <input type="checkbox" className="h-4 w-4 accent-emerald-700" checked={picked.length === drafts.length}
+                  onChange={(e) => setPicked(e.target.checked ? drafts.map((t) => t.id) : [])} />
+                Select all {drafts.length} drafts
+              </label>
+              <Button size="sm" disabled={busy || !picked.length} onClick={() => void bulk('approve')}>{busy ? 'Working…' : `Approve selected (${picked.length})`}</Button>
+              <Button size="sm" variant="outline" disabled={busy || !picked.length} onClick={() => void bulk('retire')}>Retire selected</Button>
+              <span className="text-xs text-slate-600">
+                {approvable.length === drafts.length ? 'You can approve all of these.' : approvable.length
+                  ? `You can approve ${approvable.length}; the other ${drafts.length - approvable.length} were loaded or last edited by you and need another curator.`
+                  : 'You loaded or last edited all of these, so another curator must sign in to approve them.'}
+              </span>
+            </div>
+          )}
           {templates.map((t) => (
             <div key={t.id} className="flex flex-wrap items-center gap-2 border-b pb-2 last:border-0">
+              {t.status === 'draft' && drafts.length > 1 && (
+                <input type="checkbox" className="h-4 w-4 accent-emerald-700" aria-label={`Select ${t.title}`} checked={picked.includes(t.id)}
+                  onChange={(e) => setPicked(e.target.checked ? [...picked, t.id] : picked.filter((x) => x !== t.id))} />
+              )}
               <span className="font-medium">{t.title}</span>
               <Badge>{t.status}</Badge>
               <span className="text-xs text-slate-500">{t.domains.join(', ') || t.keywords.join(', ')} · by {t.createdBy}{t.approvedBy && ` · approved by ${t.approvedBy}`}</span>

@@ -68,7 +68,7 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
   const m = getFoundationModule(moduleId)!
   const { currentUser } = useAuthCtx()
   const { currentOrg, readOnly } = useWorkspace()
-  const { scores: allScores, updateScore, assessorScores, updateAssessorScore } = useScoresCtx()
+  const { scores: allScores, updateScore, clearScore, assessorScores, updateAssessorScore } = useScoresCtx()
 
   const orgId = currentOrg?.id ?? currentUser?.orgId ?? ''
   // An independent assessor scores in their own column; the organisation's answers stay as they are.
@@ -216,6 +216,18 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
             />
             There is an unresolved legal breach, no-go trigger, rights violation or misleading claim. A high score cannot make up for one of these, so the result is held at Developing until it is put right.
           </label>
+          {!readOnly && (
+            <button
+              type="button" className="mt-3 text-sm font-medium text-slate-600 underline hover:text-slate-900"
+              onClick={() => {
+                if (!window.confirm('Clear the pathway and the quick-start answers? Scores already entered are kept.')) return
+                const { natureAnswers: _a, naturePathway: _p, natureEscalated: _e, natureOpenBreach: _b, ...rest } = profile
+                setProfile(rest)
+              }}
+            >
+              Clear the pathway and quick-start answers
+            </button>
+          )}
         </Card>
       )}
 
@@ -458,6 +470,11 @@ export function FoundationModulePanel({ moduleId }: { moduleId: FoundationModule
                             <p className="mt-3 text-xs text-slate-500">
                               Selected: <span className="font-semibold text-slate-700">{FIDUCIARY_LEVELS.find(l => l.value === selected)?.label}</span>
                               {' - '}{ind.soe[selected]}
+                              {!readOnly && !isIndependent && (
+                                <button type="button" onClick={() => clearScore(orgId, ind.id)} className="ml-2 font-medium text-slate-600 underline hover:text-slate-900">
+                                  Clear this answer
+                                </button>
+                              )}
                             </p>
                           )}
                           {!isIndependent && !readOnly && (
