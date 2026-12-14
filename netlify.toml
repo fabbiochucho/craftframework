@@ -107,7 +107,7 @@
 # Environment variables (set in the Netlify UI — never commit values):
 #   Netlify Database is configured through the native platform adapter.
 #   A generic DATABASE_URL does not replace the Netlify adapter.
-#   SENDGRID_API_KEY  report / support email delivery
+#   SENDGRID_API_KEY  report / support email delivery (optional: Resend is used when this is not set)
 #   GITHUB_TOKEN      support-bot GitHub issue creation (label `community-question`)
 #
 #   workspace-api.mts          →  /api/orgs, /api/workspaces/*, /api/support-bot/*, /api/privacy/*

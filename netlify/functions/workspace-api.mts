@@ -33,6 +33,7 @@ import { escapeHtml, renderReportPdf } from '../lib/reports.js'
 import { legacyWorkspaceState } from '../../db/legacy-schema.js'
 import { IFC_PS_KEY, ifcSnapshot } from '../../src/lib/ifcPs.js'
 import { isSupportAction, tellSupportAction, wsOrgContacts } from '../lib/support.js'
+import { reportMailProvider, sendReportMail } from '../lib/report-mail.js'
 import { approversFrom, tellApprovers } from '../lib/approval-notice.js'
 import { publicBaseUrl } from '../lib/public-validation.js'
 import { logger, monitored } from '../lib/logger.js'
@@ -429,24 +430,11 @@ async function sendEmail(
   html: string,
   attachment?: { filename: string; bytes: Uint8Array },
 ): Promise<boolean> {
-  const key = process.env.SENDGRID_API_KEY
-  const from = process.env.SENDGRID_FROM_EMAIL
-  if (!key || !from || !to.length) return false
-  const res = await fetch('https://api.sendgrid.com/v3/mail/send', {
-    method: 'POST',
-    headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify({
-      personalizations: [{ to: to.map((email) => ({ email })) }],
-      from: { email: from },
-      subject,
-      content: [{ type: 'text/html', value: html }],
-      ...(attachment ? { attachments: [{
-        content: Buffer.from(attachment.bytes).toString('base64'),
-        type: 'application/pdf', filename: attachment.filename, disposition: 'attachment',
-      }] } : {}),
-    }),
+  const sent = await sendReportMail({
+    to, subject, html,
+    attachments: attachment ? [{ filename: attachment.filename, type: 'application/pdf', content: Buffer.from(attachment.bytes).toString('base64') }] : [],
   })
-  return res.ok
+  return sent.ok
 }
 
 async function createGithubIssue(title: string, body: string, labels: string[]): Promise<string | null> {
@@ -2182,7 +2170,7 @@ const routes: Route[] = [
   { method: 'POST', pattern: `${W}/reports/:id/email`, access: 'admin', scope: 'workspace', handler: async (c, { orgId, wsId, caller }) => {
     const [r] = await db.select().from(reports).where(and(eq(reports.id, intParam(c.p[1])), eq(reports.orgId, orgId), eq(reports.workspaceId, wsId)))
     if (!r) throw new HttpError(404, 'Not found')
-    if (!process.env.SENDGRID_API_KEY || !process.env.SENDGRID_FROM_EMAIL) throw new HttpError(503, 'Email not configured')
+    if (!reportMailProvider()) throw new HttpError(503, 'Email not configured')
     const requested: string[] = Array.isArray(c.body.recipients) && c.body.recipients.length ? c.body.recipients : [SUPPORT_EMAIL]
     if (requested.length > 10 || requested.some((e) => typeof e !== 'string' || !/^[^\s@,;]+@[^\s@,;]+\.[^\s@,;]+$/.test(e))) throw bad('recipients invalid (max 10 emails)')
     const { allowed: recipients, rejected } = partitionRecipients(requested, await orgMemberEmails(orgId), SUPPORT_EMAIL)
