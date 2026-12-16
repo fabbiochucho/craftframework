@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {
   accreditationState, accreditedUntilOnPass, addYears, allPartsPassed, calibrationScore, canSubmitCase, capstoneResult, caseResult,
   checkPassed, drawExamQuestions, earnedBadges, examDeadline, examEligibility, examOnTime, examPassMark, exemptBody, renewalChecklist,
-  renewalOpensAt, renewalWindowStart, renewedUntil, scoreExam, streakDays, wordCount, youtubeEmbedId, type RubricCriterion,
+  qaWaiverUntil, QA_WAIVER_ENDS, renewalOpensAt, renewalWindowStart, renewedUntil, scoreExam, streakDays, wordCount, youtubeEmbedId, type RubricCriterion,
 } from './validatorTraining.ts'
 import { OPEN_TRAINING_CONTENT as C } from './trainingContent.ts'
 const { badges: SEED_BADGES, calibration: SEED_CALIBRATION, modules: SEED_MODULES, questions: SEED_QUESTIONS } = C
@@ -162,4 +162,6 @@ assert.equal(SEED_QUESTIONS.filter((q) => q.forExam).length, 20, 'the 20 starter
 for (const md of SEED_MODULES) assert.equal(SEED_QUESTIONS.filter((q) => q.moduleId === md.id && q.forCheck).length, 5, `${md.id} has five check questions`)
 // Answer checks (valid correct options, a best scenario choice) run in craft-internal, where the answer key lives.
 assert.ok(SEED_CALIBRATION.length >= 20, 'enough items that renewal drills draw fresh ones')
+assert.equal(qaWaiverUntil(day('2026-12-16')), QA_WAIVER_ENDS, 'a test waiver ends when the test does')
+assert.equal(qaWaiverUntil(day('2027-01-19')), null, 'no waiver once the test is over')
 console.log('validatorTraining.test.ts: all assertions passed')

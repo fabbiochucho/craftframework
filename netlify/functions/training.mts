@@ -1,5 +1,5 @@
 import type { Config } from '@netlify/functions'
-import { and, asc, desc, eq, gte, inArray, ne, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, inArray, isNull, ne, sql } from 'drizzle-orm'
 import { z } from 'zod'
 import { db } from '../../db/index.js'
 import {
@@ -22,7 +22,7 @@ import {
 import { LADDER_INDICATORS, currentRung } from '../../src/lib/capitalReadiness.js'
 import {
   accreditationState, calibrationScore, canSubmitCase, capstoneResult, CAPSTONE, CASES, caseResult, checkPassed, dayKey, DRILL,
-  drawExamQuestions, examDeadline, examEligibility, examOnTime, exemptBody, renewalChecklist, renewalOpensAt, renewalWindowStart,
+  drawExamQuestions, qaWaiverUntil, examDeadline, examEligibility, examOnTime, exemptBody, renewalChecklist, renewalOpensAt, renewalWindowStart,
   renewedUntil, scoreExam, STEPS, streakDays, wordCount, XP, youtubeEmbedId, type RubricCriterion, type Step,
 } from '../../src/lib/validatorTraining.js'
 import { HEARTBEAT_SECONDS, WATCHED_PCT, creditProgress, watchedPct } from '../../src/lib/videoWatch.js'
@@ -57,6 +57,8 @@ const tellMarkers = async (learner: string, what: string, submissionId: string) 
 }
 const notFound = () => json({ error: 'Not found' }, 404)
 const bad = (error: string) => json({ error }, 400)
+// The pages send the address URL-encoded (%40), so decode it; a malformed one becomes '' and is refused.
+const emailSeg = (c?: string) => { try { return decodeURIComponent(c ?? '').trim().toLowerCase() } catch { return '' } }
 const conflict = (error: string) => json({ error }, 409)
 const rid = (p: string) => `${p}_${crypto.randomUUID()}`
 const EXAM_GRACE_MS = SPECIALIST_EXAM.graceSeconds * 1000
@@ -753,7 +755,7 @@ const handleRequest = async (req: Request) => {
       if (b === 'staff') {
         if (!isSuperAdmin(email)) return forbidden()
         if (m === 'GET') return json(await db.select().from(trainingStaff).orderBy(asc(trainingStaff.email)))
-        const target = (c ?? '').trim().toLowerCase()
+        const target = emailSeg(c)
         if (!target.includes('@')) return bad('An email is required')
         if (m === 'PUT') {
           const p = z.object({ role: z.enum(['programme_team', 'lead_validator']) }).safeParse(await readBody())
@@ -767,6 +769,20 @@ const handleRequest = async (req: Request) => {
           await audit(email, `removed ${target} from the programme team`, target, 'Accreditation')
           return json({ ok: true })
         }
+      }
+      // Live test only: lets a tester's validator profile act as accredited until the test ends (see QA_WAIVER_ENDS).
+      if (b === 'qa-waiver' && m === 'PUT') {
+        if (!isSuperAdmin(email)) return forbidden()
+        const target = emailSeg(c)
+        const until = qaWaiverUntil()
+        if (!until) return bad('The live test is over, so training can no longer be waived')
+        const [row] = await db.update(validatorProfiles)
+          .set({ accreditationStatus: 'accredited', accreditedUntil: until, accreditationReason: 'Training waived for the live test', accreditationChangedBy: email, accreditationChangedAt: new Date(), updatedAt: new Date() })
+          .where(and(eq(validatorProfiles.email, target), ne(validatorProfiles.accreditationStatus, 'suspended'), isNull(validatorProfiles.accreditedUntil)))
+          .returning({ id: validatorProfiles.id })
+        if (!row) return bad('No validator profile with that email is waiting for accreditation. They register and create the profile first.')
+        await audit(email, `waived training for ${target} for the live test, until ${until.toISOString().slice(0, 10)}`, target, 'Accreditation')
+        return json({ ok: true, accreditedUntil: until })
       }
       if (!(await isProgrammeTeam(email))) return forbidden()
       if (m === 'GET' && b === 'content') {
