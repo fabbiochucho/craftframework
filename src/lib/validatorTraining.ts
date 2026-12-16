@@ -61,6 +61,12 @@ export function examEligibility(startedAts: Date[], now: Date): { allowed: boole
 }
 
 // --- scenario cases (part 2) ------------------------------------------------
+// Live test, December 2026 to January 2027: the Super Admin may waive training for a tester's validator
+// profile so the validation flows can be tested without the videos and exam. A waiver ends with the test,
+// and none can be given after it. Delete this and its route when the test is over.
+export const QA_WAIVER_ENDS = new Date('2027-01-19T00:00:00Z')
+export const qaWaiverUntil = (now = new Date()): Date | null => (now.getTime() < QA_WAIVER_ENDS.getTime() ? QA_WAIVER_ENDS : null)
+
 export const CASES = { requiredMarkers: 2, passPct: 70, maxAttempts: 2, minWords: 50, maxWords: 500 } as const
 
 export function wordCount(text: string): number {

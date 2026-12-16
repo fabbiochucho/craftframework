@@ -359,6 +359,7 @@ function BadgeEditor({ b, save }: { b: any; save: Saver }) {
 function Team() {
   const [staff, setStaff] = useState<any[]>([])
   const [n, setN] = useState({ email: '', role: 'programme_team' })
+  const [w, setW] = useState('')
   const [msg, setMsg] = useState<Msg>(null)
   const load = () => training('manage/staff').then(setStaff, () => {})
   useEffect(() => { void load() }, [])
@@ -375,6 +376,14 @@ function Team() {
         <Button type="submit" variant="outline">Add</Button>
       </form>
       <Note msg={msg} />
+      <p className="pt-3 text-sm text-slate-600">Live test only: let a tester's validator profile act as accredited without the videos and exam. It ends on its own when the test does, and each use is recorded in the audit log.</p>
+      <form className="grid gap-2 sm:grid-cols-[1fr_auto] sm:items-end" onSubmit={async (e) => {
+        e.preventDefault()
+        try { await training(`manage/qa-waiver/${encodeURIComponent(w)}`, { method: 'PUT' }); setW(''); setMsg({ ok: true, text: 'Training waived for the test' }) } catch (err: any) { setMsg({ ok: false, text: err?.message ?? 'Could not waive' }) }
+      }}>
+        <Input label="Tester's email" type="email" required value={w} onChange={(e) => setW(e.target.value)} />
+        <Button type="submit" variant="outline">Waive training</Button>
+      </form>
     </div>
   )
 }
