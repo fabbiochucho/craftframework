@@ -22,7 +22,7 @@ import { mfaRequired } from '../lib/auth.js'
 //      are the one explicit, server-enforced exception and see all org notes.
 // ============================================================================
 
-const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com']
+const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com', 'paulinenissi@gmail.com']
 
 function isSuperAdmin(email: string): boolean {
   const n = email.trim().toLowerCase()
