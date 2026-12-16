@@ -23,7 +23,7 @@ import { fieldLookupHashes } from './crypto.js'
 import { grantAllows, SPECIALIZED_READONLY_ROLES } from './access-policy.js'
 import { MFA_COOKIE, mfaSessionKey, mfaUserKey, readCookie, verifyMfaSession } from './mfa.js'
 
-export const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com']
+export const SUPER_ADMIN_EMAILS = ['fabbiochucho@gmail.com', 'paulinenissi@gmail.com']
 
 export function isSuperAdmin(email: string): boolean {
   const n = email.trim().toLowerCase()

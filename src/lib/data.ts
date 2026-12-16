@@ -595,7 +595,7 @@ export const BRAND = {
 // GitHub). Matching is case-insensitive. A GitHub or Google login resolves to
 // the account's primary email, so listing the email here covers all three
 // sign-in methods for the same person.
-export const SUPER_ADMIN_EMAILS: readonly string[] = ['fabbiochucho@gmail.com']
+export const SUPER_ADMIN_EMAILS: readonly string[] = ['fabbiochucho@gmail.com', 'paulinenissi@gmail.com']
 
 export function isSuperAdminEmail(email: string | null | undefined): boolean {
   if (!email) return false
