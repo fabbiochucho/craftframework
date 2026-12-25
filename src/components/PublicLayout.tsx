@@ -6,6 +6,7 @@ import { BRAND } from '../lib/data'
 import { Button } from './ui'
 import { Footer } from './Footer'
 import { Logo } from './Logo'
+import { CelebrationBanner, LogoBadge } from './Celebration'
 import { LanguageToggle } from './LanguageToggle'
 import { useI18n } from '../lib/i18n'
 import { useAuthCtx } from '../lib/context'
@@ -34,7 +35,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
       <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/90 backdrop-blur">
         <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6">
           <Link to="/" className="flex items-center gap-2.5">
-            <Logo className="h-9 w-9" />
+            <span className="relative shrink-0"><Logo className="h-9 w-9" /><LogoBadge /></span>
             <div className="leading-tight">
               <p className="font-display text-lg font-bold text-emerald-900">{BRAND.product}</p>
               <p className="mt-0.5 text-[10px] font-medium tracking-wide text-slate-400">
@@ -113,6 +114,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           </div>
         )}
       </header>
+      <CelebrationBanner />
 
       <main id="main" tabIndex={-1} className="flex-1 outline-none">{children}</main>
       <Footer />
