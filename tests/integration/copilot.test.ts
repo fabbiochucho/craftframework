@@ -104,6 +104,6 @@ describe('Gap-to-Action Copilot', () => {
     const status = await call(ADMIN1, 'GET', '/status')
     assert.equal(status.body.enabled, true)
     assert.deepEqual(status.body.templates, { draft: loaded.body.added - 1, approved: 1, retired: 0 })
-    assert.equal(status.body.curators, 4, 'the two super admins and the two named curators')
+    assert.equal(status.body.curators, 5, 'the three super admins and the two named curators')
   })
 })
