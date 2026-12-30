@@ -40,6 +40,13 @@ export function isVerifiedOrgEmailDomain(email: string): boolean {
   return !!m && !FREE_MAIL_DOMAINS.has(m[1])
 }
 
+// Live test only (see QA_WAIVER_ENDS): testers use personal mailboxes, so while the test is open an organization
+// whose name starts with "QA" may be created from any well-formed address. Those are removed at clean-up.
+export function mayCreateOrg(email: string, name: string, qaTestOpen: boolean): boolean {
+  if (isVerifiedOrgEmailDomain(email)) return true
+  return qaTestOpen && /^qa\b/i.test(name.trim()) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+}
+
 export const SEVERITIES = ['critical', 'high', 'medium', 'low'] as const
 export type Severity = (typeof SEVERITIES)[number]
 

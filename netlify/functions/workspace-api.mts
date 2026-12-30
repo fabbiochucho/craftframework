@@ -3,6 +3,7 @@ import { listOfflineFrameworks, mutateOfflineFramework } from '../lib/offline-fr
 import { escalateSupport } from '../lib/support-escalation.js'
 import { openTicket } from '../lib/support-tickets.js'
 import { isRating, ratingProblem, RESPONSE_STANCES, RISK_CATEGORIES } from '../../src/lib/riskMatrix.js'
+import { qaWaiverUntil } from '../../src/lib/validatorTraining.js'
 import { createHash } from 'node:crypto'
 import { getStore } from '@netlify/blobs'
 import { decodeEvidence, encodeEvidence } from '../lib/evidence-storage.js'
@@ -26,7 +27,7 @@ import { HttpError, requireOrgAccess, requireWorkspaceAccess } from '../lib/orgA
 import {
   ALLOWED_EVIDENCE_MIME, MAX_EVIDENCE_BYTES, SEVERITIES, buildScorecard, canAssignRole, capCloseBlockers,
   capLifecycle, corsHeaders, csvEscape, effectiveCapStatus, evidenceExpiryState, hasMinRole, isRateLimitedCount,
-  isVerificationEvidence, isVerifiedOrgEmailDomain, nextReportRun, rateLimitWindowStart, severityFromTier, summarizeCaps, tierFromScore, type OrgRole,
+  isVerificationEvidence, mayCreateOrg, nextReportRun, rateLimitWindowStart, severityFromTier, summarizeCaps, tierFromScore, type OrgRole,
 } from '../lib/workspace.js'
 import { decryptField, encryptField, fieldLookupHashes, isEncryptedField, pseudonymizeIdentifier } from '../lib/crypto.js'
 import { escapeHtml, renderReportPdf } from '../lib/reports.js'
@@ -927,7 +928,7 @@ const routes: Route[] = [
     return json(rows.map((r) => ({ ...exposeOrganization(r.org), role: r.role })))
   } },
   { method: 'POST', pattern: '/orgs', access: 'authed', handler: async (c, { caller }) => {
-    if (!isVerifiedOrgEmailDomain(caller.email)) throw new HttpError(403, 'An organizational (non-consumer) email domain is required to create an organization')
+    if (!mayCreateOrg(caller.email, String(c.body.name ?? ''), !!qaWaiverUntil())) throw new HttpError(403, 'An organizational (non-consumer) email domain is required to create an organization')
     const type = oneOf(c.body.type, 'type', ORG_TYPES, 'private')
     const [org] = await db.insert(wsOrganizations).values({
       name: str(c.body.name, 'name', 200), type, ...typeVerificationFor(type, caller.email), country: str(c.body.country, 'country', 100, false),
