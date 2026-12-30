@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { consolidatedEvidenceKey, evidenceManifestSchema, legacyEvidenceStore } from './evidence-consolidation.ts'
 import {
   buildScorecard, canAssignRole, capCloseBlockers, csvEscape, effectiveCapStatus, evidenceExpiryState,
-  capLifecycle, hasMinRole, isRateLimitedCount, isVerificationEvidence, isVerifiedOrgEmailDomain, nextReportRun, rateLimitWindowStart, severityFromTier, summarizeCaps, tierFromScore,
+  capLifecycle, hasMinRole, isRateLimitedCount, isVerificationEvidence, isVerifiedOrgEmailDomain, mayCreateOrg, nextReportRun, rateLimitWindowStart, severityFromTier, summarizeCaps, tierFromScore,
 } from './workspace.ts'
 
 const migrationEntry = {
@@ -34,6 +34,10 @@ assert.ok(!canAssignRole('owner', 'bogus'))
 assert.ok(isVerifiedOrgEmailDomain('a@ministry.go.ke'))
 assert.ok(!isVerifiedOrgEmailDomain('a@gmail.com'))
 assert.ok(!isVerifiedOrgEmailDomain('not-an-email'))
+assert.ok(mayCreateOrg('a+b-org@gmail.com', 'QA – B – Acme Trust', true), 'a tester may create a QA organization during the test')
+assert.ok(!mayCreateOrg('a@gmail.com', 'QA – B – Acme Trust', false), 'not once the test is over')
+assert.ok(!mayCreateOrg('a@gmail.com', 'Acme Trust', true) && !mayCreateOrg('a@gmail.com', 'Qatar Fund', true), 'only QA-named organizations')
+assert.ok(!mayCreateOrg('not-an-email', 'QA – x', true) && mayCreateOrg('a@ministry.go.ke', 'Acme', false))
 
 assert.equal(tierFromScore(0), 1)
 assert.equal(tierFromScore(7), 5)

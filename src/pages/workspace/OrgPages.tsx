@@ -75,7 +75,7 @@ function CreateOrg({ onDone }: { onDone: () => void }) {
     <Card>
       <CardHeader><CardTitle>Create your organization</CardTitle></CardHeader>
       <CardContent className="space-y-3">
-        <p className="text-sm text-slate-500">An organizational email domain is required (consumer mailboxes are rejected).</p>
+        <p className="text-sm text-slate-500">An organizational email domain is required (consumer mailboxes are rejected). Live testers: start the name with QA and any email is accepted until the test ends.</p>
         <Input label="Organization name" value={f.name} onChange={e => setF({ ...f, name: e.target.value })} />
         <Select label="Type" value={f.type} onChange={type => setF({ ...f, type })} options={ORG_TYPE_OPTIONS} />
         <Input label="Country" value={f.country} onChange={e => setF({ ...f, country: e.target.value })} />
